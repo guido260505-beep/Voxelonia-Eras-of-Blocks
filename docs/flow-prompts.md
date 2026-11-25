@@ -1,0 +1,81 @@
+# Libreria prompt per Google Flow
+
+Registro di ogni prompt usato: cosa ha prodotto, se è stato tenuto, dove è finito l'asset.
+Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
+
+## Regole per risparmiare crediti
+
+1. **Un'immagine per generazione** (output ×1), non 4. Si aumenta solo se il prompt è già collaudato.
+2. **Prima il modello economico** per esplorare; il modello migliore solo per l'asset definitivo.
+3. **Modificare invece di rigenerare**: se un'immagine è giusta all'80%, si corregge con
+   un'istruzione di modifica ("rendi il cielo più nuvoloso"), non si riparte da zero.
+4. **Immagine di riferimento come "ingrediente"**: una volta approvato il frame chiave di stile,
+   lo si allega a ogni nuova richiesta, così lo stile resta uguale senza tentativi.
+5. **Più elementi per immagine**: icone e schede si generano in griglia (es. 3×3) e si ritagliano.
+6. **Niente video** finché non serve il trailer: costano molto più delle immagini.
+7. Ogni generazione si annota qui sotto prima di farne un'altra.
+
+## Come scrivere i prompt (Nano Banana)
+
+- Frasi descrittive complete, non elenchi di parole chiave.
+- Ordine: **soggetto → stile → inquadratura → luce → palette → cosa evitare**.
+- Indicare sempre il formato (16:9, 1:1) e lo scopo ("game concept art", "UI icon sheet").
+- Per gli asset da ritagliare: sfondo pieno e uniforme (`flat solid #00B140 background`),
+  poi lo scontorno lo faccio io con uno script.
+- Testo dentro le immagini: evitarlo (`no text, no letters, no UI`), il testo va in codice.
+
+### Blocco di stile da incollare in ogni prompt
+
+> Stylized realism voxel art: the world is built from small cubic voxels, but lighting,
+> materials and colors are naturalistic — soft golden-hour sunlight, gentle ambient occlusion
+> in corners, atmospheric haze in the distance, matte surfaces (wood, stone, earth, cloth)
+> with subtle per-voxel color variation. Muted natural palette (olive greens, warm greys,
+> earthy browns, slate blue water) with small accents of tribe colors. Calm, spacious,
+> diorama-like mood. No cartoon outlines, no plastic shine, no text.
+
+## Coda di generazione (in ordine di priorità)
+
+### 01 — Frame chiave di stile (il più importante: diventa il riferimento per tutto)
+
+> Game concept art, 16:9. A wide view from a high three-quarter isometric angle over a
+> vast river valley at dawn. A small Bronze Age tribal village of thatched-roof huts,
+> wooden palisade and tilled fields sits on a gentle hill beside a winding river; forested
+> ridges and distant snowy mountains fade into haze. Tiny villagers carry logs along a
+> dirt path. [BLOCCO DI STILE]
+
+### 02 — Scontro tra due tribù (target per il combattimento animato)
+
+> Game concept art, 16:9, closer three-quarter view. Two small voxel armies clash on a
+> grassy slope: spearmen with round shields in brick-red banners hold a line against
+> blue-bannered warriors charging uphill; archers on a ridge release a volley, arrows
+> in mid-air; dust and small voxel debris kicked up. Readable silhouettes, clear tribe
+> colors. [BLOCCO DI STILE]
+
+### 03 — Kit interfaccia (cornici e texture, nessun testo)
+
+> Game UI asset sheet, 16:9, flat front view on a plain dark charcoal background.
+> Elegant expedition-cartographer style: dark aged parchment panels, worn leather edges,
+> burnished brass corner fittings, thin ink border lines. Include: one large empty panel,
+> one thin horizontal top bar, three empty rectangular buttons (normal, hover, pressed),
+> one circular minimap frame. All empty, no text, no icons, evenly spaced.
+
+### 04 — Icone risorse (griglia 3×3)
+
+> Game UI icon sheet, 1:1, a 3×3 grid of nine icons evenly spaced on a flat solid #00B140
+> background. Painted icon style with soft lighting and a subtle dark outline, consistent
+> scale: wood logs, wheat sheaf, cut stone block, gold nugget, iron ingot, clay brick,
+> bread loaf, wool bundle, pottery jar. No text.
+
+### 05 — Scheda unità: lanciere dell'età del bronzo
+
+> Character turnaround sheet for a voxel game unit, 16:9, flat neutral grey background.
+> A Bronze Age spearman built from small cubic voxels (about 8 voxels wide, 16 tall):
+> leather tunic, round wooden shield painted brick red, bronze-tipped spear, simple
+> helmet. Show front view, side view and back view side by side, orthographic, same
+> scale, even lighting. No text.
+
+## Registro generazioni
+
+| # | Data | Prompt | Modello | Output | Esito | File |
+|---|---|---|---|---|---|---|
+| | | | | | | |
