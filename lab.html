@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voxelonia · Laboratorio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #f1e9d8;
+        --ink-dim: #b9ad94;
+        --panel: rgba(32, 27, 22, 0.82);
+        --edge: #7a6342;
+        --brass: #c9a45c;
+        --red: #a63d2f;
+        --blue: #3e5c9a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #d9cfb8; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      .panel {
+        position: fixed;
+        left: 16px;
+        top: 16px;
+        width: 260px;
+        padding: 14px 16px 16px;
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-radius: 6px;
+        color: var(--ink);
+        font: 13px/1.4 Inter, system-ui, sans-serif;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      }
+      h1 {
+        margin: 0 0 2px;
+        font: 700 22px/1.1 'Cormorant Garamond', Georgia, serif;
+        letter-spacing: 0.02em;
+      }
+      .sub { color: var(--ink-dim); margin-bottom: 12px; }
+      h2 {
+        margin: 14px 0 6px;
+        font: 600 11px/1 Inter, sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--brass);
+      }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; }
+      button {
+        flex: 1 1 auto;
+        padding: 7px 10px;
+        border: 1px solid var(--edge);
+        border-radius: 4px;
+        background: linear-gradient(#3a3027, #2a231d);
+        color: var(--ink);
+        font: 500 12px Inter, sans-serif;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--brass); }
+      button.active, button.primary { background: linear-gradient(#8a3428, #6e2a20); border-color: #c46a52; }
+      #status { margin-top: 10px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div class="panel">
+      <h1>Laboratorio</h1>
+      <div class="sub">Lanciere voxel ricavato dalla scheda di Flow</div>
+
+      <h2>Vetrina · animazioni</h2>
+      <div class="row">
+        <button data-action="idle">Riposo</button>
+        <button data-action="walk">Cammina</button>
+        <button data-action="attack">Affondo</button>
+        <button data-action="block">Parata</button>
+        <button data-action="hit">Colpito</button>
+        <button data-action="shatter">Frantuma</button>
+      </div>
+
+      <h2>Battaglia</h2>
+      <div class="row">
+        <button id="charge" class="primary">Carica!</button>
+        <button id="reset">Ricomincia</button>
+        <button id="slow">Rallenta</button>
+      </div>
+
+      <h2>Camera</h2>
+      <div class="row">
+        <button id="close">Vista ravvicinata</button>
+        <button id="wide">Vista ampia</button>
+      </div>
+      <div id="status"></div>
+    </div>
+    <script type="module" src="/src/lab/main.ts"></script>
+  </body>
+</html>

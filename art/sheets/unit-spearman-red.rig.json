@@ -1,0 +1,17 @@
+{
+  "source": "src/assets/units/spearman-red",
+  "output": "src/assets/units/spearman-red/model.json",
+  "grid": { "cols": 33, "rows": 56, "depth": 15 },
+  "parts": {
+    "head": { "rows": [0, 15] },
+    "torso": { "rows": [16, 40], "cols": [9, 23] },
+    "armR": { "rows": [16, 37], "cols": [0, 8], "thickness": 5 },
+    "armL": { "rows": [16, 37], "cols": [24, 32], "thickness": 5 },
+    "legR": { "rows": [41, 55], "cols": [0, 16] },
+    "legL": { "rows": [41, 55], "cols": [17, 32] }
+  },
+  "equipment": {
+    "shield": { "file": "shield.png", "thickness": 2 },
+    "spear": { "file": "spear.png", "thickness": 1 }
+  }
+}

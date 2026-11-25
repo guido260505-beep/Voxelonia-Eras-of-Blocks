@@ -55,6 +55,12 @@ Se uno non viene bene si rigenera solo quello.
    - unità ed edifici: il PNG è il **progetto** del modello 3D. Dalle viste frontale e
      laterale si ricava il modello a voxel (sagoma + colori), che poi si anima in codice
      (camminata, colpo, parata, morte che si sbriciola in voxel).
+     Comando: `python tools/png_to_voxels.py art/sheets/<unità>.rig.json`. Il file `.rig.json`
+     dice dove stanno testa, busto, braccia e gambe nella griglia della vista frontale e
+     produce `model.json` accanto ai PNG. Il colore della tribù (i rossi decisi di fascia e
+     scudo) viene sostituito in automatico, quindi basta una scheda per tutte le tribù.
+   - prova: `npm run dev` e apri http://localhost:3000/lab.html (laboratorio con terreno,
+     luce, vetrina delle animazioni e una battaglia di prova).
 4. **Registro**: ogni asset ha una riga in `docs/flow-prompts.md` con prompt, esito e file.
 
 Perché 3D e non immagini 2D animate: con i modelli voxel un'unità si muove in tutte le

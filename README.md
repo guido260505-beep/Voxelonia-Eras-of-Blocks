@@ -12,7 +12,8 @@ npm install
 npm run dev
 ```
 
-Il gioco gira su http://localhost:3000.
+Il gioco gira su http://localhost:3000; il laboratorio (terreno, luce, unità voxel animate,
+battaglia di prova) su http://localhost:3000/lab.html.
 
 ## Comandi
 
