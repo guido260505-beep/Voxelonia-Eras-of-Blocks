@@ -23,6 +23,41 @@ nuova generazione in Flow ed è l'obiettivo del rendering 3D. Cosa riprodurre:
 - luce bassa e calda da dietro (controluce), cielo pallido, ombre lunghe e morbide;
 - abitanti piccoli ma leggibili, uno stendardo rosso come unico accento saturo.
 
+### Frame di combattimento approvato
+
+![Battaglia](../src/assets/concept/02-battle-clash.jpg)
+
+`src/assets/concept/02-battle-clash.jpg`: obiettivo per il combattimento animato. Da riprodurre:
+linea di lancieri compatta con scudi tondi, carica nemica che si infrange sulla linea,
+**schegge di voxel** che esplodono all'impatto, frecce in volo ad arco dagli arcieri sul
+gradone più alto, stendardi con il colore della tribù, nessun sangue.
+
+> I frame 01 e 02 sono **direzioni generali**, non asset del gioco. Ogni personaggio,
+> edificio e oggetto si rigenera poi singolarmente (vedi "Pipeline degli asset").
+
+## Pipeline degli asset (un PNG per ogni cosa)
+
+Ogni elemento del gioco ha il suo PNG dedicato, generato e approvato uno per uno.
+Se uno non viene bene si rigenera solo quello.
+
+1. **Generazione in Flow**, sempre con il frame 01 allegato come riferimento di stile:
+   - unità e personaggi: scheda con vista **frontale, laterale e posteriore** affiancate,
+     ortografiche, stessa scala, sfondo pieno uniforme;
+   - edifici: vista frontale + laterale (+ isometrica come controllo), sfondo pieno;
+   - icone, ritratti, elementi di interfaccia: singolo oggetto o griglia, sfondo pieno.
+2. **Scontorno**: uno script toglie lo sfondo pieno e salva il PNG trasparente in
+   `src/assets/<categoria>/<nome>.png`; l'immagine grezza va in `art/raw/` (non versionata).
+3. **Uso nel gioco**:
+   - interfaccia (icone, ritratti, cornici): il PNG si usa così com'è;
+   - unità ed edifici: il PNG è il **progetto** del modello 3D. Dalle viste frontale e
+     laterale si ricava il modello a voxel (sagoma + colori), che poi si anima in codice
+     (camminata, colpo, parata, morte che si sbriciola in voxel).
+4. **Registro**: ogni asset ha una riga in `docs/flow-prompts.md` con prompt, esito e file.
+
+Perché 3D e non immagini 2D animate: con i modelli voxel un'unità si muove in tutte le
+direzioni, si anima e cambia colore di tribù senza generare decine di immagini per ogni
+posa e direzione, che con l'AI non resterebbero mai coerenti tra loro.
+
 ## Pilastri visivi
 
 1. **Voxel piccoli, mondo grande.** Le unità sono fatte di tanti cubetti (circa 8×8×16),

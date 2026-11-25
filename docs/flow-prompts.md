@@ -81,6 +81,7 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 | # | Data | Prompt | Modello | Output | Esito | File |
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-26 | 01 Frame chiave di stile | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a destra (villaggio dettagliato, vista ampia) | `src/assets/concept/01-style-frame-valley-village.jpg` (1376×768) |
+| 2 | 2026-11-26 | 02 Scontro tra due tribù (con frame #1 allegato come riferimento) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a sinistra (mischia ravvicinata, schegge di voxel) | `src/assets/concept/02-battle-clash.jpg` (1376×768) |
 
 Nota: sul piano PRO le immagini con Nano Banana Pro / 2.1 costano 0 crediti; i crediti
 contano solo per i video. Progetto Flow: "nov 26 - 00:10".
