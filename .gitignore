@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Claude Code (impostazioni locali)
+.claude/settings.local.json
+
+# Asset grezzi pesanti (scaricati da Flow prima della selezione)
+art/raw/
