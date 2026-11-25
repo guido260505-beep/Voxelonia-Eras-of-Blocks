@@ -111,6 +111,8 @@ export interface CharacterOptions {
 
 export type UnitKind = 'melee' | 'ranged';
 
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -337,6 +339,7 @@ export class VoxelCharacter {
     n.head.rotation.y = Math.sin(t * 0.37) * 0.08 - torsoTurn * 0.8;
     n.armR.rotation.set(armRx, 0, armRz);
     n.armL.rotation.set(armLx, 0, armLz);
+    if (ranged && raise > 0) this.aimBowArms(raise, draw);
     n.legR.rotation.x = legR;
     n.legL.rotation.x = legL;
     for (const node of [n.torso, n.legR, n.legL]) {
@@ -368,9 +371,9 @@ export class VoxelCharacter {
       const nocked = this.action === 'attack' && raise > 0.6 && !this.released;
       e.arrow.visible = nocked;
       if (nocked) {
-        const arrowLen = this.arrowLength();
-        e.arrow.position.set(handL.x - 1 * s, handL.y + 1 * s, handL.z - arrowLen * (0.15 + draw * 0.55));
-        e.arrow.rotation.set(Math.PI / 2, 0, 0);
+        // Cocca sulla mano destra (la corda), punta che passa per l'arco.
+        e.arrow.position.copy(handR);
+        e.arrow.quaternion.setFromUnitVectors(Y_AXIS, this.tmpDir.subVectors(handL, handR).normalize());
       }
     }
 
@@ -382,9 +385,35 @@ export class VoxelCharacter {
     }
   }
 
-  private arrowLength(): number {
-    const ys = this.template.equipment.arrow.cells.map((c) => c.y);
-    return (Math.max(...ys) - Math.min(...ys)) * this.cellSize;
+  private readonly tmpDir = new THREE.Vector3();
+  private readonly qAim = new THREE.Quaternion();
+  private readonly invTorso = new THREE.Matrix4();
+
+  /**
+   * Nel tiro le braccia vengono "puntate" verso un bersaglio invece che ruotate di
+   * angoli fissi: la sinistra dritta in avanti con l'arco, la destra sulla corda,
+   * che arretra mentre l'arciere tende.
+   */
+  private aimBowArms(raise: number, draw: number) {
+    const n = this.nodes;
+    const s = this.cellSize;
+    const armLen = this.template.hand.length() * s;
+    n.torso.updateMatrix();
+    const shoulderL = n.armL.position.clone().applyMatrix4(n.torso.matrix);
+    const dirL = new THREE.Vector3(-4 * s, 1.5 * s, armLen).normalize();
+    const bowHand = shoulderL.addScaledVector(dirL, armLen);
+    const pull = armLen * (0.35 + 0.6 * draw);
+    const stringPoint = bowHand.clone().add(new THREE.Vector3(-1.5 * s, 1 * s, -pull));
+    this.aimArm(n.armL, this.template.handL, bowHand, raise);
+    this.aimArm(n.armR, this.template.hand, stringPoint, raise);
+  }
+
+  /** Ruota il braccio perché la mano punti verso `targetInRoot` (peso 0..1 = quanto). */
+  private aimArm(arm: THREE.Group, handLocal: THREE.Vector3, targetInRoot: THREE.Vector3, weight: number) {
+    this.invTorso.copy(this.nodes.torso.matrix).invert();
+    const desired = targetInRoot.clone().applyMatrix4(this.invTorso).sub(arm.position).normalize();
+    this.qAim.setFromUnitVectors(this.tmpDir.copy(handLocal).normalize(), desired);
+    arm.quaternion.slerp(this.qAim, weight);
   }
 
   /** Posizione della mano (R = destra, L = sinistra) nelle coordinate della radice. */
