@@ -82,6 +82,7 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-26 | 01 Frame chiave di stile | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a destra (villaggio dettagliato, vista ampia) | `src/assets/concept/01-style-frame-valley-village.jpg` (1376×768) |
 | 2 | 2026-11-26 | 02 Scontro tra due tribù (con frame #1 allegato come riferimento) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a sinistra (mischia ravvicinata, schegge di voxel) | `src/assets/concept/02-battle-clash.jpg` (1376×768) |
+| 3 | 2026-11-26 | 05 Scheda unità: lanciere tribù rossa (frame #1 e #2 allegati; 4 viste: fronte, lato, retro, equipaggiamento; sfondo #00B140) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in basso a destra (figure grandi, più dettaglio) | scheda `art/sheets/unit-spearman-red.jpg` → PNG in `src/assets/units/spearman-red/` (front, side, back, shield, spear) |
 
 Nota: sul piano PRO le immagini con Nano Banana Pro / 2.1 costano 0 crediti; i crediti
 contano solo per i video. Progetto Flow: "nov 26 - 00:10".

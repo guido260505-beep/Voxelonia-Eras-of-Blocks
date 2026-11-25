@@ -45,8 +45,11 @@ Se uno non viene bene si rigenera solo quello.
      ortografiche, stessa scala, sfondo pieno uniforme;
    - edifici: vista frontale + laterale (+ isometrica come controllo), sfondo pieno;
    - icone, ritratti, elementi di interfaccia: singolo oggetto o griglia, sfondo pieno.
-2. **Scontorno**: uno script toglie lo sfondo pieno e salva il PNG trasparente in
-   `src/assets/<categoria>/<nome>.png`; l'immagine grezza va in `art/raw/` (non versionata).
+2. **Scontorno**: la scheda scelta si salva in `art/sheets/`, poi
+   `python tools/sheet_to_png.py <scheda> <cartella> <nomi,separati,da,virgola>` toglie il
+   verde e salva una PNG trasparente per ogni parte, da sinistra a destra
+   (es. `src/assets/units/spearman-red/front.png`). Le prove scartate vanno in `art/raw/`
+   (non versionata).
 3. **Uso nel gioco**:
    - interfaccia (icone, ritratti, cornici): il PNG si usa così com'è;
    - unità ed edifici: il PNG è il **progetto** del modello 3D. Dalle viste frontale e
