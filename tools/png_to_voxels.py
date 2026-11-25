@@ -5,6 +5,7 @@ Uso:
 
 Il file .rig.json indica la griglia (colonne/righe/profondità) e dove stanno le parti
 (testa, busto, braccia, gambe) in coordinate di griglia della vista frontale.
+"zRange": [min, max] limita la profondità di una parte (colonne della vista laterale).
 
 Metodo:
 - ogni vista viene ricampionata sulla griglia (un colore per cella, mediana dei pixel interni);
@@ -106,6 +107,11 @@ def build_character(rig: dict, src: Path):
                     zs = [z for z in range(depth) if abs(z + 0.5 - (center + 0.5)) <= half]
                 else:
                     zs = [z for z in range(depth) if side[row][z] is not None]
+                if "zRange" in spec:
+                    # Esclude ciò che nella vista laterale sta davanti/dietro alla parte
+                    # (es. la faretra sulla schiena, che è un oggetto a sé).
+                    z0, z1 = spec["zRange"]
+                    zs = [z for z in zs if z0 <= z <= z1]
                 for z in zs:
                     solid.setdefault((col, row, z), name)
 

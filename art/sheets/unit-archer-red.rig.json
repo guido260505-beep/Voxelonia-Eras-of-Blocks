@@ -1,0 +1,18 @@
+{
+  "source": "src/assets/units/archer-red",
+  "output": "src/assets/units/archer-red/model.json",
+  "grid": { "cols": 33, "rows": 56, "depth": 17 },
+  "parts": {
+    "head": { "rows": [0, 15], "cols": [9, 23], "zRange": [2, 16] },
+    "torso": { "rows": [16, 40], "cols": [9, 23], "zRange": [4, 14] },
+    "armR": { "rows": [16, 37], "cols": [0, 8], "thickness": 5 },
+    "armL": { "rows": [16, 37], "cols": [24, 32], "thickness": 5 },
+    "legR": { "rows": [41, 55], "cols": [0, 16] },
+    "legL": { "rows": [41, 55], "cols": [17, 32] }
+  },
+  "equipment": {
+    "bow": { "file": "bow.png", "thickness": 1 },
+    "quiver": { "file": "quiver.png", "thickness": 4 },
+    "arrow": { "file": "arrow.png", "thickness": 1 }
+  }
+}

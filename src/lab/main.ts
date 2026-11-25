@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import archerModel from '../assets/units/archer-red/model.json';
 import spearmanModel from '../assets/units/spearman-red/model.json';
 import { DebrisSystem } from '../game/voxel/debris';
+import { ArrowSystem } from '../game/voxel/projectiles';
 import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../game/voxel/VoxelCharacter';
 import { createLabTerrain } from './terrain';
 
@@ -10,7 +12,11 @@ import { createLabTerrain } from './terrain';
  * Si apre su /lab.html e non tocca il gioco principale.
  */
 
-const model = spearmanModel as unknown as VoxelModelData;
+const MODELS = {
+  spearman: spearmanModel as unknown as VoxelModelData,
+  archer: archerModel as unknown as VoxelModelData,
+};
+type UnitType = keyof typeof MODELS;
 const TRIBES = { red: null, blue: '#3E5C9A' } as const;
 type Team = keyof typeof TRIBES;
 
@@ -28,13 +34,15 @@ const haze = new THREE.Color('#d9cfb8');
 scene.background = haze;
 scene.fog = new THREE.Fog(haze, 26, 62);
 
+const WIDE_CAMERA = new THREE.Vector3(6.5, 7.2, 10.5);
+const WIDE_TARGET = new THREE.Vector3(0.6, 1.6, 0.4);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-camera.position.set(6.5, 7.2, 10.5);
+camera.position.copy(WIDE_CAMERA);
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0.6, 1.6, 0.4);
+controls.target.copy(WIDE_TARGET);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.45;
-controls.minDistance = 2;
+controls.minDistance = 1.5;
 controls.maxDistance = 45;
 
 // Cielo pallido e terra oliva: luce ambiente morbida.
@@ -61,41 +69,50 @@ const fill = new THREE.DirectionalLight('#b8c8e0', 0.55);
 fill.position.set(10, 6, 14);
 scene.add(fill);
 
-// ---------- Terreno e schegge ----------
+// ---------- Terreno, schegge, frecce ----------
 const terrain = createLabTerrain();
 scene.add(terrain.group);
 const debris = new DebrisSystem(40000, (x, z) => terrain.heightAt(x, z));
 scene.add(debris.mesh);
+const arrows = new ArrowSystem(scene);
 
 // ---------- Unità ----------
 interface Unit {
   char: VoxelCharacter;
+  type: UnitType;
   team: Team;
   pos: THREE.Vector2;
-  home: THREE.Vector2;
   facing: number;
   hp: number;
   cooldown: number;
   alive: boolean;
+  target: Unit | null;
 }
 
 const units: Unit[] = [];
-let showcase: VoxelCharacter;
+const showcase: VoxelCharacter[] = [];
 const showcaseSpot = new THREE.Vector2(-6.5, -3);
 
-function spawn(team: Team, x: number, z: number, facing: number): Unit {
-  const char = new VoxelCharacter(model, { tribeColor: TRIBES[team], height: 0.9 });
+const REACH = 0.85; // portata della lancia
+const BOW_RANGE = 7.5;
+const SPEED = 1.05;
+const ARROW_SPEED = 9;
+
+function spawn(type: UnitType, team: Team, x: number, z: number, facing: number): Unit {
+  const char = new VoxelCharacter(MODELS[type], { tribeColor: TRIBES[team], height: 0.9 });
   scene.add(char.root);
   const u: Unit = {
     char,
+    type,
     team,
     pos: new THREE.Vector2(x, z),
-    home: new THREE.Vector2(x, z),
     facing,
     hp: 100,
-    cooldown: Math.random() * 0.6,
+    cooldown: Math.random() * 1.2,
     alive: true,
+    target: null,
   };
+  char.onRelease = (from) => shootArrow(u, from);
   units.push(u);
   return u;
 }
@@ -103,40 +120,43 @@ function spawn(team: Team, x: number, z: number, facing: number): Unit {
 function setupBattle() {
   for (const u of units) scene.remove(u.char.root);
   units.length = 0;
-  // Linea rossa sul gradone alto, rivolta verso il fiume (+Z).
+  pendingHits.length = 0;
+  // Tribù rossa sul gradone alto, rivolta verso il fiume (+Z): lancieri davanti, arcieri dietro.
+  for (let i = 0; i < 7; i++) spawn('spearman', 'red', -2.4 + i * 0.8, -2.4, 0);
+  for (let i = 0; i < 6; i++) spawn('archer', 'red', -2.0 + i * 0.85, -4.0, 0);
+  // Tribù blu più in basso, rivolta in salita (-Z): carica con i lancieri, arcieri in coda.
   for (let row = 0; row < 2; row++) {
-    for (let i = 0; i < 7; i++) {
-      spawn('red', -2.4 + i * 0.8 + (row % 2) * 0.4, -2.4 - row * 0.85, 0);
+    for (let i = 0; i < 6; i++) {
+      spawn('spearman', 'blue', -2.4 + i * 0.9 + Math.random() * 0.2, 3.2 + row * 0.9 + Math.random() * 0.3, Math.PI);
     }
   }
-  // Tribù blu più in basso, verso il fiume, rivolta in salita (-Z).
-  for (let row = 0; row < 2; row++) {
-    for (let i = 0; i < 7; i++) {
-      spawn('blue', -2.6 + i * 0.85 + Math.random() * 0.2, 3.2 + row * 0.9 + Math.random() * 0.3, Math.PI);
-    }
-  }
+  for (let i = 0; i < 4; i++) spawn('archer', 'blue', -1.6 + i * 1.0, 5.4, Math.PI);
   battleRunning = false;
   updateStatus();
 }
 
 function setupShowcase() {
-  showcase = new VoxelCharacter(model, { tribeColor: null, height: 0.9 });
-  showcase.root.position.set(showcaseSpot.x, terrain.heightAt(showcaseSpot.x, showcaseSpot.y), showcaseSpot.y);
-  showcase.root.rotation.y = 0.5;
-  scene.add(showcase.root);
-  const blue = new VoxelCharacter(model, { tribeColor: TRIBES.blue, height: 0.9 });
-  blue.root.position.set(showcaseSpot.x - 1.1, terrain.heightAt(showcaseSpot.x - 1.1, showcaseSpot.y), showcaseSpot.y);
-  blue.root.rotation.y = 0.5;
-  scene.add(blue.root);
-  showcasePartner = blue;
+  for (const c of showcase) scene.remove(c.root);
+  showcase.length = 0;
+  const lineup: Array<[UnitType, Team]> = [
+    ['spearman', 'blue'],
+    ['spearman', 'red'],
+    ['archer', 'red'],
+    ['archer', 'blue'],
+  ];
+  lineup.forEach(([type, team], i) => {
+    const c = new VoxelCharacter(MODELS[type], { tribeColor: TRIBES[team], height: 0.9 });
+    const x = showcaseSpot.x - 1.1 + i * 0.95;
+    c.root.position.set(x, terrain.heightAt(x, showcaseSpot.y), showcaseSpot.y);
+    c.root.rotation.y = 0.5;
+    scene.add(c.root);
+    showcase.push(c);
+  });
 }
-let showcasePartner: VoxelCharacter;
 
 // ---------- Simulazione del combattimento ----------
 let battleRunning = false;
 let timeScale = 1;
-const REACH = 0.85;
-const SPEED = 1.05;
 const pendingHits: Array<{ at: number; attacker: Unit; target: Unit }> = [];
 let simTime = 0;
 
@@ -163,30 +183,67 @@ function shatter(target: Unit, from: THREE.Vector2) {
   updateStatus();
 }
 
-function resolveHit(attacker: Unit, target: Unit) {
+function damage(target: Unit, from: THREE.Vector2, amount: number) {
+  target.hp -= amount;
+  if (target.hp <= 0) {
+    shatter(target, from);
+  } else {
+    target.char.play('hit');
+    // Rinculo: il colpito arretra un poco.
+    target.pos.add(target.pos.clone().sub(from).normalize().multiplyScalar(0.15));
+  }
+}
+
+function resolveMelee(attacker: Unit, target: Unit) {
   if (!target.alive || !attacker.alive) return;
   if (target.pos.distanceTo(attacker.pos) > REACH + 0.35) return;
-  const canBlock = target.char.action === 'idle' || target.char.action === 'block';
+  const canBlock = target.type === 'spearman' && (target.char.action === 'idle' || target.char.action === 'block');
   if (canBlock && Math.random() < 0.45) {
     target.char.play('block');
     return;
   }
-  target.hp -= 16 + Math.random() * 12;
-  if (target.hp <= 0) {
-    shatter(target, attacker.pos);
-  } else {
-    target.char.play('hit');
-    // Rinculo: il colpito arretra un poco.
-    const push = target.pos.clone().sub(attacker.pos).normalize().multiplyScalar(0.18);
-    target.pos.add(push);
-  }
+  damage(target, attacker.pos, 16 + Math.random() * 12);
+}
+
+function shootArrow(shooter: Unit, from: THREE.Vector3) {
+  const target = shooter.target;
+  if (!target || !target.alive) return;
+  // Mira imprecisa: più lontano è il bersaglio, più la freccia si disperde.
+  const dist = shooter.pos.distanceTo(target.pos);
+  const spread = 0.15 + dist * 0.06;
+  const aim = new THREE.Vector2(
+    target.pos.x + (Math.random() - 0.5) * spread * 2,
+    target.pos.y + (Math.random() - 0.5) * spread * 2,
+  );
+  const to = new THREE.Vector3(aim.x, terrain.heightAt(aim.x, aim.y) + 0.02, aim.y);
+  const mesh = shooter.char.createEquipmentMesh('arrow');
+  arrows.fire(mesh, from, to, ARROW_SPEED, () => {
+    // Colpisce chi si trova vicino al punto d'arrivo (anche un altro nemico).
+    let victim: Unit | null = null;
+    let best = 0.35;
+    for (const o of units) {
+      if (!o.alive || o.team === shooter.team) continue;
+      const d = o.pos.distanceTo(aim);
+      if (d < best) {
+        best = d;
+        victim = o;
+      }
+    }
+    if (!victim) return false;
+    if (victim.type === 'spearman' && victim.char.action === 'idle' && Math.random() < 0.3) {
+      victim.char.play('block');
+      return true; // fermata dallo scudo
+    }
+    damage(victim, shooter.pos, 12 + Math.random() * 10);
+    return true;
+  });
 }
 
 function stepBattle(dt: number) {
   simTime += dt;
   for (let i = pendingHits.length - 1; i >= 0; i--) {
     if (pendingHits[i].at <= simTime) {
-      resolveHit(pendingHits[i].attacker, pendingHits[i].target);
+      resolveMelee(pendingHits[i].attacker, pendingHits[i].target);
       pendingHits.splice(i, 1);
     }
   }
@@ -201,7 +258,27 @@ function stepBattle(dt: number) {
     const to = enemy.pos.clone().sub(u.pos);
     const dist = to.length();
     const busy = u.char.action === 'attack' || u.char.action === 'hit' || u.char.action === 'block';
-    // I rossi tengono la linea finché il nemico non è vicino; i blu caricano.
+
+    if (u.type === 'archer') {
+      // Gli arcieri restano fermi e tirano appena il nemico è a portata.
+      if (dist <= BOW_RANGE) u.facing = Math.atan2(to.x, to.y);
+      if (busy) continue;
+      if (dist > BOW_RANGE) {
+        if (u.team === 'blue') {
+          u.pos.addScaledVector(to.normalize(), SPEED * 0.8 * dt);
+          if (u.char.action !== 'walk') u.char.play('walk');
+        }
+      } else if (u.cooldown <= 0) {
+        u.target = enemy;
+        u.char.play('attack');
+        u.cooldown = 2.2 + Math.random() * 1.4;
+      } else if (u.char.action === 'walk') {
+        u.char.play('idle');
+      }
+      continue;
+    }
+
+    // Lancieri: i rossi tengono la linea finché il nemico non è vicino; i blu caricano.
     const engage = u.team === 'blue' || dist < 2.2;
     if (engage) u.facing = Math.atan2(to.x, to.y);
     if (busy) continue;
@@ -210,7 +287,7 @@ function stepBattle(dt: number) {
       if (u.char.action !== 'walk') u.char.play('walk');
     } else if (dist <= REACH && u.cooldown <= 0) {
       u.char.play('attack');
-      pendingHits.push({ at: simTime + 0.3, attacker: u, target: enemy });
+      pendingHits.push({ at: simTime + u.char.releaseDelay, attacker: u, target: enemy });
       u.cooldown = 1.4 + Math.random() * 1.2;
     } else if (u.char.action === 'walk') {
       u.char.play('idle');
@@ -248,28 +325,30 @@ function syncUnit(u: Unit, dt: number) {
 // ---------- Interfaccia ----------
 const statusEl = document.getElementById('status')!;
 function updateStatus() {
-  const red = units.filter((u) => u.alive && u.team === 'red').length;
-  const blue = units.filter((u) => u.alive && u.team === 'blue').length;
-  statusEl.textContent = `Tribù rossa ${red} · Tribù blu ${blue}`;
+  const count = (team: Team) => units.filter((u) => u.alive && u.team === team).length;
+  statusEl.textContent = `Tribù rossa ${count('red')} · Tribù blu ${count('blue')}`;
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const action = btn.dataset.action as CharacterAction | 'shatter';
     if (action === 'shatter') {
-      const voxels = showcase.collectWorldVoxels(2);
-      debris.burst(voxels, new THREE.Vector3(0.8, 0.5, 1.5), showcase.cellSize * 1.9);
-      showcase.kill();
-      setTimeout(() => {
-        scene.remove(showcase.root);
-        const partner = showcasePartner;
-        scene.remove(partner.root);
-        setupShowcase();
-      }, 2500);
+      for (const c of showcase) {
+        debris.burst(c.collectWorldVoxels(2), new THREE.Vector3(0.8, 0.3, 1.2), c.cellSize * 1.9);
+        c.kill();
+      }
+      setTimeout(setupShowcase, 2500);
       return;
     }
-    showcase.play(action);
-    showcasePartner.play(action);
+    for (const c of showcase) {
+      c.onRelease = (from, forward) => {
+        // In vetrina la freccia vola dritta davanti per qualche metro.
+        const to = from.clone().addScaledVector(forward, 6);
+        to.y = terrain.heightAt(to.x, to.z) + 0.02;
+        arrows.fire(c.createEquipmentMesh('arrow'), from, to, ARROW_SPEED, () => false);
+      };
+      c.play(action);
+    }
   });
 });
 document.getElementById('charge')!.addEventListener('click', () => {
@@ -283,12 +362,12 @@ slowBtn.addEventListener('click', () => {
 });
 document.getElementById('close')!.addEventListener('click', () => {
   const ground = terrain.heightAt(showcaseSpot.x, showcaseSpot.y);
-  controls.target.set(showcaseSpot.x - 0.55, ground + 0.5, showcaseSpot.y);
-  camera.position.set(showcaseSpot.x + 0.9, ground + 1.1, showcaseSpot.y + 2.4);
+  controls.target.set(showcaseSpot.x + 0.3, ground + 0.5, showcaseSpot.y);
+  camera.position.set(showcaseSpot.x + 1.6, ground + 1.2, showcaseSpot.y + 3.0);
 });
 document.getElementById('wide')!.addEventListener('click', () => {
-  controls.target.set(0.6, 1.6, 0.4);
-  camera.position.set(6.5, 7.2, 10.5);
+  controls.target.copy(WIDE_TARGET);
+  camera.position.copy(WIDE_CAMERA);
 });
 
 // ---------- Ciclo principale ----------
@@ -313,12 +392,12 @@ renderer.setAnimationLoop(() => {
     syncUnit(u, dt);
     u.char.update(dt);
   }
-  showcase.update(dt);
-  showcasePartner.update(dt);
+  for (const c of showcase) c.update(dt);
+  arrows.update(dt);
   debris.update(dt);
   controls.update();
   renderer.render(scene, camera);
 });
 
 // Accesso da console per il debug.
-Object.assign(window, { lab: { scene, camera, controls, units, terrain, renderer } });
+Object.assign(window, { lab: { scene, camera, controls, units, showcase, terrain, renderer } });

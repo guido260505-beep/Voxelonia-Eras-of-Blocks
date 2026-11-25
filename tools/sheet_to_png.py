@@ -5,7 +5,8 @@ Uso:
         src/assets/units/spearman-red front,side,back,shield,spear
 
 Le parti vengono trovate da sinistra a destra cercando le colonne vuote tra un elemento
-e l'altro; i nomi si assegnano nello stesso ordine.
+e l'altro; i nomi si assegnano nello stesso ordine. Se due parti sono molto vicine,
+`--gap=3` accetta spazi vuoti più stretti (predefinito 12 pixel).
 """
 
 import sys
@@ -40,7 +41,7 @@ def key_out_green(img: Image.Image) -> Image.Image:
     return img
 
 
-def column_spans(img: Image.Image) -> list[tuple[int, int]]:
+def column_spans(img: Image.Image, min_gap: int = MIN_GAP) -> list[tuple[int, int]]:
     alpha = img.getchannel("A")
     w, h = img.size
     a = alpha.load()
@@ -53,7 +54,7 @@ def column_spans(img: Image.Image) -> list[tuple[int, int]]:
             gap = 0
         elif start is not None:
             gap += 1
-            if gap >= MIN_GAP:
+            if gap >= min_gap:
                 end = x - gap + 1
                 if end - start >= MIN_PART_WIDTH:
                     spans.append((start, end))
@@ -64,12 +65,14 @@ def column_spans(img: Image.Image) -> list[tuple[int, int]]:
 
 
 def main() -> None:
-    if len(sys.argv) != 4:
+    args = [a for a in sys.argv[1:] if not a.startswith("--gap=")]
+    gap = next((int(a[6:]) for a in sys.argv[1:] if a.startswith("--gap=")), MIN_GAP)
+    if len(args) != 3:
         print(__doc__)
         sys.exit(1)
-    src, out_dir, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3].split(",")
+    src, out_dir, names = Path(args[0]), Path(args[1]), args[2].split(",")
     keyed = key_out_green(Image.open(src))
-    spans = column_spans(keyed)
+    spans = column_spans(keyed, gap)
     if len(spans) != len(names):
         print(f"Trovate {len(spans)} parti ma ricevuti {len(names)} nomi: {spans}")
         sys.exit(2)
