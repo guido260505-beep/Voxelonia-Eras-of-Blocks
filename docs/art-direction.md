@@ -8,6 +8,21 @@ e il rendering 3D restano coerenti.
 Un diorama a blocchi **credibile**: forme a voxel, ma luce, materiali e colori di un
 paesaggio reale. Calmo, ampio, con aria e profondità. Non giocattolo, non cartoon.
 
+## Frame di riferimento approvato
+
+![Frame di stile](../src/assets/concept/01-style-frame-valley-village.jpg)
+
+`src/assets/concept/01-style-frame-valley-village.jpg`: va allegato come riferimento a ogni
+nuova generazione in Flow ed è l'obiettivo del rendering 3D. Cosa riprodurre:
+
+- terreno a **gradoni di un voxel** che seguono le curve di livello (colline morbide fatte di scalini);
+- fiume ampio e calmo con riflessi, sponde a gradoni;
+- tetti di paglia chiari, pareti in legno e intonaco blu-grigio, palizzata di pali appuntiti;
+- campi arati scuri in parcelle, sentieri di terra battuta;
+- abeti a blocchi molto fitti sulle creste, montagne lontane sfumate nella foschia;
+- luce bassa e calda da dietro (controluce), cielo pallido, ombre lunghe e morbide;
+- abitanti piccoli ma leggibili, uno stendardo rosso come unico accento saturo.
+
 ## Pilastri visivi
 
 1. **Voxel piccoli, mondo grande.** Le unità sono fatte di tanti cubetti (circa 8×8×16),

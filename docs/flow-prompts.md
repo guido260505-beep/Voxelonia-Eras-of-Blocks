@@ -5,8 +5,10 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 
 ## Regole per risparmiare crediti
 
-1. **Un'immagine per generazione** (output ×1), non 4. Si aumenta solo se il prompt è già collaudato.
-2. **Prima il modello economico** per esplorare; il modello migliore solo per l'asset definitivo.
+1. **Immagini:** sul piano PRO costano 0 crediti (Nano Banana Pro e 2.1), quindi per le immagini
+   importanti si possono chiedere più varianti (×2–×4) e scegliere. Download: 1K originale
+   gratis, 2K ingrandita, 4K solo con abbonamento superiore.
+2. **Modello:** Nano Banana Pro per gli asset definitivi; 2.1 o 2 Lite per prove veloci.
 3. **Modificare invece di rigenerare**: se un'immagine è giusta all'80%, si corregge con
    un'istruzione di modifica ("rendi il cielo più nuvoloso"), non si riparte da zero.
 4. **Immagine di riferimento come "ingrediente"**: una volta approvato il frame chiave di stile,
@@ -78,4 +80,7 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 
 | # | Data | Prompt | Modello | Output | Esito | File |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 1 | 2026-11-26 | 01 Frame chiave di stile | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a destra (villaggio dettagliato, vista ampia) | `src/assets/concept/01-style-frame-valley-village.jpg` (1376×768) |
+
+Nota: sul piano PRO le immagini con Nano Banana Pro / 2.1 costano 0 crediti; i crediti
+contano solo per i video. Progetto Flow: "nov 26 - 00:10".
