@@ -54,18 +54,50 @@ def hex_color(rgb) -> str:
 
 
 class Palette:
+    """Colori del modello. Un colore "di tribù" (da ricolorare) ha un indice suo,
+    anche se identico a un colore normale."""
+
     def __init__(self):
         self.colors: list[str] = []
+        self.tribe: list[int] = []
         self.index: dict[str, int] = {}
 
-    def add(self, rgb) -> int:
+    def add(self, rgb, tribe: bool = False) -> int:
         # Leggera quantizzazione per non avere migliaia di colori quasi uguali.
         q = tuple(min(255, (v // 4) * 4) for v in rgb)
-        key = hex_color(q)
+        key = hex_color(q) + ("*" if tribe else "")
         if key not in self.index:
             self.index[key] = len(self.colors)
-            self.colors.append(key)
+            self.colors.append(hex_color(q))
+            if tribe:
+                self.tribe.append(self.index[key])
         return self.index[key]
+
+
+def tribe_test(rig: dict):
+    """Ritorna f(rgb, col, row, z) -> True se il voxel ha il colore della tribù.
+
+    Predefinito: rossi decisi (fasce, scudi, mantelli). Il rig può restringere
+    la tinta e limitare la ricerca a una zona (es. la gualdrappa del cavallo):
+    "tribe": {"hueMax": 16, "satMin": 0.4, "region": {"rows": [..], "cols": [..], "zRange": [..]}}
+    """
+    import colorsys
+
+    spec = rig.get("tribe", {})
+    hue_max = spec.get("hueMax", 18)
+    sat_min = spec.get("satMin", 0.35)
+    region = spec.get("region")
+
+    def test(rgb, col=None, row=None, z=None) -> bool:
+        if region and col is not None:
+            for key, val in (("rows", row), ("cols", col), ("zRange", z)):
+                if key in region and not (region[key][0] <= val <= region[key][1]):
+                    return False
+        h, l, sat = colorsys.rgb_to_hls(*(v / 255 for v in rgb))
+        deg = h * 360
+        return (deg < hue_max or deg > 345) and sat > sat_min and 0.12 < l < 0.6
+
+    return test
 
 
 def nearest_color(grid, r, c):
@@ -116,6 +148,7 @@ def build_character(rig: dict, src: Path):
                     solid.setdefault((col, row, z), name)
 
     palette = Palette()
+    is_tribe = tribe_test(rig)
     parts: dict[str, list] = {name: [] for name in rig["parts"]}
     for (col, row, z), name in solid.items():
         column = [zz for zz in range(depth) if (col, row, zz) in solid]
@@ -132,12 +165,12 @@ def build_character(rig: dict, src: Path):
         x = col - (cols - 1) / 2
         y = rows - 1 - row
         zz = z - (depth - 1) / 2
-        parts[name].append([x, y, zz, palette.add(rgb)])
+        parts[name].append([x, y, zz, palette.add(rgb, is_tribe(rgb, col, row, z))])
 
     return parts, palette, (cols, rows, depth)
 
 
-def build_flat(path: Path, thickness: int, cell: float, palette: Palette):
+def build_flat(path: Path, thickness: int, cell: float, palette: Palette, is_tribe=lambda rgb: False):
     """Estrude un PNG piatto (scudo, lancia) alla stessa scala del personaggio."""
     im = Image.open(path)
     cols = max(1, round(im.width / cell))
@@ -150,7 +183,7 @@ def build_flat(path: Path, thickness: int, cell: float, palette: Palette):
                 continue
             for t in range(thickness):
                 voxels.append([c - (cols - 1) / 2, rows - 1 - r - (rows - 1) / 2,
-                               t - (thickness - 1) / 2, palette.add(grid[r][c])])
+                               t - (thickness - 1) / 2, palette.add(grid[r][c], is_tribe(grid[r][c]))])
     return voxels
 
 
@@ -168,6 +201,8 @@ def pivot_for(name: str, voxels: list) -> list[float]:
         return [cx, max(ys), cz]           # anca
     if name == "torso":
         return [cx, min(ys), cz]           # bacino
+    if name == "tail":
+        return [cx, max(ys), max(zs)]      # attaccatura della coda
     return [cx, (min(ys) + max(ys)) / 2, cz]
 
 
@@ -193,13 +228,19 @@ def main():
     for name, voxels in parts.items():
         model["parts"][name] = {"pivot": pivot_for(name, voxels), "voxels": voxels}
     for name, spec in rig.get("equipment", {}).items():
-        voxels = build_flat(src / spec["file"], spec["thickness"], cell, palette)
+        voxels = build_flat(src / spec["file"], spec["thickness"], cell, palette, tribe_test({}))
         model["equipment"][name] = {"voxels": voxels}
+    # Indici della palette da ricolorare con il colore della tribù.
+    model["tribe"] = palette.tribe
+
+    # Punti di aggancio (es. la sella), dati in coordinate di griglia [colonna, riga, z].
+    for name, (col, row, z) in rig.get("anchors", {}).items():
+        model.setdefault("anchors", {})[name] = [col - (cols - 1) / 2, rows - 1 - row, z - (depth - 1) / 2]
 
     out = Path(rig["output"])
     out.write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
     total = sum(len(p["voxels"]) for p in model["parts"].values())
-    print(f"{out}: {total} voxel nel corpo, {len(palette.colors)} colori")
+    print(f"{out}: {total} voxel nel corpo, {len(palette.colors)} colori ({len(palette.tribe)} di tribù)")
     for name, p in model["parts"].items():
         print(f"  {name:6s} {len(p['voxels']):5d} voxel, pivot {p['pivot']}")
     for name, e in model["equipment"].items():

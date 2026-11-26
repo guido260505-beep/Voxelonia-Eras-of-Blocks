@@ -1,0 +1,122 @@
+{
+  "source": "src/assets/units/horse",
+  "output": "src/assets/units/horse/model.json",
+  "grid": {
+    "cols": 18,
+    "rows": 62,
+    "depth": 74
+  },
+  "parts": {
+    "head": {
+      "rows": [
+        0,
+        19
+      ],
+      "zRange": [
+        38,
+        73
+      ]
+    },
+    "tail": {
+      "rows": [
+        20,
+        47
+      ],
+      "cols": [
+        6,
+        11
+      ],
+      "zRange": [
+        0,
+        7
+      ]
+    },
+    "body": {
+      "rows": [
+        15,
+        40
+      ],
+      "zRange": [
+        7,
+        58
+      ]
+    },
+    "legFR": {
+      "rows": [
+        41,
+        61
+      ],
+      "cols": [
+        0,
+        8
+      ],
+      "zRange": [
+        36,
+        54
+      ]
+    },
+    "legFL": {
+      "rows": [
+        41,
+        61
+      ],
+      "cols": [
+        9,
+        17
+      ],
+      "zRange": [
+        36,
+        54
+      ]
+    },
+    "legBR": {
+      "rows": [
+        41,
+        61
+      ],
+      "cols": [
+        0,
+        8
+      ],
+      "zRange": [
+        3,
+        20
+      ]
+    },
+    "legBL": {
+      "rows": [
+        41,
+        61
+      ],
+      "cols": [
+        9,
+        17
+      ],
+      "zRange": [
+        3,
+        20
+      ]
+    }
+  },
+  "anchors": {
+    "saddle": [
+      8.5,
+      18,
+      30
+    ]
+  },
+  "tribe": {
+    "hueMax": 16,
+    "satMin": 0.4,
+    "region": {
+      "rows": [
+        22,
+        39
+      ],
+      "zRange": [
+        20,
+        48
+      ]
+    }
+  }
+}

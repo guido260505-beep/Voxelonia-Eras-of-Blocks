@@ -1,0 +1,17 @@
+{
+  "source": "src/assets/units/rider-red",
+  "output": "src/assets/units/rider-red/model.json",
+  "grid": { "cols": 33, "rows": 60, "depth": 18 },
+  "parts": {
+    "head": { "rows": [0, 18], "cols": [9, 23], "zRange": [3, 17] },
+    "torso": { "rows": [19, 46], "cols": [7, 25] },
+    "armR": { "rows": [19, 40], "cols": [0, 6], "thickness": 5 },
+    "armL": { "rows": [19, 40], "cols": [26, 32], "thickness": 5 },
+    "legR": { "rows": [47, 59], "cols": [0, 16] },
+    "legL": { "rows": [47, 59], "cols": [17, 32] }
+  },
+  "equipment": {
+    "spear": { "file": "spear.png", "thickness": 1 },
+    "shield": { "file": "shield.png", "thickness": 2 }
+  }
+}

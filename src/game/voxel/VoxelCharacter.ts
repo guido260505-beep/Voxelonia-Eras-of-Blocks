@@ -8,6 +8,10 @@ export interface VoxelModelData {
   palette: string[];
   parts: Record<string, { pivot: [number, number, number]; voxels: [number, number, number, number][] }>;
   equipment: Record<string, { voxels: [number, number, number, number][] }>;
+  /** Indici della palette con il colore della tribù (marcati dal convertitore). */
+  tribe?: number[];
+  /** Punti di aggancio in celle (es. "saddle" sul cavallo). */
+  anchors?: Record<string, [number, number, number]>;
 }
 
 export type CharacterAction = 'idle' | 'walk' | 'attack' | 'block' | 'hit' | 'dead';
@@ -20,8 +24,8 @@ function isTribeRed(c: THREE.Color): boolean {
   return (hueDeg < 18 || hueDeg > 345) && hsl.s > 0.35 && hsl.l > 0.15 && hsl.l < 0.6;
 }
 
-function recolor(c: THREE.Color, tribe: THREE.Color | null): THREE.Color {
-  if (!tribe || !isTribeRed(c)) return c;
+function recolor(c: THREE.Color, tribe: THREE.Color | null, isTribe: boolean): THREE.Color {
+  if (!tribe || !isTribe) return c;
   const src = { h: 0, s: 0, l: 0 };
   const dst = { h: 0, s: 0, l: 0 };
   c.getHSL(src);
@@ -30,13 +34,13 @@ function recolor(c: THREE.Color, tribe: THREE.Color | null): THREE.Color {
   return new THREE.Color().setHSL(dst.h, Math.min(1, dst.s * (src.s / 0.6)), src.l * (dst.l / 0.4));
 }
 
-interface PartTemplate {
+export interface PartTemplate {
   geometry: THREE.BufferGeometry;
   pivot: THREE.Vector3; // in celle
   cells: VoxelCell[]; // celle di superficie, coordinate relative al pivot
 }
 
-interface CharacterTemplate {
+export interface CharacterTemplate {
   parts: Record<string, PartTemplate>;
   equipment: Record<string, PartTemplate>;
   hand: THREE.Vector3; // mano destra, relativa al pivot del braccio destro
@@ -47,13 +51,17 @@ interface CharacterTemplate {
 
 const templateCache = new Map<string, CharacterTemplate>();
 
-function buildTemplate(model: VoxelModelData, tribeHex: string | null, cellSize: number): CharacterTemplate {
+export function buildTemplate(model: VoxelModelData, tribeHex: string | null, cellSize: number): CharacterTemplate {
   const cacheKey = `${model.name}|${tribeHex}|${cellSize}`;
   const cached = templateCache.get(cacheKey);
   if (cached) return cached;
 
   const tribe = tribeHex ? new THREE.Color(tribeHex) : null;
-  const palette = model.palette.map((hex) => recolor(new THREE.Color(hex), tribe));
+  const tribeIdx = model.tribe ? new Set(model.tribe) : null;
+  const palette = model.palette.map((hex, i) => {
+    const c = new THREE.Color(hex);
+    return recolor(c, tribe, tribeIdx ? tribeIdx.has(i) : isTribeRed(c));
+  });
   const toCells = (voxels: [number, number, number, number][]): VoxelCell[] =>
     voxels.map(([x, y, z, ci]) => ({ x, y, z, color: palette[ci] }));
 
@@ -77,9 +85,10 @@ function buildTemplate(model: VoxelModelData, tribeHex: string | null, cellSize:
     };
   }
 
-  // La mano è la parte più bassa del braccio.
+  // La mano è la parte più bassa del braccio (i quadrupedi non hanno braccia).
   const lowest = (name: string) => {
     const p = model.parts[name];
+    if (!p) return new THREE.Vector3(0, -1, 0);
     const minY = Math.min(...p.voxels.map((v) => v[1]));
     const hand = p.voxels.filter((v) => v[1] <= minY + 2);
     const avg = new THREE.Vector3();
@@ -105,8 +114,12 @@ function buildTemplate(model: VoxelModelData, tribeHex: string | null, cellSize:
 export interface CharacterOptions {
   /** Colore della tribù; null = colori originali della scheda. */
   tribeColor?: string | null;
-  /** Altezza del personaggio in unità di mondo. */
+  /** Altezza del personaggio in unità di mondo (in alternativa a cellSize). */
   height?: number;
+  /** Lato di un voxel in unità di mondo: con lo stesso valore tutte le unità hanno la stessa scala. */
+  cellSize?: number;
+  /** In sella: gambe a cavalcioni, niente passi. */
+  mounted?: boolean;
 }
 
 export type UnitKind = 'melee' | 'ranged';
@@ -135,6 +148,7 @@ export class VoxelCharacter {
   readonly root = new THREE.Group();
   readonly cellSize: number;
   readonly kind: UnitKind;
+  readonly mounted: boolean;
   action: CharacterAction = 'idle';
   /** Chiamata quando l'arciere scocca: posizione della mano dell'arco e direzione nel mondo. */
   onRelease?: (from: THREE.Vector3, forward: THREE.Vector3) => void;
@@ -149,8 +163,8 @@ export class VoxelCharacter {
   private readonly invRoot = new THREE.Matrix4();
 
   constructor(model: VoxelModelData, opts: CharacterOptions = {}) {
-    const height = opts.height ?? 0.9;
-    this.cellSize = height / model.grid.rows;
+    this.cellSize = opts.cellSize ?? (opts.height ?? 0.9) / model.grid.rows;
+    this.mounted = opts.mounted ?? false;
     this.template = buildTemplate(model, opts.tribeColor ?? null, this.cellSize);
     this.kind = this.template.equipment.bow ? 'ranged' : 'melee';
     const s = this.cellSize;
@@ -210,6 +224,11 @@ export class VoxelCharacter {
     if (name === 'arrow') mesh.position.y = -minY * s; // origine sulla cocca
     group.add(mesh);
     return group;
+  }
+
+  /** Altezza del bacino sopra i piedi, in unità di mondo (per metterlo in sella). */
+  get hipHeight(): number {
+    return this.template.parts.torso.pivot.y * this.cellSize;
   }
 
   get attackDuration(): number {
@@ -273,6 +292,7 @@ export class VoxelCharacter {
 
     switch (this.action) {
       case 'walk': {
+        if (this.mounted) break; // in sella il movimento lo fa il cavallo
         const w = t * 9;
         legR = Math.sin(w) * 0.55;
         legL = -Math.sin(w) * 0.55;
@@ -340,8 +360,14 @@ export class VoxelCharacter {
     n.armR.rotation.set(armRx, 0, armRz);
     n.armL.rotation.set(armLx, 0, armLz);
     if (ranged && raise > 0) this.aimBowArms(raise, draw);
-    n.legR.rotation.x = legR;
-    n.legL.rotation.x = legL;
+    if (this.mounted) {
+      // A cavalcioni: gambe in avanti e aperte lungo i fianchi del cavallo.
+      n.legR.rotation.set(-0.75, 0, -0.55);
+      n.legL.rotation.set(-0.75, 0, 0.55);
+    } else {
+      n.legR.rotation.set(legR, 0, 0);
+      n.legL.rotation.set(legL, 0, 0);
+    }
     for (const node of [n.torso, n.legR, n.legL]) {
       node.position.z = this.template.parts[node.name].pivot.z * s + rootShift;
     }

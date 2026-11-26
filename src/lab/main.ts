@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import archerModel from '../assets/units/archer-red/model.json';
+import horseModel from '../assets/units/horse/model.json';
+import riderModel from '../assets/units/rider-red/model.json';
 import spearmanModel from '../assets/units/spearman-red/model.json';
 import { DebrisSystem } from '../game/voxel/debris';
 import { ArrowSystem } from '../game/voxel/projectiles';
+import { VoxelCavalry } from '../game/voxel/VoxelCavalry';
 import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../game/voxel/VoxelCharacter';
 import { createLabTerrain } from './terrain';
 
@@ -15,10 +18,21 @@ import { createLabTerrain } from './terrain';
 const MODELS = {
   spearman: spearmanModel as unknown as VoxelModelData,
   archer: archerModel as unknown as VoxelModelData,
+  rider: riderModel as unknown as VoxelModelData,
+  horse: horseModel as unknown as VoxelModelData,
 };
-type UnitType = keyof typeof MODELS;
+type UnitType = 'spearman' | 'archer' | 'cavalry';
 const TRIBES = { red: null, blue: '#3E5C9A' } as const;
 type Team = keyof typeof TRIBES;
+/** Stessa dimensione del voxel per tutte le unità: le proporzioni vengono dalle schede. */
+const CELL = 0.9 / 56;
+type Body = VoxelCharacter | VoxelCavalry;
+
+function createBody(type: UnitType, team: Team): Body {
+  const tribeColor = TRIBES[team];
+  if (type === 'cavalry') return new VoxelCavalry(MODELS.horse, MODELS.rider, { tribeColor, cellSize: CELL });
+  return new VoxelCharacter(MODELS[type], { tribeColor, cellSize: CELL });
+}
 
 // ---------- Renderer, scena, luce ----------
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
@@ -78,8 +92,10 @@ const arrows = new ArrowSystem(scene);
 
 // ---------- Unità ----------
 interface Unit {
-  char: VoxelCharacter;
+  char: Body;
   type: UnitType;
+  radius: number;
+  charging: boolean;
   team: Team;
   pos: THREE.Vector2;
   facing: number;
@@ -90,20 +106,25 @@ interface Unit {
 }
 
 const units: Unit[] = [];
-const showcase: VoxelCharacter[] = [];
+const showcase: Body[] = [];
 const showcaseSpot = new THREE.Vector2(-6.5, -3);
 
 const REACH = 0.85; // portata della lancia
+const CAV_REACH = 1.05;
+const GALLOP = 3.0;
 const BOW_RANGE = 7.5;
 const SPEED = 1.05;
 const ARROW_SPEED = 9;
 
 function spawn(type: UnitType, team: Team, x: number, z: number, facing: number): Unit {
-  const char = new VoxelCharacter(MODELS[type], { tribeColor: TRIBES[team], height: 0.9 });
+  const char = createBody(type, team);
   scene.add(char.root);
+  char.root.rotation.y = facing;
   const u: Unit = {
     char,
     type,
+    radius: type === 'cavalry' ? 0.6 : 0.28,
+    charging: type === 'cavalry',
     team,
     pos: new THREE.Vector2(x, z),
     facing,
@@ -112,7 +133,7 @@ function spawn(type: UnitType, team: Team, x: number, z: number, facing: number)
     alive: true,
     target: null,
   };
-  char.onRelease = (from) => shootArrow(u, from);
+  if (char instanceof VoxelCharacter) char.onRelease = (from) => shootArrow(u, from);
   units.push(u);
   return u;
 }
@@ -131,6 +152,9 @@ function setupBattle() {
     }
   }
   for (let i = 0; i < 4; i++) spawn('archer', 'blue', -1.6 + i * 1.0, 5.4, Math.PI);
+  // Cavalleria: i blu caricano sul fianco destro dei rossi, i rossi aspettano e contrattaccano.
+  for (let i = 0; i < 3; i++) spawn('cavalry', 'blue', 4.2 + i * 1.3, 6.2, Math.PI);
+  for (let i = 0; i < 3; i++) spawn('cavalry', 'red', 4.4 + i * 1.3, -3.6, 0);
   battleRunning = false;
   updateStatus();
 }
@@ -139,14 +163,15 @@ function setupShowcase() {
   for (const c of showcase) scene.remove(c.root);
   showcase.length = 0;
   const lineup: Array<[UnitType, Team]> = [
+    ['cavalry', 'blue'],
     ['spearman', 'blue'],
     ['spearman', 'red'],
     ['archer', 'red'],
     ['archer', 'blue'],
   ];
   lineup.forEach(([type, team], i) => {
-    const c = new VoxelCharacter(MODELS[type], { tribeColor: TRIBES[team], height: 0.9 });
-    const x = showcaseSpot.x - 1.1 + i * 0.95;
+    const c = createBody(type, team);
+    const x = showcaseSpot.x - 2.2 + i * 0.95 - (i === 0 ? 0.5 : 0);
     c.root.position.set(x, terrain.heightAt(x, showcaseSpot.y), showcaseSpot.y);
     c.root.rotation.y = 0.5;
     scene.add(c.root);
@@ -196,7 +221,7 @@ function damage(target: Unit, from: THREE.Vector2, amount: number) {
 
 function resolveMelee(attacker: Unit, target: Unit) {
   if (!target.alive || !attacker.alive) return;
-  if (target.pos.distanceTo(attacker.pos) > REACH + 0.35) return;
+  if (target.pos.distanceTo(attacker.pos) > (attacker.type === 'cavalry' ? CAV_REACH : REACH) + target.radius) return;
   const canBlock = target.type === 'spearman' && (target.char.action === 'idle' || target.char.action === 'block');
   if (canBlock && Math.random() < 0.45) {
     target.char.play('block');
@@ -216,14 +241,15 @@ function shootArrow(shooter: Unit, from: THREE.Vector3) {
     target.pos.y + (Math.random() - 0.5) * spread * 2,
   );
   const to = new THREE.Vector3(aim.x, terrain.heightAt(aim.x, aim.y) + 0.02, aim.y);
-  const mesh = shooter.char.createEquipmentMesh('arrow');
+  const mesh = (shooter.char as VoxelCharacter).createEquipmentMesh('arrow');
   arrows.fire(mesh, from, to, ARROW_SPEED, () => {
     // Colpisce chi si trova vicino al punto d'arrivo (anche un altro nemico).
     let victim: Unit | null = null;
-    let best = 0.35;
+    let best = Infinity;
     for (const o of units) {
       if (!o.alive || o.team === shooter.team) continue;
-      const d = o.pos.distanceTo(aim);
+      const d = o.pos.distanceTo(aim) - o.radius - 0.08;
+      if (d > 0) continue;
       if (d < best) {
         best = d;
         victim = o;
@@ -278,6 +304,11 @@ function stepBattle(dt: number) {
       continue;
     }
 
+    if (u.type === 'cavalry') {
+      stepCavalry(u, enemy, to, dist, busy, dt);
+      continue;
+    }
+
     // Lancieri: i rossi tengono la linea finché il nemico non è vicino; i blu caricano.
     const engage = u.team === 'blue' || dist < 2.2;
     if (engage) u.facing = Math.atan2(to.x, to.y);
@@ -301,13 +332,53 @@ function stepBattle(dt: number) {
       const b = units[j];
       if (!b.alive) continue;
       const d = a.pos.distanceTo(b.pos);
-      const min = 0.55;
+      const min = a.radius + b.radius;
       if (d > 0 && d < min) {
         const push = a.pos.clone().sub(b.pos).multiplyScalar(((min - d) / d) * 0.5);
         a.pos.add(push);
         b.pos.sub(push);
       }
     }
+  }
+}
+
+/**
+ * Cavalleria: carica al galoppo; il primo impatto fa molto danno e sbalza indietro,
+ * poi il cavaliere combatte con la lancia al passo. Se si allontana può ricaricare.
+ */
+function stepCavalry(u: Unit, enemy: Unit, to: THREE.Vector2, dist: number, busy: boolean, dt: number) {
+  const cav = u.char as VoxelCavalry;
+  const engage = u.team === 'blue' || dist < 6;
+  if (!engage) {
+    if (cav.action !== 'idle') cav.play('idle');
+    return;
+  }
+  u.facing = Math.atan2(to.x, to.y);
+  if (dist > 3) u.charging = true;
+  if (u.charging) {
+    if (dist > CAV_REACH + enemy.radius) {
+      u.pos.addScaledVector(to.clone().normalize(), GALLOP * dt);
+      cav.play('walk');
+    } else {
+      // Impatto della carica.
+      u.charging = false;
+      cav.walkSlow();
+      cav.play('attack');
+      const push = enemy.pos.clone().sub(u.pos).normalize();
+      enemy.pos.addScaledVector(push, enemy.type === 'cavalry' ? 0.2 : 0.6);
+      damage(enemy, u.pos, enemy.type === 'spearman' && enemy.char.action === 'idle' ? 30 : 55);
+      u.cooldown = 1.2;
+    }
+    return;
+  }
+  if (busy) return;
+  if (dist > CAV_REACH + enemy.radius) {
+    u.pos.addScaledVector(to.clone().normalize(), SPEED * 0.9 * dt);
+    cav.walkSlow();
+  } else if (u.cooldown <= 0) {
+    cav.play('attack');
+    pendingHits.push({ at: simTime + cav.releaseDelay, attacker: u, target: enemy });
+    u.cooldown = 1.3 + Math.random() * 1.0;
   }
 }
 
@@ -319,7 +390,7 @@ function syncUnit(u: Unit, dt: number) {
   root.position.y += (ground - root.position.y) * Math.min(1, dt * 14);
   let delta = u.facing - root.rotation.y;
   delta = Math.atan2(Math.sin(delta), Math.cos(delta));
-  root.rotation.y += delta * Math.min(1, dt * 8);
+  root.rotation.y += delta * Math.min(1, dt * (u.type === 'cavalry' ? 4 : 8));
 }
 
 // ---------- Interfaccia ----------
@@ -341,6 +412,10 @@ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
       return;
     }
     for (const c of showcase) {
+      if (!(c instanceof VoxelCharacter)) {
+        c.play(action);
+        continue;
+      }
       c.onRelease = (from, forward) => {
         // In vetrina la freccia vola dritta davanti per qualche metro.
         const to = from.clone().addScaledVector(forward, 6);

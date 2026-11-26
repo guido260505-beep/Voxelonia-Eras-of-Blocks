@@ -84,9 +84,14 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 | 2 | 2026-11-26 | 02 Scontro tra due tribù (con frame #1 allegato come riferimento) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta la variante in alto a sinistra (mischia ravvicinata, schegge di voxel) | `src/assets/concept/02-battle-clash.jpg` (1376×768) |
 | 3 | 2026-11-26 | 05 Scheda unità: lanciere tribù rossa (frame #1 e #2 allegati; 4 viste: fronte, lato, retro, equipaggiamento; sfondo #00B140) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in basso a destra (figure grandi, più dettaglio) | scheda `art/sheets/unit-spearman-red.jpg` → PNG in `src/assets/units/spearman-red/` (front, side, back, shield, spear) |
 | 4 | 2026-11-26 | Scheda unità: arciere tribù rossa (scheda lanciere #3 + frame #2 allegati; fronte, lato, retro, arco, faretra, freccia) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | scheda `art/sheets/unit-archer-red.jpg` → PNG e `model.json` in `src/assets/units/archer-red/` |
+| 5 | 2026-11-26 | Scheda cavallo da sella (scheda arciere allegata; lato verso destra, fronte, retro; gualdrappa rosso mattone) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | vedi sotto |
+| 6 | 2026-11-26 | Scheda cavaliere tribù rossa (scheda arciere allegata; fronte, lato, retro, lancia, scudo piccolo) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | vedi sotto |
 
 Costo video (Anima / modalità Video), letto il 2026-11-26: Omni 1.2 Flash, 720p, 8 s =
 24 crediti a video (×4 = 96).
 
 Nota: sul piano PRO le immagini con Nano Banana Pro / 2.1 costano 0 crediti; i crediti
 contano solo per i video. Progetto Flow: "nov 26 - 00:10".
+
+File delle generazioni 5 e 6: `art/sheets/unit-horse.jpg` → `src/assets/units/horse/` (rig con
+zampe separate e punto "saddle"); `art/sheets/unit-rider-red.jpg` → `src/assets/units/rider-red/`.
