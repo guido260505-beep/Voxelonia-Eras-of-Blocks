@@ -14,30 +14,40 @@ from pathlib import Path
 
 from PIL import Image
 
-# Quanto il verde deve superare rosso e blu perché il pixel sia considerato sfondo.
-HARD_KEY = 60   # oltre questa soglia: completamente trasparente
-SOFT_KEY = 20   # tra SOFT e HARD: bordo semitrasparente
+# Distanza di colore dallo sfondo (letto dai bordi dell'immagine).
+HARD_KEY = 42   # sotto questa distanza: completamente trasparente
+SOFT_KEY = 72   # tra HARD e SOFT: bordo semitrasparente
 MIN_GAP = 12    # colonne vuote minime tra due parti
 MIN_PART_WIDTH = 8
 
 
+def background_color(img: Image.Image) -> tuple[int, int, int]:
+    """Mediana dei pixel sul bordo dell'immagine: il verde pieno dello sfondo."""
+    px = img.load()
+    w, h = img.size
+    border = [px[x, y] for x in range(0, w, 4) for y in (0, 1, h - 2, h - 1)]
+    border += [px[x, y] for y in range(0, h, 4) for x in (0, 1, w - 2, w - 1)]
+    return tuple(sorted(c[i] for c in border)[len(border) // 2] for i in range(3))
+
+
 def key_out_green(img: Image.Image) -> Image.Image:
+    """Rende trasparente lo sfondo. Usa la distanza dal colore esatto dello sfondo,
+    così anche colori verdastri del soggetto (patina del bronzo, foglie) restano."""
     img = img.convert("RGBA")
+    br, bg, bb = background_color(img)
     px = img.load()
     w, h = img.size
     for y in range(h):
         for x in range(w):
             r, g, b, _ = px[x, y]
-            dominance = g - max(r, b)
-            if dominance >= HARD_KEY:
+            dist = ((r - br) ** 2 + (g - bg) ** 2 + (b - bb) ** 2) ** 0.5
+            if dist <= HARD_KEY:
                 px[x, y] = (0, 0, 0, 0)
                 continue
-            alpha = 255
-            if dominance > SOFT_KEY:
-                alpha = int(255 * (HARD_KEY - dominance) / (HARD_KEY - SOFT_KEY))
-            # Toglie il riflesso verde dai bordi.
-            g = min(g, max(r, b))
-            px[x, y] = (r, g, b, alpha)
+            if dist < SOFT_KEY:
+                # Bordo: semitrasparente e senza il riflesso verde.
+                alpha = int(255 * (dist - HARD_KEY) / (SOFT_KEY - HARD_KEY))
+                px[x, y] = (r, min(g, max(r, b) + 10), b, alpha)
     return img
 
 

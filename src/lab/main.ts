@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import archerModel from '../assets/units/archer-red/model.json';
+import heavyModel from '../assets/units/heavy-red/model.json';
 import horseModel from '../assets/units/horse/model.json';
 import riderModel from '../assets/units/rider-red/model.json';
 import spearmanModel from '../assets/units/spearman-red/model.json';
@@ -18,10 +19,18 @@ import { createLabTerrain } from './terrain';
 const MODELS = {
   spearman: spearmanModel as unknown as VoxelModelData,
   archer: archerModel as unknown as VoxelModelData,
+  heavy: heavyModel as unknown as VoxelModelData,
   rider: riderModel as unknown as VoxelModelData,
   horse: horseModel as unknown as VoxelModelData,
 };
-type UnitType = 'spearman' | 'archer' | 'cavalry';
+type UnitType = 'spearman' | 'archer' | 'heavy' | 'cavalry';
+/** Punti vita e velocità per tipo: la fanteria pesante è lenta ma regge molto. */
+const STATS: Record<UnitType, { hp: number; speed: number; radius: number }> = {
+  spearman: { hp: 100, speed: 1.05, radius: 0.28 },
+  archer: { hp: 80, speed: 1.05, radius: 0.28 },
+  heavy: { hp: 190, speed: 0.75, radius: 0.32 },
+  cavalry: { hp: 150, speed: 3.0, radius: 0.6 },
+};
 const TRIBES = { red: null, blue: '#3E5C9A' } as const;
 type Team = keyof typeof TRIBES;
 /** Stessa dimensione del voxel per tutte le unità: le proporzioni vengono dalle schede. */
@@ -123,12 +132,12 @@ function spawn(type: UnitType, team: Team, x: number, z: number, facing: number)
   const u: Unit = {
     char,
     type,
-    radius: type === 'cavalry' ? 0.6 : 0.28,
+    radius: STATS[type].radius,
     charging: type === 'cavalry',
     team,
     pos: new THREE.Vector2(x, z),
     facing,
-    hp: 100,
+    hp: STATS[type].hp,
     cooldown: Math.random() * 1.2,
     alive: true,
     target: null,
@@ -152,6 +161,9 @@ function setupBattle() {
     }
   }
   for (let i = 0; i < 4; i++) spawn('archer', 'blue', -1.6 + i * 1.0, 5.4, Math.PI);
+  // Fanteria pesante: quattro blu in testa alla carica, tre rossi a difesa del centro.
+  for (let i = 0; i < 4; i++) spawn('heavy', 'blue', -1.2 + i * 0.8, 2.3, Math.PI);
+  for (let i = 0; i < 3; i++) spawn('heavy', 'red', -0.8 + i * 0.8, -1.5, 0);
   // Cavalleria: i blu caricano sul fianco destro dei rossi, i rossi aspettano e contrattaccano.
   for (let i = 0; i < 3; i++) spawn('cavalry', 'blue', 4.2 + i * 1.3, 6.2, Math.PI);
   for (let i = 0; i < 3; i++) spawn('cavalry', 'red', 4.4 + i * 1.3, -3.6, 0);
@@ -166,6 +178,7 @@ function setupShowcase() {
     ['cavalry', 'blue'],
     ['spearman', 'blue'],
     ['spearman', 'red'],
+    ['heavy', 'red'],
     ['archer', 'red'],
     ['archer', 'blue'],
   ];
@@ -222,12 +235,14 @@ function damage(target: Unit, from: THREE.Vector2, amount: number) {
 function resolveMelee(attacker: Unit, target: Unit) {
   if (!target.alive || !attacker.alive) return;
   if (target.pos.distanceTo(attacker.pos) > (attacker.type === 'cavalry' ? CAV_REACH : REACH) + target.radius) return;
-  const canBlock = target.type === 'spearman' && (target.char.action === 'idle' || target.char.action === 'block');
-  if (canBlock && Math.random() < 0.45) {
+  const shielded = target.type === 'spearman' || target.type === 'heavy';
+  const canBlock = shielded && (target.char.action === 'idle' || target.char.action === 'block');
+  if (canBlock && Math.random() < (target.type === 'heavy' ? 0.55 : 0.45)) {
     target.char.play('block');
     return;
   }
-  damage(target, attacker.pos, 16 + Math.random() * 12);
+  const base = attacker.type === 'heavy' ? 26 : 16;
+  damage(target, attacker.pos, base + Math.random() * 12);
 }
 
 function shootArrow(shooter: Unit, from: THREE.Vector3) {
@@ -256,7 +271,8 @@ function shootArrow(shooter: Unit, from: THREE.Vector3) {
       }
     }
     if (!victim) return false;
-    if (victim.type === 'spearman' && victim.char.action === 'idle' && Math.random() < 0.3) {
+    const blockChance = victim.type === 'heavy' ? 0.65 : victim.type === 'spearman' ? 0.3 : 0;
+    if (victim.char.action === 'idle' && Math.random() < blockChance) {
       victim.char.play('block');
       return true; // fermata dallo scudo
     }
@@ -314,7 +330,7 @@ function stepBattle(dt: number) {
     if (engage) u.facing = Math.atan2(to.x, to.y);
     if (busy) continue;
     if (dist > REACH && engage) {
-      u.pos.addScaledVector(to.normalize(), SPEED * dt * (u.team === 'red' ? 0.6 : 1));
+      u.pos.addScaledVector(to.normalize(), STATS[u.type].speed * dt * (u.team === 'red' ? 0.6 : 1));
       if (u.char.action !== 'walk') u.char.play('walk');
     } else if (dist <= REACH && u.cooldown <= 0) {
       u.char.play('attack');
@@ -365,8 +381,9 @@ function stepCavalry(u: Unit, enemy: Unit, to: THREE.Vector2, dist: number, busy
       cav.walkSlow();
       cav.play('attack');
       const push = enemy.pos.clone().sub(u.pos).normalize();
-      enemy.pos.addScaledVector(push, enemy.type === 'cavalry' ? 0.2 : 0.6);
-      damage(enemy, u.pos, enemy.type === 'spearman' && enemy.char.action === 'idle' ? 30 : 55);
+      enemy.pos.addScaledVector(push, enemy.type === 'cavalry' || enemy.type === 'heavy' ? 0.2 : 0.6);
+      const braced = (enemy.type === 'spearman' || enemy.type === 'heavy') && enemy.char.action === 'idle';
+      damage(enemy, u.pos, enemy.type === 'heavy' ? 25 : braced ? 30 : 55);
       u.cooldown = 1.2;
     }
     return;

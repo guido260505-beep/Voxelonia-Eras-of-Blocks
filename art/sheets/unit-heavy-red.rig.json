@@ -1,0 +1,17 @@
+{
+  "source": "src/assets/units/heavy-red",
+  "output": "src/assets/units/heavy-red/model.json",
+  "grid": { "cols": 33, "rows": 56, "depth": 15 },
+  "parts": {
+    "head": { "rows": [0, 13], "cols": [10, 22] },
+    "torso": { "rows": [14, 41], "cols": [7, 25] },
+    "armR": { "rows": [14, 36], "cols": [0, 6], "thickness": 6 },
+    "armL": { "rows": [14, 36], "cols": [26, 32], "thickness": 6 },
+    "legR": { "rows": [42, 55], "cols": [0, 16] },
+    "legL": { "rows": [42, 55], "cols": [17, 32] }
+  },
+  "equipment": {
+    "sword": { "file": "sword.png", "thickness": 1 },
+    "shield": { "file": "shield.png", "thickness": 2 }
+  }
+}

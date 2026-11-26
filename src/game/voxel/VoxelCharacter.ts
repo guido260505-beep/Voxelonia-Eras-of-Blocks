@@ -222,6 +222,7 @@ export class VoxelCharacter {
     const len = Math.max(...ys) - minY;
     if (name === 'spear') mesh.position.y = -(minY + len * 0.33) * s; // impugnatura a 1/3
     if (name === 'arrow') mesh.position.y = -minY * s; // origine sulla cocca
+    if (name === 'sword') mesh.position.y = -(minY + len * 0.1) * s; // impugnatura in basso
     group.add(mesh);
     return group;
   }
@@ -231,7 +232,14 @@ export class VoxelCharacter {
     return this.template.parts.torso.pivot.y * this.cellSize;
   }
 
+  /** Arma da mischia principale. */
+  get weapon(): 'spear' | 'sword' | 'bow' | null {
+    const e = this.template.equipment;
+    return e.bow ? 'bow' : e.sword ? 'sword' : e.spear ? 'spear' : null;
+  }
+
   get attackDuration(): number {
+    if (this.weapon === 'sword') return 0.8;
     return DURATION[this.kind].attack ?? 0.5;
   }
 
@@ -251,7 +259,7 @@ export class VoxelCharacter {
   update(dt: number) {
     this.time += dt;
     this.actionTime += dt;
-    const dur = DURATION[this.kind][this.action];
+    const dur = this.action === 'attack' ? this.attackDuration : DURATION[this.kind][this.action];
     if (dur && this.actionTime >= dur) {
       const cb = this.onActionEnd;
       this.action = 'idle';
@@ -286,6 +294,8 @@ export class VoxelCharacter {
     let spearTilt = -0.18;
     let shieldLift = 0;
     let shieldPush = 0;
+    const sword = this.weapon === 'sword';
+    let swordSwing = 0; // 0 = guardia, >0 alzata, <0 abbassata dopo il fendente
     // Arco
     let raise = 0;
     let draw = 0;
@@ -317,6 +327,16 @@ export class VoxelCharacter {
           const recoil = p >= rel ? Math.max(0, 1 - (p - rel) / 0.15) : 0;
           torsoLean = -draw * 0.06 - recoil * 0.06;
           headX = raise * 0.08;
+        } else if (sword) {
+          // Alza la spada sopra la testa dietro lo scudo, cala il fendente, torna in guardia.
+          const lift = smooth(0, 0.45, p) * (1 - smooth(0.45, 0.6, p));
+          const chop = smooth(0.45, 0.6, p) * (1 - smooth(0.7, 1, p));
+          armRx = -0.55 - lift * 1.9 + chop * 0.35;
+          swordSwing = lift * 0.9 - chop * 0.9;
+          torsoLean = -lift * 0.1 + chop * 0.25;
+          torsoTurn = lift * 0.2 - chop * 0.15;
+          legR = chop * 0.3;
+          rootShift = chop * 3 * s;
         } else {
           // Carica, affondo, ritorno.
           const windUp = p < 0.35 ? p / 0.35 : 0;
@@ -384,7 +404,16 @@ export class VoxelCharacter {
       // π/2 = asta orizzontale in avanti; valori negativi alzano la punta.
       e.spear.rotation.set(Math.PI / 2 + spearTilt, 0, 0);
     }
-    if (e.shield) {
+    if (e.sword) {
+      // La lama prolunga l'avambraccio in avanti; nel fendente segue l'arco del colpo.
+      e.sword.position.copy(handR);
+      e.sword.rotation.set(armRx + Math.PI * 0.42 + torsoLean - swordSwing * 0.4, 0, 0);
+    }
+    if (e.shield && sword) {
+      // Scudo a torre: piantato davanti al corpo, dal ginocchio al mento.
+      e.shield.position.set(handL.x - 4 * s, handL.y + 7 * s + shieldLift, handL.z + 6 * s + shieldPush);
+      e.shield.rotation.set(-0.04 - torsoLean * 0.4, -0.18, 0);
+    } else if (e.shield) {
       e.shield.position.set(handL.x - 1.5 * s, handL.y + 3 * s + shieldLift, handL.z + 3 * s + shieldPush);
       e.shield.rotation.set(-0.08 - torsoLean * 0.5, -0.12, 0);
     }

@@ -86,6 +86,8 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 | 4 | 2026-11-26 | Scheda unità: arciere tribù rossa (scheda lanciere #3 + frame #2 allegati; fronte, lato, retro, arco, faretra, freccia) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | scheda `art/sheets/unit-archer-red.jpg` → PNG e `model.json` in `src/assets/units/archer-red/` |
 | 5 | 2026-11-26 | Scheda cavallo da sella (scheda arciere allegata; lato verso destra, fronte, retro; gualdrappa rosso mattone) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | vedi sotto |
 | 6 | 2026-11-26 | Scheda cavaliere tribù rossa (scheda arciere allegata; fronte, lato, retro, lancia, scudo piccolo) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | vedi sotto |
+| 7 | 2026-11-26 | Scheda fanteria pesante (spadaccino) tribù rossa (scheda arciere allegata; fronte, lato, retro, spada, scudo rettangolare) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scartata dall'utente: troppo simile al cavaliere | — |
+| 8 | 2026-11-26 | Fanteria pesante, seconda versione: armatura completa di bronzo con patina, elmo chiuso, spallacci, gonna di piastre, scudo a torre; rosso solo su gonnellino e scudo (scheda arciere allegata) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in basso a sinistra (la più massiccia) | `art/sheets/unit-heavy-red.jpg` → `src/assets/units/heavy-red/` |
 
 Costo video (Anima / modalità Video), letto il 2026-11-26: Omni 1.2 Flash, 720p, 8 s =
 24 crediti a video (×4 = 96).
