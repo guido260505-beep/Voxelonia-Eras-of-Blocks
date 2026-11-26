@@ -43,7 +43,15 @@ export interface LabTerrain {
   riverZ(x: number): number;
 }
 
-export function createLabTerrain(size = 40, seed = 7): LabTerrain {
+/** Piazzola da spianare (es. sotto una casa), in coordinate del mondo. */
+export interface FlatZone {
+  x: number;
+  z: number;
+  halfX: number;
+  halfZ: number;
+}
+
+export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): LabTerrain {
   const n = Math.round(size / TERRAIN_VOXEL);
   const half = size / 2;
   const riverZ = (x: number) => 8 + Math.sin(x * 0.12) * 3;
@@ -60,12 +68,18 @@ export function createLabTerrain(size = 40, seed = 7): LabTerrain {
     return -0.55 + noise * 0.2; // letto del fiume
   };
 
+  // Ogni piazzola prende il livello del terreno al suo centro.
+  const flatLevels = flats.map((f) => Math.floor(rawHeight(f.x, f.z) / TERRAIN_VOXEL));
+  const flatAt = (x: number, z: number) =>
+    flats.findIndex((f) => Math.abs(x - f.x) <= f.halfX && Math.abs(z - f.z) <= f.halfZ);
+
   const heights = new Int16Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const x = -half + (i + 0.5) * TERRAIN_VOXEL;
       const z = -half + (j + 0.5) * TERRAIN_VOXEL;
-      heights[j * n + i] = Math.floor(rawHeight(x, z) / TERRAIN_VOXEL);
+      const k = flatAt(x, z);
+      heights[j * n + i] = k >= 0 ? flatLevels[k] : Math.floor(rawHeight(x, z) / TERRAIN_VOXEL);
     }
   }
   const h = (i: number, j: number) => heights[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
@@ -105,7 +119,7 @@ export function createLabTerrain(size = 40, seed = 7): LabTerrain {
         } else if (Math.abs(d) < 2.1 && depth === 0) {
           color = sand;
         } else if (depth === 0) {
-          if (onPath(x, z)) color = dirt.clone().lerp(sand, variation * 0.5);
+          if (onPath(x, z) || flatAt(x, z) >= 0) color = dirt.clone().lerp(sand, variation * 0.5);
           else if (inField(x, z)) color = (j % 4 < 2 ? dirtDark : grassA.clone().lerp(dirt, 0.35));
           else color = grassA.clone().lerp(grassB, variation);
         } else if (depth === 1) {
@@ -131,7 +145,7 @@ export function createLabTerrain(size = 40, seed = 7): LabTerrain {
       const hill = -d - 9;
       const density = hill > 0 ? Math.min(0.75, hill * 0.12) : d > 4 ? 0.06 : 0.015;
       if (Math.abs(x) < 8 && z > -9 && z < 5) continue; // campo di battaglia libero
-      if (inField(x, z) || onPath(x, z)) continue;
+      if (inField(x, z) || onPath(x, z) || flatAt(x, z) >= 0) continue;
       if (hash2(i, j, seed + 5) > density * (0.6 + fbm(x * 0.2, z * 0.2, seed + 3))) continue;
       if (occupied.has(j * n + i)) continue;
       occupied.add(j * n + i);

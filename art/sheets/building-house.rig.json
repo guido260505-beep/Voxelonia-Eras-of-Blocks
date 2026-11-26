@@ -1,0 +1,8 @@
+{
+  "source": "src/assets/buildings/house",
+  "output": "src/assets/buildings/house/model.json",
+  "grid": { "cols": 44, "rows": 46, "depth": 58 },
+  "parts": {
+    "house": { "rows": [0, 45] }
+  }
+}

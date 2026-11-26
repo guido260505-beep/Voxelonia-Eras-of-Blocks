@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import archerModel from '../assets/units/archer-red/model.json';
+import houseModel from '../assets/buildings/house/model.json';
 import heavyModel from '../assets/units/heavy-red/model.json';
 import horseModel from '../assets/units/horse/model.json';
 import riderModel from '../assets/units/rider-red/model.json';
 import spearmanModel from '../assets/units/spearman-red/model.json';
 import { DebrisSystem } from '../game/voxel/debris';
 import { ArrowSystem } from '../game/voxel/projectiles';
+import { VoxelBuilding } from '../game/voxel/VoxelBuilding';
 import { VoxelCavalry } from '../game/voxel/VoxelCavalry';
 import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../game/voxel/VoxelCharacter';
 import { createLabTerrain } from './terrain';
@@ -93,11 +95,27 @@ fill.position.set(10, 6, 14);
 scene.add(fill);
 
 // ---------- Terreno, schegge, frecce ----------
-const terrain = createLabTerrain();
+// Case del villaggio: x, z, rotazione. Dietro la linea rossa, porte verso il campo di battaglia.
+const HOUSES: Array<[number, number, number]> = [
+  [-5.6, -7.4, Math.PI / 2 + 0.12],
+  [-1.2, -7.9, Math.PI / 2 - 0.06],
+  [3.4, -7.3, Math.PI / 2 + 0.04],
+];
+// Con la rotazione di 90° il lato lungo della casa (~4 unità) è lungo x.
+const terrain = createLabTerrain(40, 7, HOUSES.map(([x, z]) => ({ x, z, halfX: 2.4, halfZ: 1.9 })));
 scene.add(terrain.group);
 const debris = new DebrisSystem(40000, (x, z) => terrain.heightAt(x, z));
 scene.add(debris.mesh);
 const arrows = new ArrowSystem(scene);
+
+// ---------- Villaggio ----------
+// La porta è alta circa 16 voxel nella scheda: con questo lato è poco più alta di un uomo.
+const HOUSE_CELL = 0.068;
+for (const [x, z, rot] of HOUSES) {
+  const house = new VoxelBuilding(houseModel as unknown as VoxelModelData, { cellSize: HOUSE_CELL });
+  house.placeOn((px, pz) => terrain.heightAt(px, pz), x, z, rot);
+  scene.add(house.root);
+}
 
 // ---------- Unità ----------
 interface Unit {

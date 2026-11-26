@@ -88,6 +88,7 @@ Serve a non rigenerare due volte la stessa cosa e a mantenere lo stile coerente.
 | 6 | 2026-11-26 | Scheda cavaliere tribù rossa (scheda arciere allegata; fronte, lato, retro, lancia, scudo piccolo) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a sinistra | vedi sotto |
 | 7 | 2026-11-26 | Scheda fanteria pesante (spadaccino) tribù rossa (scheda arciere allegata; fronte, lato, retro, spada, scudo rettangolare) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scartata dall'utente: troppo simile al cavaliere | — |
 | 8 | 2026-11-26 | Fanteria pesante, seconda versione: armatura completa di bronzo con patina, elmo chiuso, spallacci, gonna di piastre, scudo a torre; rosso solo su gonnellino e scudo (scheda arciere allegata) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in basso a sinistra (la più massiccia) | `art/sheets/unit-heavy-red.jpg` → `src/assets/units/heavy-red/` |
+| 9 | 2026-11-26 | Scheda casa del villaggio: casa con tetto di paglia a due falde, pareti di tavole e intonaco grigio-blu, base in pietra, tenda rossa sulla porta; viste fronte, lato, retro (frame villaggio allegato) | Nano Banana Pro (0 crediti) | ×4, 16:9 | Scelta in alto a destra (travi e intonaco grigio-blu, come nel frame) | `art/sheets/building-house.jpg` → `src/assets/buildings/house/` |
 
 Costo video (Anima / modalità Video), letto il 2026-11-26: Omni 1.2 Flash, 720p, 8 s =
 24 crediti a video (×4 = 96).
