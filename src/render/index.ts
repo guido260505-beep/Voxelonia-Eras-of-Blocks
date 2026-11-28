@@ -1,70 +1,57 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { AppStore } from '../app/store';
 import type { Loop } from '../app/loop';
+import type { AppStore } from '../app/store';
+import { RtsCamera } from '../input/camera';
+import { attachInput } from '../input/select';
+import type { GameState } from '../sim/types';
+import { BuildingViews } from './buildings';
 import { NodeViews } from './nodes';
+import { PlacementGhost } from './placement';
+import { createScene } from './scene';
+import { SelectionView } from './selection';
 import { createTerrainMesh } from './terrain';
+import { UnitViews } from './units';
 
-/**
- * Starts drawing the game.
- * TEMPORARY STUB (Task 0): lab lighting, terrain, nodes, orbit camera.
- * Task 3 replaces it with scene.ts, units, buildings, RTS camera and input.
- */
-export function startRender(canvas: HTMLCanvasElement, store: AppStore, _loop: Loop): void {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-
-  const scene = new THREE.Scene();
-  const haze = new THREE.Color('#d9cfb8');
-  scene.background = haze;
-  scene.fog = new THREE.Fog(haze, 40, 110);
-
-  // Same lights as the lab: pale sky, low warm sun from behind, cool fill.
-  scene.add(new THREE.HemisphereLight('#dfe6ec', '#5b5a3a', 1.1));
-  const sun = new THREE.DirectionalLight('#ffe3b8', 2.6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.02;
-  scene.add(sun, sun.target);
-  const fill = new THREE.DirectionalLight('#b8c8e0', 0.55);
-  scene.add(fill);
-
+/** Starts drawing the game: scene, terrain, nodes, villagers, buildings, RTS camera and mouse input. */
+export function startRender(canvas: HTMLCanvasElement, store: AppStore, loop: Loop): void {
+  const { renderer, scene, camera, followTarget } = createScene(canvas);
   const world = store.world;
+
   scene.add(createTerrainMesh(world));
   const nodes = new NodeViews(world, scene);
+  const buildings = new BuildingViews(world, scene);
+  const units = new UnitViews(world, scene);
+  const selection = new SelectionView(world, scene);
+  const ghost = new PlacementGhost(store, scene);
 
-  const focus = new THREE.Vector3(world.spawn.x + 0.5, world.heightAt(world.spawn.x, world.spawn.z), world.spawn.z + 0.5);
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
-  camera.position.copy(focus).add(new THREE.Vector3(14, 16, 22));
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.copy(focus);
-  controls.enableDamping = true;
-  controls.maxPolarAngle = Math.PI * 0.42;
+  const rts = new RtsCamera(camera, canvas, world);
+  rts.focus(world.spawn.x + 0.5, world.spawn.z + 0.5);
+  const input = attachInput({ canvas, store, camera, rts, units, buildings, nodes, ghost });
 
-  // The sun follows the camera target so shadows stay sharp around the view.
-  const sunOffset = new THREE.Vector3(-14, 11, -16);
-  const fillOffset = new THREE.Vector3(10, 6, 14);
+  loop.onBeforeTick(() => units.snapshot(store.getState()));
 
-  const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-  };
-  window.addEventListener('resize', resize);
-  resize();
+  let syncedState: GameState | null = null;
+  let syncedTick = -1;
+  const clock = new THREE.Clock();
 
   renderer.setAnimationLoop(() => {
-    nodes.sync(store.getState());
-    controls.update();
-    sun.position.copy(controls.target).add(sunOffset);
-    sun.target.position.copy(controls.target);
-    fill.position.copy(controls.target).add(fillOffset);
+    const dt = Math.min(clock.getDelta(), 0.1);
+    const state = store.getState();
+
+    // Static things only change with ticks (or when a save is loaded).
+    if (state !== syncedState || state.tick !== syncedTick) {
+      nodes.sync(state);
+      buildings.sync(state);
+      syncedState = state;
+      syncedTick = state.tick;
+    }
+
+    rts.update(dt);
+    units.update(state, loop.alpha, dt);
+    selection.update(store.selection, state, units);
+    ghost.update(store.placement ? input.hoverTile() : null);
+
+    followTarget(rts.target);
     renderer.render(scene, camera);
   });
 }

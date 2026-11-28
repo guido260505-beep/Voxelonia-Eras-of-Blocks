@@ -23,6 +23,7 @@
 - Every player action is a `Command` sent through `store.dispatch`. Render and UI never mutate `GameState`.
 - Code, comments, UI text and commits are in English.
 - Before each commit, `npm run lint`, `npm test` and `npm run build` must pass.
+- **Every visual asset comes from Google Flow**: units, buildings, trees, rocks, bushes, and the terrain palette (from a material swatch sheet). They are converted with `tools/png_to_voxels.py` into `VoxelModelData`. Procedural or code-made visuals are placeholders only, kept in data-driven registries (`NODE_MODELS`, `TERRAIN_PALETTE`) so a Flow model replaces them with a one-line change.
 - Keep `lab.html` and `src/lab/**` working. `src/game/voxel/**` may be imported but must not be modified (except by Task 3 if strictly needed, and then reported).
 
 ## Review Focus

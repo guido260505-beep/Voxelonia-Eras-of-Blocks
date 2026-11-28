@@ -97,6 +97,195 @@ Tribe colors (banners, shields, main roofs): brick red `#A63D2F`,
 cornflower blue `#3E5C9A`, ochre `#C08A2E`, forest green `#2F6B4F`,
 plum purple `#6A3E6E`, bone white `#D8CFC0`.
 
+## Eras
+
+The look above is the **Bronze Age** reading of the world (frame 01 is a Bronze Age
+village). The other five eras are variations of the same diorama, not new styles: same
+voxel scale (villagers about 8×8×16), same one-voxel terrain steps, same low warm
+backlight, same matte materials. What changes is what people build with, what they wear
+and how much they have altered the land. Order: Stone → Bronze → Iron/Classical →
+Medieval → Industrial → Modern.
+
+Rules valid for every era:
+
+- **No new hues.** An era palette is made by mixing and lightening/darkening the base
+  palette (Grass, Earth, Stone, Wood, Water, Snow, Sunlight, Shadows). Saturation stays
+  low; tribe colors remain the only saturated accent, whatever the technology.
+- Technology shows up first as **shape and density** (straight lines, bigger spans, more
+  cubes per object, more roads) and only then as color.
+- Metal, glass and lamps may have a faint sheen at most. No mirror finish, no neon.
+- Night light is always **warm** (the Sunlight `#FFE3B8` family) and made of small points
+  or pools; shadows stay cool (`#2E3A4A`). Even the Modern Age has no cold white glare.
+- Keep the same river, hill and ridge layout across eras, so one map can be shown in six
+  eras (era illustrations, loading screens). A village may contain worn, weathered
+  buildings of the previous era next to the new ones.
+- Smoke is always a few thin columns of voxel puffs, never a black wall.
+
+### 1. Stone Age
+
+- **Materials and shapes:** earth, branches, hides, reeds, bundled-grass thatch; rough
+  field stones, flint, bone. Round or oval huts with domed or conical roofs on a pole
+  frame (stepped cones in voxels). No straight walls, no plaster, no palisade. Low
+  overall: nothing is taller than the chief's hut.
+- **Villagers:** hide wraps and furs tied at waist and shoulder, bare arms and legs, hair
+  loose or in a knot. Digging stick, flint-edged hand axe, stone club, woven basket,
+  sling, bone knife. Nothing metal.
+- **Palette:** the most muted of all: Earth, Wood, Grass, with Stone grey only on tools.
+  Hides are Earth lightened toward Sunlight. Tribe color only in one small dyed band,
+  feather or hide strip.
+- **Signature buildings:** round hut, storage pit/stockpile, gatherers' camp, chief's
+  hut, central fire pit, drying rack, flint-knapping spot. No automation: muscle only.
+- **Landscape:** wilderness dominates (dense firs, berry thickets, animals). No fields,
+  only clearings. Paths are trampled-earth tracks that appear where people walk. Thin
+  smoke from roof holes. Night: only fire pits and hearths, small orange pools in a
+  very dark blue scene.
+
+### 2. Bronze Age (frame 01 and the house sheet are the reference)
+
+- **Materials and shapes:** thatch, timber, wattle and blue-grey plaster, stone footings,
+  palisade of pointed stakes. Rectangular huts and longhouses with gabled roofs, clay
+  jars, bronze fittings.
+- **Villagers:** wool and linen tunics, leather belts, simple cloaks. Bronze axe, sickle,
+  bronze-tipped spear, round shield, carrying yoke, clay jar.
+- **Palette:** the base palette as it stands. New tones: bronze with a green patina (Stone
+  grey nudged toward shallow water) and plaster (Shadows mixed with Water, very pale).
+- **Signature buildings:** house, granary on stilts, pottery kiln, bronze smithy (small
+  open furnace), palisade gate, watchtower. No automation yet, but the first shared work
+  animals: oxen pulling a plough or cart.
+- **Landscape:** dark ploughed plots with ridges, packed-earth paths from huts to fields
+  and river, palisade ring around the village, smoke from kiln and smithy. Night:
+  hearths glowing through doors, a few torches on the palisade.
+
+### 3. Iron / Classical Age
+
+- **Materials and shapes:** cut stone blocks, terracotta tiles, lime plaster, iron fittings.
+  Regular, symmetrical, straight-lined buildings with low-pitched tile roofs; columns and
+  porticos only on civic buildings; stone walls with square towers; arched aqueducts. The
+  diorama becomes visibly more orderly.
+- **Villagers:** knee-length tunics, shoulder-pinned cloaks for elders, sandals, caps.
+  Iron plough, hoe, pickaxe, hammer, chisel, mason's tools. Soldiers: iron helmet,
+  rectangular shield with tribe color.
+- **Palette:** Stone becomes the main material beside Wood. Limestone is Stone lightened
+  toward Sunlight; terracotta is Earth lightened and warmed; iron is Shadows, dulled.
+  Tribe color goes on the roof of the main building, on banners and shields.
+- **Signature buildings:** quarry with a treadwheel crane, warehouse, town hall/forum,
+  aqueduct, bloomery (ironworks), stone bridge. First machine help, still driven by
+  people or animals: treadwheel crane, donkey mill, irrigation channels.
+- **Landscape:** terraced fields with straight rows, olive and vine rows, paved roads
+  with milestones, a stone bridge over the river, walls around towns. Smoke from kilns
+  and bloomery. Night: oil lamps and braziers in rows along the main road.
+
+### 4. Medieval Age
+
+- **Materials and shapes:** half-timbered walls (dark beams, pale plaster), stone keep and
+  curtain wall, slate, shingle or thatch roofs, steeper gables. Vertical shapes: towers,
+  a church spire, tall narrow houses packed close together. Wood and stone in equal parts.
+- **Villagers:** layered wool tunics with hoods, belts, aprons, boots. Iron scythe, flail,
+  sickle, handsaw, wheelbarrow, hand cart. Guards: mail and kettle helmet, surcoat in
+  tribe color.
+- **Palette:** the woodiest era: wood and moss green dominate. Slate is Stone darkened
+  with Shadows; plaster is Snow mixed with Stone; harvest straw is Sunlight mixed with
+  Earth. Tribe color on banners, surcoats, tents.
+- **Signature buildings:** **watermill** (wheel on the river, stepped weir, mill pond),
+  **windmill** (post mill on a ridge, four sails), keep, chapel, market square,
+  blacksmith, tavern, granary. **First automation:** wheels and sails turn on their own,
+  so once loaded the mill grinds grain (or saws logs) without a villager working it.
+- **Landscape:** open fields in long strips of alternating tone (ploughed, green, fallow),
+  hedgerows, rutted dirt roads, wooden bridges, windmills on the ridges, a castle on the
+  highest step. Chimney smoke. Night: lanterns, candle-lit windows, wall torches, the
+  smithy glow.
+
+### 5. Industrial Age
+
+- **Materials and shapes:** fired brick, cast iron, riveted steel, soot-darkened stone,
+  glass skylights. Big boxy halls with sawtooth roofs, tall chimneys, iron bridges,
+  railway. Rows of identical windows (grids of cubes), long straight lines.
+- **Villagers:** long coats, waistcoats, flat caps, leather aprons, heavy boots, goggles.
+  Shovel, pickaxe, wrench, coal barrow, miner's lamp. Tribe color on armband, sash or cap.
+- **Palette:** dirtier but never black. Soot grey (Stone mixed with Shadows), brick (Earth
+  warmed and darkened), pale steam (Snow). Haze takes over the distance. Clean tribe
+  banners stand out against the soot, which helps readability.
+- **Signature buildings:** **steam** engine house, factory with chimney, coal mine with
+  headframe, foundry, railway station, water tower, and **conveyor belts** (wood and iron,
+  steam-driven) linking mine → foundry → workshop. This is the big automation step:
+  the first chains that move goods with no one carrying them.
+- **Landscape:** brick works along the river, canals, rails on iron bridges, fields
+  shrinking around the town, thicker (still stylized) smoke leaning with the wind. Night:
+  gas lamps in warm pools along the streets, red-orange only at furnace mouths, lit
+  windows in factory rows.
+
+### 6. Modern Age
+
+- **Materials and shapes:** concrete, steel frames, glass curtain walls, corrugated sheet,
+  asphalt. Flat roofs, clean modular boxes, silos, pylons, wind turbines. Repeated
+  shapes, large spans, very little ornament.
+- **Villagers:** work overalls, gloves, hard hats and vests in tribe color (the only
+  accent), radios. Wrench, power tool, forklift, tablet.
+- **Palette:** the palest and coolest-looking era, still inside the base palette: concrete
+  is Stone lightened, glass is shallow Water, lane markings are Snow. Greens stay olive.
+  Tribe color on hard hats, vests, roof panels, vehicles.
+- **Signature buildings:** automated factory with robot arms and conveyor lines, power
+  plant, transformer and **electricity** grid on pylons, wind and solar farms, silos,
+  automated warehouse, radio mast. Full automation chain: generators → pylon grid →
+  machines → conveyors.
+- **Landscape:** large geometric fields with stepped irrigation circles, asphalt roads
+  with lane markings, power lines crossing the hills, turbines on the ridges, thin white
+  vapor from cooling towers (not black smoke). Night: the brightest of all, but made of
+  many tiny warm points (street lamps, factory windows), with no glow beyond a soft halo.
+
+## Stone Age asset list for Flow
+
+First batch, in this order. All sheets use the pipeline above (frame 01 attached,
+`#00B140` background, no green on the assets themselves). Templates are in
+`docs/flow-prompts.md` ("Prompt templates by asset type"). Remember: ask for confirmation
+before a series of generations, and log each one in the registry.
+
+| # | Asset | Must show | Views | Template | Folder |
+|---|---|---|---|---|---|
+| 1 | Villager, male | hide wrap, hand axe, basket, digging stick | front, side, back + tools | A | `src/assets/units/villager-male/` |
+| 2 | Villager, female | hide dress, woven basket, digging stick, sling bag | front, side, back + tools | A | `src/assets/units/villager-female/` |
+| 3 | Round hut | pole frame, thatch/hide dome, low door | front, side, back, iso | B | `src/assets/buildings/hut-stone/` |
+| 4 | Storage pit / stockpile | earth pit with a woven cover, stacked logs and stones | top, front, iso | C | `src/assets/buildings/stockpile-stone/` |
+| 5 | Gatherers' camp | lean-to, drying rack, fire pit, baskets | front, side, iso | D | `src/assets/buildings/camp-gatherers/` |
+| 6 | Chief's hut | larger hut, antler/skull totem, tribe-color hide banner | front, side, back, iso | B | `src/assets/buildings/hut-chief/` |
+
+Notes:
+
+- Villagers 1 and 2 share the same body scale and proportions (about 8×8×16), so they can
+  share one rig; the second sheet attaches the first as a reference.
+- Hut 3 is the base for chief's hut 6 (attach it, ask for "larger, more important").
+- Frame 01 is Bronze Age: for the Stone Age the prompt must **subtract** (no plaster, no
+  palisade, no straight walls), as written in the era block above.
+
+### Nature and terrain
+
+Every visual element comes from Flow, nature and map included: no tree, rock or ground
+color is invented in code. Same pipeline and same style frame. These are era-independent
+(templates E–G in `docs/flow-prompts.md`).
+
+| # | Asset | Must show | Views | Template | Folder |
+|---|---|---|---|---|---|
+| 7 | Fir trees | 3 sizes (young, medium, tall ridge fir), dense blocky layered foliage | front + side, each size | E | `src/assets/nature/fir/` |
+| 8 | Broadleaf tree | 2 variants (round crown, wide spreading crown), olive foliage | front + side, each variant | E | `src/assets/nature/broadleaf/` |
+| 9 | Rocks / boulders | 2–3 variants, mossy on top, stepped faces | front + side + top | F | `src/assets/nature/rocks/` |
+| 10 | Berry bush | low bush with small dark berries | front + side | E | `src/assets/nature/berry-bush/` |
+| 11 | Stone outcrop | large layered rock mass, one-voxel steps like the terrain | front, side, iso | F | `src/assets/nature/outcrop/` |
+| 12 | Terrain material swatches | grass, dry grass, packed earth, ploughed earth, step-side earth, sand/gravel bank, riverbed, shallow water, deep water | one flat square each | G | `src/assets/terrain/swatches/` |
+
+Notes:
+
+- Items 7–11 are cut out like the others (`#00B140`). Foliage must stay **olive** (the
+  Grass range `#6B7F3A` → `#8A9A4B`), never bright green: the cutout script keys by color
+  distance, so olive is kept and acid green would be eaten.
+- Item 12 is **not** cut out and **not** a texture: it is a palette sample. We read the
+  average color and the per-voxel variation of each square to tune the terrain colors in
+  the 3D rendering. It uses a neutral dark grey background instead of green (grass and
+  riverbed would clash with it).
+- Water squares (shallow and deep) are plain surface color with a hint of depth, no
+  waves, foam or reflections: those belong to the shader.
+- Generate trees, rocks and bush after the first villager and hut, attaching one of them
+  and frame 01, so scale stays consistent (a fir must tower over a villager).
+
 ## Interface
 
 - Tone: **cartographer / expedition archive**. Dark parchment, leather, burnished brass,
