@@ -12,3 +12,5 @@ coverage/
 
 # Heavy raw assets (downloaded from Flow before selection)
 art/raw/
+# Every image received from Google Flow (the chosen ones are copied to art/sheets/)
+art/downloads/
