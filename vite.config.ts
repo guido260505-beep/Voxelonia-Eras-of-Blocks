@@ -3,15 +3,12 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {flowDownloadPlugin} from './tools/flowDownloadPlugin';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Dev only: receives images sent from the Google Flow page into art/downloads/.
-      flowDownloadPlugin(import.meta.dirname),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -46,9 +43,6 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // No built-in CORS: no other site may read the dev server. The only cross-origin
-      // route is /__flow-download (see tools/flowDownloadPlugin.ts), which sets its own headers.
-      cors: false,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
