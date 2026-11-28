@@ -1,15 +1,20 @@
 import * as THREE from 'three';
-import houseModel from '../assets/buildings/house/model.json';
 import { rotatedFootprint } from '../content/buildings';
 import { VoxelBuilding } from '../game/voxel/VoxelBuilding';
 import type { VoxelModelData } from '../game/voxel/VoxelCharacter';
 import type { Building, BuildingType, EntityId, GameState } from '../sim/types';
 import type { WorldMap } from '../world/types';
+import { BUILDING_MODELS, FOOTPRINT_FILL } from './buildingModels';
 
-/** Voxel size of the house model (see the lab). The chief's hut is a bigger copy. */
-const HOUSE_CELL = 0.068;
-const CHIEF_SCALE = 1.3;
 const SITE_OPACITY = 0.4;
+
+/**
+ * Voxel size that makes a model fit its (unrotated) footprint: model x ↔ footprint w,
+ * model z ↔ footprint d. Keeps the drawn walls inside the tiles that block movement.
+ */
+export function fitCellSize(model: VoxelModelData, f: { w: number; d: number }): number {
+  return Math.min((f.w * FOOTPRINT_FILL) / model.grid.cols, (f.d * FOOTPRINT_FILL) / model.grid.depth);
+}
 
 interface BuildingView {
   /** Changes when the look must be rebuilt (type, rotation, built or not). */
@@ -109,9 +114,9 @@ export class BuildingViews {
     const c = buildingCenter(b);
     const rotY = b.rotation * (Math.PI / 2);
     let root: THREE.Object3D;
-    if (b.type === 'hut' || b.type === 'chief_hut') {
-      const scale = b.type === 'chief_hut' ? CHIEF_SCALE : 1;
-      const house = new VoxelBuilding(houseModel as unknown as VoxelModelData, { cellSize: HOUSE_CELL * scale });
+    const model = BUILDING_MODELS[b.type];
+    if (model) {
+      const house = new VoxelBuilding(model, { cellSize: fitCellSize(model, rotatedFootprint(b.type, 0)) });
       house.placeOn((x, z) => this.world.heightAt(x, z), c.x, c.z, rotY);
       root = house.root;
     } else {

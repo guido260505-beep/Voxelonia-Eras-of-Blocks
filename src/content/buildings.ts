@@ -3,7 +3,10 @@ import type { BuildingType, Stock } from '../sim/types';
 export interface BuildingSpec {
   name: string;
   description: string;
-  /** Footprint in tiles before rotation: w along x, d along z. */
+  /**
+   * Footprint in tiles before rotation: w along x, d along z. These tiles block movement,
+   * and the 3D model is scaled to fit inside them, so they must follow the model's proportions.
+   */
   footprint: { w: number; d: number };
   cost: Partial<Stock>;
   /** Ticks of work by one builder. */
@@ -24,7 +27,7 @@ export const BUILDINGS: Record<BuildingType, BuildingSpec> = {
   chief_hut: {
     name: "Chief's Hut",
     description: 'Heart of the village. Houses 5 and stores goods.',
-    footprint: { w: 3, d: 3 },
+    footprint: { w: 4, d: 5 },
     cost: {},
     buildTicks: 1,
     housing: 5,
@@ -36,7 +39,7 @@ export const BUILDINGS: Record<BuildingType, BuildingSpec> = {
   hut: {
     name: 'Hut',
     description: 'Houses 3 villagers.',
-    footprint: { w: 2, d: 2 },
+    footprint: { w: 3, d: 4 },
     cost: { wood: 30 },
     buildTicks: 150,
     housing: 3,
