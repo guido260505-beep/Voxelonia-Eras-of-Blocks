@@ -3,6 +3,8 @@
 Voxel strategy-management game with a vast map, multiple tribes, slow progression through the eras,
 automation and animated combat. Goal: release on Steam.
 
+> Claude Code Game Studios (CCGS) workflow docs: see [`docs/studio/`](docs/studio/README.md).
+
 ## Running locally
 
 Requirements: Node.js 22+.
