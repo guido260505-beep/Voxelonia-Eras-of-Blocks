@@ -69,14 +69,14 @@ export function TopBar({
           type="button"
           onClick={onCenterHome}
           className="flex items-center gap-2 rounded-lg hud-plate px-2.5 py-1 hover:border-[#C99746] transition-colors cursor-pointer shrink-0"
-          title="Centra sul tuo Municipio (C)"
+          title="Center on your Town Hall (C)"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2B5B9E] border border-[#DFB56A] shadow-inner">
             <Home className="w-3.5 h-3.5 text-[#F6EBD4]" />
           </span>
           <div className="text-left leading-tight">
             <div className="font-display text-xs font-bold text-[#F6EBD4] whitespace-nowrap">
-              {state.architecture.projectName || 'Il Tuo Borgo'}
+              {state.architecture.projectName || 'Your Town'}
             </div>
             <div className="text-[10px] font-semibold text-[#D8A756] whitespace-nowrap">
               Era {player.era}: {era.shortName}
@@ -88,10 +88,10 @@ export function TopBar({
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <div
             className="flex items-center gap-1.5 rounded-md bg-[#16120F] border border-[#4B3D2A] px-2 py-1 whitespace-nowrap"
-            title="Legno — Foreste o Falegnameria con Boscaioli"
+            title="Wood — Forests or a Lumber Camp with Woodcutters"
           >
             <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#8F5B2D] border border-[#D4A76A]/50" />
-            <span className="text-[#B6A78E] text-[11px]">Legno</span>
+            <span className="text-[#B6A78E] text-[11px]">Wood</span>
             <span className="font-mono-num font-semibold text-[#F6EBD4]">
               {Math.floor(player.resources.wood)}
             </span>
@@ -99,10 +99,10 @@ export function TopBar({
 
           <div
             className="flex items-center gap-1.5 rounded-md bg-[#16120F] border border-[#4B3D2A] px-2 py-1 whitespace-nowrap"
-            title="Cibo — Campi fertili o Fattoria con Contadini"
+            title="Food — Fertile fields or a Farm with Farmers"
           >
             <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#CA9428] border border-[#F5D68A]/50" />
-            <span className="text-[#B6A78E] text-[11px]">Cibo</span>
+            <span className="text-[#B6A78E] text-[11px]">Food</span>
             <span className="font-mono-num font-semibold text-[#F6EBD4]">
               {Math.floor(player.resources.food)}
             </span>
@@ -110,10 +110,10 @@ export function TopBar({
 
           <div
             className="flex items-center gap-1.5 rounded-md bg-[#16120F] border border-[#4B3D2A] px-2 py-1 whitespace-nowrap"
-            title="Pietra — Rocce o Miniera con Minatori"
+            title="Stone — Rocks or a Mine with Miners"
           >
             <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#8893A0] border border-slate-200/40" />
-            <span className="text-[#B6A78E] text-[11px]">Pietra</span>
+            <span className="text-[#B6A78E] text-[11px]">Stone</span>
             <span className="font-mono-num font-semibold text-[#F6EBD4]">
               {Math.floor(player.resources.stone)}
             </span>
@@ -121,10 +121,10 @@ export function TopBar({
 
           <div
             className="flex items-center gap-1.5 rounded-md bg-[#16120F] border border-[#4B3D2A] px-2 py-1 whitespace-nowrap"
-            title="Oro — Giacimenti, Miniere o Mercato"
+            title="Gold — Deposits, Mines or a Market"
           >
             <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#D99B26] border border-amber-100/60" />
-            <span className="text-[#B6A78E] text-[11px]">Oro</span>
+            <span className="text-[#B6A78E] text-[11px]">Gold</span>
             <span className="font-mono-num font-semibold text-[#E8B858]">
               {Math.floor(player.resources.gold)}
             </span>
@@ -132,7 +132,7 @@ export function TopBar({
 
           <div
             className="flex items-center gap-1.5 rounded-md bg-[#1D1624] border border-[#5D4278] px-2 py-1 whitespace-nowrap"
-            title="Mana Arcano — Cristalli o Santuario con Mistici"
+            title="Arcane Mana — Crystals or a Shrine with Mystics"
           >
             <Sparkles className="w-3 h-3 text-[#C49CF5]" />
             <span className="text-[#C5B2D9] text-[11px]">Mana</span>
@@ -150,7 +150,7 @@ export function TopBar({
                 ? 'bg-[#3C2B16] border-[#C99746] text-[#F5D68E] hover:bg-[#4D381C]'
                 : 'bg-[#16120F] border-[#4B3D2A] text-[#D8CBB3] hover:border-[#8F7347]'
             }`}
-            title="Clicca per selezionare un Artigiano libero"
+            title="Click to select an idle Artisan"
           >
             <Users className="w-3.5 h-3.5 text-[#D8A756]" />
             <span className="font-mono-num">
@@ -161,7 +161,7 @@ export function TopBar({
                 <span aria-hidden="true" className="text-[#9E7B44]">
                   ·
                 </span>
-                <span className="text-[#F5C663]">{idleVillagersCount} liberi</span>
+                <span className="text-[#F5C663]">{idleVillagersCount} idle</span>
               </>
             )}
           </button>
@@ -171,11 +171,11 @@ export function TopBar({
             type="button"
             onClick={onOpenResearchTab}
             className="hidden md:flex items-center gap-1.5 rounded-md bg-[#171A21] border border-[#475A78] px-2.5 py-1 text-xs font-semibold text-[#CBD9ED] hover:border-[#789CD0] transition-colors cursor-pointer whitespace-nowrap"
-            title="Apri la scheda Ricerca nel Tavolo di Comando"
+            title="Open the Research tab in the Command Table"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#8AB4F8]" />
             <span className="max-w-[130px] truncate">
-              {activeTech ? activeTech.name : 'Scegli Ricerca'}
+              {activeTech ? activeTech.name : 'Choose Research'}
             </span>
             {activeTech && (
               <span className="font-mono-num text-[11px] text-[#E8B858]">{techPct}%</span>
@@ -184,12 +184,12 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Zone 2: Contemplative Time Controls (Pausa / 0.5x / 1x / 2x) + Utility */}
+      {/* Zone 2: Contemplative Time Controls (Pause / 0.5x / 1x / 2x) + Utility */}
       <div className="flex items-center gap-1.5 shrink-0">
         <div
           className="flex items-center rounded-lg bg-[#14110E] p-0.5 border border-[#4B3D2A]"
           role="group"
-          aria-label="Ritmo simulazione e pausa tattica"
+          aria-label="Simulation speed and tactical pause"
         >
           <button
             type="button"
@@ -197,10 +197,10 @@ export function TopBar({
             className={`flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isPaused ? 'hud-btn-brass' : 'text-[#BFB29C] hover:text-white hover:bg-white/5'
             }`}
-            title="Pausa Tattica (Spazio)"
+            title="Tactical Pause (Space)"
           >
             <Pause className="w-3.5 h-3.5" />
-            <span>Pausa</span>
+            <span>Pause</span>
           </button>
           <button
             type="button"
@@ -210,7 +210,7 @@ export function TopBar({
                 ? 'bg-[#3C5F8C] text-[#F6EBD4]'
                 : 'text-[#BFB29C] hover:text-white hover:bg-white/5'
             }`}
-            title="Ritmo Lento e Contemplativo (0.5x)"
+            title="Slow, Contemplative Pace (0.5x)"
           >
             0.5x
           </button>
@@ -222,7 +222,7 @@ export function TopBar({
                 ? 'bg-[#3C5F8C] text-[#F6EBD4]'
                 : 'text-[#BFB29C] hover:text-white hover:bg-white/5'
             }`}
-            title="Ritmo Normale (1x)"
+            title="Normal Speed (1x)"
           >
             <Play className="w-3 h-3" />
             <span>1x</span>
@@ -235,7 +235,7 @@ export function TopBar({
                 ? 'bg-[#3C5F8C] text-[#F6EBD4]'
                 : 'text-[#BFB29C] hover:text-white hover:bg-white/5'
             }`}
-            title="Velocità Rapida (2x)"
+            title="Fast Speed (2x)"
           >
             <FastForward className="w-3.5 h-3.5" />
             <span>2x</span>
@@ -247,8 +247,8 @@ export function TopBar({
             type="button"
             onClick={() => onRotateCamera(-1)}
             className="p-2 rounded-lg hud-plate text-[#CFC3AE] hover:text-white cursor-pointer"
-            title="Ruota visuale a sinistra (Q)"
-            aria-label="Ruota visuale a sinistra"
+            title="Rotate view left (Q)"
+            aria-label="Rotate view left"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -256,8 +256,8 @@ export function TopBar({
             type="button"
             onClick={() => onRotateCamera(1)}
             className="p-2 rounded-lg hud-plate text-[#CFC3AE] hover:text-white cursor-pointer"
-            title="Ruota visuale a destra (E)"
-            aria-label="Ruota visuale a destra"
+            title="Rotate view right (E)"
+            aria-label="Rotate view right"
           >
             <RotateCw className="w-3.5 h-3.5" />
           </button>
@@ -270,7 +270,7 @@ export function TopBar({
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg wax-seal whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Flag className="w-3.5 h-3.5" />
-            <span>Guerra ({warCount})</span>
+            <span>War ({warCount})</span>
           </button>
         )}
 
@@ -278,8 +278,8 @@ export function TopBar({
           type="button"
           onClick={onToggleTutorial}
           className="p-2 rounded-lg hud-plate text-[#DFB56A] hover:text-white cursor-pointer"
-          title="Guida del Capomastro"
-          aria-label="Guida del Capomastro"
+          title="Master Builder’s Guide"
+          aria-label="Master Builder’s Guide"
         >
           <HelpCircle className="w-3.5 h-3.5" />
         </button>
@@ -288,8 +288,8 @@ export function TopBar({
           type="button"
           onClick={onToggleMute}
           className="p-2 rounded-lg hud-plate text-[#CFC3AE] hover:text-white cursor-pointer"
-          title={muted ? 'Attiva Audio' : 'Silenzia Audio'}
-          aria-label={muted ? 'Attiva Audio' : 'Silenzia Audio'}
+          title={muted ? 'Unmute Audio' : 'Mute Audio'}
+          aria-label={muted ? 'Unmute Audio' : 'Mute Audio'}
         >
           {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
         </button>
@@ -298,8 +298,8 @@ export function TopBar({
           type="button"
           onClick={onSave}
           className="p-2 rounded-lg hud-plate text-[#CFC3AE] hover:text-white cursor-pointer"
-          title="Salva Partita"
-          aria-label="Salva Partita"
+          title="Save Game"
+          aria-label="Save Game"
         >
           <Save className="w-3.5 h-3.5" />
         </button>
@@ -308,8 +308,8 @@ export function TopBar({
           type="button"
           onClick={onOpenMenu}
           className="p-2 rounded-lg hud-plate text-[#CFC3AE] hover:text-white cursor-pointer"
-          title="Menu & Nuova Partita"
-          aria-label="Menu e Nuova Partita"
+          title="Menu & New Game"
+          aria-label="Menu and New Game"
         >
           <Menu className="w-3.5 h-3.5" />
         </button>

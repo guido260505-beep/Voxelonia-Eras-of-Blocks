@@ -7,17 +7,17 @@ interface Flight {
   apex: number;
   duration: number;
   t: number;
-  /** Ritorna true se la freccia ha colpito un'unità (allora sparisce). */
+  /** Returns true if the arrow hit a unit (then it disappears). */
   onArrive: () => boolean;
-  stuckFor: number; // > 0: piantata nel terreno, conto alla rovescia
-  length: number; // lunghezza della freccia, dalla cocca alla punta
+  stuckFor: number; // > 0: stuck in the ground, countdown
+  length: number; // arrow length, from nock to tip
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
 
 /**
- * Frecce che volano ad arco. Quando mancano il bersaglio restano piantate nel
- * terreno per qualche secondo, come nel frame di battaglia.
+ * Arrows flying in an arc. When they miss the target they stay stuck in the
+ * ground for a few seconds, as in the battle frame.
  */
 export class ArrowSystem {
   private readonly flights: Flight[] = [];
@@ -28,8 +28,8 @@ export class ArrowSystem {
   constructor(private readonly scene: THREE.Scene) {}
 
   /**
-   * @param mesh mesh della freccia con l'origine sulla cocca e la punta verso +Y
-   * @param speed velocità orizzontale in unità al secondo
+   * @param mesh arrow mesh with the origin at the nock and the tip toward +Y
+   * @param speed horizontal speed in units per second
    */
   fire(mesh: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, speed: number, onArrive: () => boolean) {
     const dist = from.distanceTo(to);
@@ -72,7 +72,7 @@ export class ArrowSystem {
       this.at(f, u, this.pos);
       this.dir.subVectors(this.pos, this.prev);
       if (this.dir.lengthSq() > 1e-8) f.mesh.quaternion.setFromUnitVectors(UP, this.dir.normalize());
-      // La traiettoria è quella della punta: la cocca (origine della mesh) sta dietro.
+      // The trajectory is that of the tip: the nock (mesh origin) trails behind.
       f.mesh.position.copy(this.pos).addScaledVector(this.dir, -f.length * 0.9);
       if (u >= 1) {
         const hit = f.onArrive();
@@ -80,7 +80,7 @@ export class ArrowSystem {
           this.scene.remove(f.mesh);
           this.flights.splice(i, 1);
         } else {
-          // Piantata: un po' affondata nel terreno, resta ferma.
+          // Stuck: sunk slightly into the ground, stays still.
           f.mesh.position.addScaledVector(this.dir, f.length * 0.25);
           f.stuckFor = 4 + Math.random() * 2;
         }

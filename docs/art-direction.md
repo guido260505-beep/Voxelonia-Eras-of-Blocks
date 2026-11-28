@@ -1,127 +1,127 @@
-# Direzione artistica — Voxelonia
+# Art Direction — Voxelonia
 
-Documento vivo: ogni scelta visiva approvata finisce qui, così le immagini di Flow
-e il rendering 3D restano coerenti.
+Living document: every approved visual choice ends up here, so that the Flow images
+and the 3D rendering stay consistent.
 
-## Idea in una frase
+## The idea in one sentence
 
-Un diorama a blocchi **credibile**: forme a voxel, ma luce, materiali e colori di un
-paesaggio reale. Calmo, ampio, con aria e profondità. Non giocattolo, non cartoon.
+A **believable** block diorama: voxel shapes, but the light, materials and colors of a
+real landscape. Calm, wide, with air and depth. Not toy-like, not cartoon.
 
-## Frame di riferimento approvato
+## Approved reference frame
 
-![Frame di stile](../src/assets/concept/01-style-frame-valley-village.jpg)
+![Style frame](../src/assets/concept/01-style-frame-valley-village.jpg)
 
-`src/assets/concept/01-style-frame-valley-village.jpg`: va allegato come riferimento a ogni
-nuova generazione in Flow ed è l'obiettivo del rendering 3D. Cosa riprodurre:
+`src/assets/concept/01-style-frame-valley-village.jpg`: it must be attached as a reference to every
+new generation in Flow and is the target of the 3D rendering. What to reproduce:
 
-- terreno a **gradoni di un voxel** che seguono le curve di livello (colline morbide fatte di scalini);
-- fiume ampio e calmo con riflessi, sponde a gradoni;
-- tetti di paglia chiari, pareti in legno e intonaco blu-grigio, palizzata di pali appuntiti;
-- campi arati scuri in parcelle, sentieri di terra battuta;
-- abeti a blocchi molto fitti sulle creste, montagne lontane sfumate nella foschia;
-- luce bassa e calda da dietro (controluce), cielo pallido, ombre lunghe e morbide;
-- abitanti piccoli ma leggibili, uno stendardo rosso come unico accento saturo.
+- terrain in **one-voxel steps** that follow the contour lines (soft hills made of stairs);
+- a wide, calm river with reflections and stepped banks;
+- pale thatched roofs, wooden walls and blue-grey plaster, a palisade of pointed stakes;
+- dark ploughed fields in plots, packed-earth paths;
+- very dense blocky firs on the ridges, distant mountains fading into the haze;
+- low, warm light from behind (backlight), pale sky, long soft shadows;
+- small but readable inhabitants, a red banner as the only saturated accent.
 
-### Frame di combattimento approvato
+### Approved combat frame
 
-![Battaglia](../src/assets/concept/02-battle-clash.jpg)
+![Battle](../src/assets/concept/02-battle-clash.jpg)
 
-`src/assets/concept/02-battle-clash.jpg`: obiettivo per il combattimento animato. Da riprodurre:
-linea di lancieri compatta con scudi tondi, carica nemica che si infrange sulla linea,
-**schegge di voxel** che esplodono all'impatto, frecce in volo ad arco dagli arcieri sul
-gradone più alto, stendardi con il colore della tribù, nessun sangue.
+`src/assets/concept/02-battle-clash.jpg`: target for the animated combat. To reproduce:
+a tight line of spearmen with round shields, an enemy charge breaking against the line,
+**voxel shards** exploding on impact, arrows in flight in an arc from the archers on the
+highest step, banners in the tribe's color, no blood.
 
-> I frame 01 e 02 sono **direzioni generali**, non asset del gioco. Ogni personaggio,
-> edificio e oggetto si rigenera poi singolarmente (vedi "Pipeline degli asset").
+> Frames 01 and 02 are **general directions**, not game assets. Every character,
+> building and object is then regenerated individually (see "Asset pipeline").
 
-## Pipeline degli asset (un PNG per ogni cosa)
+## Asset pipeline (one PNG for each thing)
 
-Ogni elemento del gioco ha il suo PNG dedicato, generato e approvato uno per uno.
-Se uno non viene bene si rigenera solo quello.
+Every element of the game has its own dedicated PNG, generated and approved one by one.
+If one doesn't turn out well, only that one is regenerated.
 
-1. **Generazione in Flow**, sempre con il frame 01 allegato come riferimento di stile:
-   - unità e personaggi: scheda con vista **frontale, laterale e posteriore** affiancate,
-     ortografiche, stessa scala, sfondo pieno uniforme;
-   - edifici: vista frontale + laterale (+ isometrica come controllo), sfondo pieno;
-   - icone, ritratti, elementi di interfaccia: singolo oggetto o griglia, sfondo pieno.
-2. **Scontorno**: la scheda scelta si salva in `art/sheets/`, poi
-   `python tools/sheet_to_png.py <scheda> <cartella> <nomi,separati,da,virgola>` toglie il
-   verde e salva una PNG trasparente per ogni parte, da sinistra a destra
-   (es. `src/assets/units/spearman-red/front.png`). Le prove scartate vanno in `art/raw/`
-   (non versionata).
-3. **Uso nel gioco**:
-   - interfaccia (icone, ritratti, cornici): il PNG si usa così com'è;
-   - unità ed edifici: il PNG è il **progetto** del modello 3D. Dalle viste frontale e
-     laterale si ricava il modello a voxel (sagoma + colori), che poi si anima in codice
-     (camminata, colpo, parata, morte che si sbriciola in voxel).
-     Comando: `python tools/png_to_voxels.py art/sheets/<unità>.rig.json`. Il file `.rig.json`
-     dice dove stanno testa, busto, braccia e gambe nella griglia della vista frontale e
-     produce `model.json` accanto ai PNG. Il colore della tribù (i rossi decisi di fascia e
-     scudo) viene sostituito in automatico, quindi basta una scheda per tutte le tribù.
-   - prova: `npm run dev` e apri http://localhost:3000/lab.html (laboratorio con terreno,
-     luce, vetrina delle animazioni e una battaglia di prova).
-4. **Registro**: ogni asset ha una riga in `docs/flow-prompts.md` con prompt, esito e file.
+1. **Generation in Flow**, always with frame 01 attached as a style reference:
+   - units and characters: a sheet with **front, side and back** views side by side,
+     orthographic, same scale, solid uniform background;
+   - buildings: front + side view (+ isometric as a check), solid background;
+   - icons, portraits, interface elements: single object or grid, solid background.
+2. **Cutout**: the chosen sheet is saved in `art/sheets/`, then
+   `python tools/sheet_to_png.py <sheet> <folder> <comma,separated,names>` removes the
+   green and saves a transparent PNG for each part, from left to right
+   (e.g. `src/assets/units/spearman-red/front.png`). Discarded attempts go in `art/raw/`
+   (not versioned).
+3. **Use in the game**:
+   - interface (icons, portraits, frames): the PNG is used as is;
+   - units and buildings: the PNG is the **blueprint** of the 3D model. The voxel model
+     (silhouette + colors) is derived from the front and side views, then animated in code
+     (walking, striking, blocking, a death that crumbles into voxels).
+     Command: `python tools/png_to_voxels.py art/sheets/<unit>.rig.json`. The `.rig.json` file
+     says where the head, torso, arms and legs are in the grid of the front view and
+     produces `model.json` next to the PNGs. The tribe color (the strong reds of sash and
+     shield) is replaced automatically, so a single sheet is enough for all tribes.
+   - testing: `npm run dev` and open http://localhost:3000/lab.html (lab with terrain,
+     light, an animation showcase and a test battle).
+4. **Registry**: every asset has a row in `docs/flow-prompts.md` with prompt, outcome and file.
 
-Perché 3D e non immagini 2D animate: con i modelli voxel un'unità si muove in tutte le
-direzioni, si anima e cambia colore di tribù senza generare decine di immagini per ogni
-posa e direzione, che con l'AI non resterebbero mai coerenti tra loro.
+Why 3D and not animated 2D images: with voxel models a unit moves in every
+direction, animates and changes tribe color without generating dozens of images for each
+pose and direction, which with AI would never stay consistent with each other.
 
-## Pilastri visivi
+## Visual pillars
 
-1. **Voxel piccoli, mondo grande.** Le unità sono fatte di tanti cubetti (circa 8×8×16),
-   non di 3 blocchi. Il terreno ha dislivelli veri: colline, scogliere, valli, fiumi.
-2. **Luce realistica.** Sole basso e caldo, ombre morbide, occlusione ambientale negli
-   angoli, nebbia atmosferica in lontananza, ciclo giorno/notte.
-3. **Materiali opachi.** Legno, pietra, terra, tessuto: niente plastica lucida.
-   Leggere variazioni di colore tra un cubetto e l'altro.
-4. **Palette naturale e smorzata.** I colori saturi sono riservati a ciò che conta:
-   stendardi delle tribù, selezione, pericolo.
-5. **Leggibilità strategica.** Anche da lontano si distingue chi è chi: silhouette
-   chiare e colore della tribù su stendardi e scudi.
+1. **Small voxels, big world.** Units are made of many small cubes (about 8×8×16),
+   not 3 blocks. The terrain has real elevation changes: hills, cliffs, valleys, rivers.
+2. **Realistic light.** Low warm sun, soft shadows, ambient occlusion in the
+   corners, atmospheric fog in the distance, day/night cycle.
+3. **Matte materials.** Wood, stone, earth, cloth: no glossy plastic.
+   Slight color variations from one cube to the next.
+4. **Natural, muted palette.** Saturated colors are reserved for what matters:
+   tribe banners, selection, danger.
+5. **Strategic readability.** Even from afar you can tell who is who: clear
+   silhouettes and tribe color on banners and shields.
 
-## Palette di base
+## Base palette
 
-| Ruolo | Colore | Note |
+| Role | Color | Notes |
 |---|---|---|
-| Erba | `#6B7F3A` → `#8A9A4B` | verde oliva, mai verde acido |
-| Terra | `#7A5C3E` | strade e campi arati |
-| Pietra | `#8C8A82` | grigio caldo |
-| Legno | `#6E4A2E` | |
-| Acqua bassa / profonda | `#4F7F86` / `#24485A` | |
-| Neve | `#E8ECEF` | leggermente azzurrata |
-| Luce del sole | `#FFE3B8` | |
-| Ombre | `#2E3A4A` | ombre fredde bluastre |
+| Grass | `#6B7F3A` → `#8A9A4B` | olive green, never acid green |
+| Earth | `#7A5C3E` | roads and ploughed fields |
+| Stone | `#8C8A82` | warm grey |
+| Wood | `#6E4A2E` | |
+| Shallow / deep water | `#4F7F86` / `#24485A` | |
+| Snow | `#E8ECEF` | slightly bluish |
+| Sunlight | `#FFE3B8` | |
+| Shadows | `#2E3A4A` | cool bluish shadows |
 
-Colori delle tribù (stendardi, scudi, tetti principali): rosso mattone `#A63D2F`,
-blu fiordaliso `#3E5C9A`, ocra `#C08A2E`, verde bosco `#2F6B4F`,
-viola prugna `#6A3E6E`, bianco osso `#D8CFC0`.
+Tribe colors (banners, shields, main roofs): brick red `#A63D2F`,
+cornflower blue `#3E5C9A`, ochre `#C08A2E`, forest green `#2F6B4F`,
+plum purple `#6A3E6E`, bone white `#D8CFC0`.
 
-## Interfaccia
+## Interface
 
-- Tono: **cartografo / archivio di una spedizione**. Pergamena scura, cuoio, ottone brunito,
-  inchiostro. Elegante e sobria, non fantasy pesante.
-- L'interfaccia occupa poco schermo: barre sottili, pannelli che si aprono solo quando servono.
-- Testi, numeri e layout si costruiscono in codice (CSS), **mai** dentro le immagini generate.
-  Da Flow prendiamo solo: cornici e texture, icone, ritratti, illustrazioni, sfondi di menu.
-- Font: un serif per i titoli (es. *Cormorant Garamond*), un sans leggibile per i dati
-  (es. *Inter*).
+- Tone: **cartographer / expedition archive**. Dark parchment, leather, burnished brass,
+  ink. Elegant and sober, not heavy fantasy.
+- The interface takes up little screen: thin bars, panels that open only when needed.
+- Text, numbers and layout are built in code (CSS), **never** inside the generated images.
+  From Flow we take only: frames and textures, icons, portraits, illustrations, menu backgrounds.
+- Fonts: a serif for titles (e.g. *Cormorant Garamond*), a readable sans for data
+  (e.g. *Inter*).
 
-## Cosa generiamo con Flow e come lo usiamo
+## What we generate with Flow and how we use it
 
-| Tipo | Uso nel gioco | Formato |
+| Type | Use in the game | Format |
 |---|---|---|
-| Concept / frame chiave | Obiettivo visivo da riprodurre col 3D | 16:9 |
-| Schede unità/edifici (vista frontale e laterale) | Riferimento per costruire i modelli voxel in codice | 16:9 o 1:1 |
-| Icone (risorse, tecnologie, comandi) | Diretto nell'interfaccia | 1:1, griglia su sfondo pieno |
-| Ritratti | Pannello unità, diplomazia | 1:1 o 3:4 |
-| Illustrazioni di era, schermata di caricamento | Diretto | 16:9 |
-| Texture (pergamena, cuoio) | Sfondi dei pannelli | 1:1 |
+| Concept / key frames | Visual target to reproduce with 3D | 16:9 |
+| Unit/building sheets (front and side view) | Reference for building the voxel models in code | 16:9 or 1:1 |
+| Icons (resources, technologies, commands) | Directly in the interface | 1:1, grid on solid background |
+| Portraits | Unit panel, diplomacy | 1:1 or 3:4 |
+| Era illustrations, loading screen | Directly | 16:9 |
+| Textures (parchment, leather) | Panel backgrounds | 1:1 |
 
-Le immagini non diventano modelli 3D da sole: i modelli voxel li costruisco io in codice,
-usando le schede come riferimento.
+The images do not become 3D models on their own: the voxel models are built by me in code,
+using the sheets as a reference.
 
-## Riferimenti di atmosfera (solo umore, nessuna copia)
+## Atmosphere references (mood only, no copying)
 
-Fotografia di paesaggi all'alba e al tramonto, plastici e diorami da museo, miniature
-tilt-shift, cartografia storica e atlanti illustrati.
+Landscape photography at dawn and dusk, museum scale models and dioramas, tilt-shift
+miniatures, historical cartography and illustrated atlases.

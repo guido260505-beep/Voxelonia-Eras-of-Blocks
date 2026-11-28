@@ -1,12 +1,12 @@
-"""Scontorna una scheda generata con Flow (sfondo verde pieno) e la divide in PNG trasparenti.
+"""Cuts out a sheet generated with Flow (solid green background) and splits it into transparent PNGs.
 
-Uso:
+Usage:
     python tools/sheet_to_png.py art/sheets/unit-spearman-red.jpg \
         src/assets/units/spearman-red front,side,back,shield,spear
 
-Le parti vengono trovate da sinistra a destra cercando le colonne vuote tra un elemento
-e l'altro; i nomi si assegnano nello stesso ordine. Se due parti sono molto vicine,
-`--gap=3` accetta spazi vuoti più stretti (predefinito 12 pixel).
+Parts are found from left to right by looking for empty columns between one element
+and the next; names are assigned in the same order. If two parts are very close together,
+`--gap=3` accepts narrower empty gaps (default 12 pixels).
 """
 
 import sys
@@ -14,15 +14,15 @@ from pathlib import Path
 
 from PIL import Image
 
-# Distanza di colore dallo sfondo (letto dai bordi dell'immagine).
-HARD_KEY = 42   # sotto questa distanza: completamente trasparente
-SOFT_KEY = 72   # tra HARD e SOFT: bordo semitrasparente
-MIN_GAP = 12    # colonne vuote minime tra due parti
+# Color distance from the background (read from the image borders).
+HARD_KEY = 42   # below this distance: fully transparent
+SOFT_KEY = 72   # between HARD and SOFT: semi-transparent edge
+MIN_GAP = 12    # minimum empty columns between two parts
 MIN_PART_WIDTH = 8
 
 
 def background_color(img: Image.Image) -> tuple[int, int, int]:
-    """Mediana dei pixel sul bordo dell'immagine: il verde pieno dello sfondo."""
+    """Median of the pixels on the image border: the solid green of the background."""
     px = img.load()
     w, h = img.size
     border = [px[x, y] for x in range(0, w, 4) for y in (0, 1, h - 2, h - 1)]
@@ -31,8 +31,8 @@ def background_color(img: Image.Image) -> tuple[int, int, int]:
 
 
 def key_out_green(img: Image.Image) -> Image.Image:
-    """Rende trasparente lo sfondo. Usa la distanza dal colore esatto dello sfondo,
-    così anche colori verdastri del soggetto (patina del bronzo, foglie) restano."""
+    """Makes the background transparent. Uses the distance from the exact background color,
+    so greenish colors of the subject (bronze patina, leaves) are kept."""
     img = img.convert("RGBA")
     br, bg, bb = background_color(img)
     px = img.load()
@@ -45,7 +45,7 @@ def key_out_green(img: Image.Image) -> Image.Image:
                 px[x, y] = (0, 0, 0, 0)
                 continue
             if dist < SOFT_KEY:
-                # Bordo: semitrasparente e senza il riflesso verde.
+                # Edge: semi-transparent and without the green spill.
                 alpha = int(255 * (dist - HARD_KEY) / (SOFT_KEY - HARD_KEY))
                 px[x, y] = (r, min(g, max(r, b) + 10), b, alpha)
     return img
@@ -90,13 +90,13 @@ def main() -> None:
             part = keyed.crop((x0, 0, x1, keyed.height))
             parts.append(part.crop(part.getbbox()))
     else:
-        # Le parti si sovrappongono in colonna (es. una mano sotto la cresta della vista
-        # accanto): le separo per zone di pixel collegate.
+        # The parts overlap in column (e.g. a hand under the crest of the neighboring view):
+        # separate them by connected pixel regions.
         parts = component_parts(keyed, len(names))
         if parts is None:
-            print(f"Trovate {len(spans)} parti a colonne ma ricevuti {len(names)} nomi: {spans}")
+            print(f"Found {len(spans)} parts by columns but received {len(names)} names: {spans}")
             sys.exit(2)
-        print("Parti separate per zone collegate")
+        print("Parts separated by connected regions")
     for name, part in zip(names, parts):
         dest = out_dir / f"{name}.png"
         part.save(dest)
@@ -104,10 +104,10 @@ def main() -> None:
 
 
 def component_parts(img: Image.Image, count: int):
-    """Divide l'immagine in `count` parti usando le zone di pixel opachi collegate.
+    """Splits the image into `count` parts using connected regions of opaque pixels.
 
-    Le zone grandi sono le parti; quelle piccole (pezzetti staccati come una cresta o
-    una cinghia) vengono assegnate alla parte grande più vicina.
+    Large regions are the parts; small ones (detached bits such as a crest or
+    a strap) are assigned to the nearest large part.
     """
     w, h = img.size
     a = img.getchannel("A").load()
@@ -133,7 +133,7 @@ def component_parts(img: Image.Image, count: int):
     order = sorted(range(len(comps)), key=lambda i: -comps[i][0])
     if len(order) < count:
         return None
-    big = sorted(order[:count], key=lambda i: comps[i][1])  # da sinistra a destra
+    big = sorted(order[:count], key=lambda i: comps[i][1])  # left to right
     owner = {}
     for i in range(len(comps)):
         if i in big:

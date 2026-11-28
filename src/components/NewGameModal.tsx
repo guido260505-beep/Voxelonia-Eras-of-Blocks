@@ -36,7 +36,7 @@ export function NewGameModal({
         <div className="relative h-36 w-full bg-[#E9DAB8] border-b border-[#6B5638] overflow-hidden">
           <img
             src={PORTRAITS.blueprint}
-            alt="Progetto architettonico su pergamena del Borgo e dell’Accademia di Voxelonia"
+            alt="Architectural blueprint on parchment of the Town and Academy of Voxelonia"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-center opacity-90"
           />
@@ -46,17 +46,17 @@ export function NewGameModal({
               type="button"
               onClick={onClose}
               className="absolute top-3 right-3 p-2 rounded-lg hud-plate text-[#EFE5D1] hover:text-white cursor-pointer"
-              aria-label="Torna alla partita"
+              aria-label="Back to the game"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <div className="absolute bottom-3 left-5 right-5">
             <h1 className="font-display text-3xl font-bold text-[#F7EEDB] tracking-tight leading-none drop-shadow">
-              Voxelonia · Ere & Mestieri
+              Voxelonia · Ages & Trades
             </h1>
             <p className="text-xs text-[#E4D6BD] mt-1 leading-snug max-w-lg">
-              Sviluppo lento e artigianale: guida mestieri, erigi cantieri e mura, ricerca in Accademia e progetta lo stile architettonico del tuo borgo.
+              Slow, handcrafted growth: guide trades, raise construction sites and walls, research at the Academy and shape the architectural style of your town.
             </p>
           </div>
         </div>
@@ -65,7 +65,7 @@ export function NewGameModal({
           {/* Difficulty Selector */}
           <div>
             <label className="block text-xs font-bold text-[#E5D4B3] mb-2">
-              Ritmo & Difficoltà Civiltà Rivali (PvE)
+              Pace & Rival Civilization Difficulty (PvE)
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(['easy', 'normal', 'hard'] as DifficultyId[]).map((id) => {
@@ -83,10 +83,10 @@ export function NewGameModal({
                     <div className="text-xs font-bold">{cfg.label}</div>
                     <div className="text-[11px] text-[#ACA08A] mt-0.5 leading-tight">
                       {id === 'easy'
-                        ? 'Sviluppo calmo'
+                        ? 'Calm growth'
                         : id === 'normal'
-                          ? 'Progressione graduale'
-                          : 'Sfida serrata'}
+                          ? 'Gradual progression'
+                          : 'Tough challenge'}
                     </div>
                   </button>
                 );
@@ -101,7 +101,7 @@ export function NewGameModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#E5D4B3] mb-1.5">
-                Civiltà Rivali
+                Rival Civilizations
               </label>
               <div className="flex items-center gap-1 bg-[#14110E] p-1 rounded-lg border border-[#4B3D2A]">
                 {([2, 3] as const).map((count) => (
@@ -113,7 +113,7 @@ export function NewGameModal({
                       rivalCount === count ? 'hud-btn-brass' : 'text-[#C8B99F] hover:text-white'
                     }`}
                   >
-                    {count} Rivali
+                    {count} Rivals
                   </button>
                 ))}
               </div>
@@ -121,7 +121,7 @@ export function NewGameModal({
 
             <div>
               <label className="block text-xs font-bold text-[#E5D4B3] mb-1.5">
-                Estensione Continente
+                Continent Size
               </label>
               <div className="flex items-center gap-1 bg-[#14110E] p-1 rounded-lg border border-[#4B3D2A]">
                 {(['large', 'epic'] as MapSizeId[]).map((sz) => (
@@ -133,7 +133,7 @@ export function NewGameModal({
                       mapSize === sz ? 'hud-btn-brass' : 'text-[#C8B99F] hover:text-white'
                     }`}
                   >
-                    {sz === 'large' ? 'Grande (64×64)' : 'Epica (80×80)'}
+                    {sz === 'large' ? 'Large (64×64)' : 'Epic (80×80)'}
                   </button>
                 ))}
               </div>
@@ -144,7 +144,7 @@ export function NewGameModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="flex items-center justify-between gap-2 rounded-lg hud-plate px-3 py-2">
               <div>
-                <div className="text-[11px] font-semibold text-[#C8B99F]">Seme Territorio</div>
+                <div className="text-[11px] font-semibold text-[#C8B99F]">Terrain Seed</div>
                 <div className="text-xs font-mono-num font-bold text-[#E8B858]">#{seed}</div>
               </div>
               <button
@@ -153,7 +153,7 @@ export function NewGameModal({
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#14110E] border border-[#4B3D2A] text-xs font-semibold text-[#F6EBD4] hover:border-[#C99746] cursor-pointer whitespace-nowrap"
               >
                 <Dice5 className="w-3.5 h-3.5 text-[#E8B858]" />
-                <span>Nuovo</span>
+                <span>New</span>
               </button>
             </div>
 
@@ -167,9 +167,9 @@ export function NewGameModal({
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#E8B858] shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-[#F6EBD4]">Apprendistato Guidato</div>
+                  <div className="text-xs font-bold text-[#F6EBD4]">Guided Apprenticeship</div>
                   <div className="text-[10px] text-[#BFB29C]">
-                    {enableTutorial ? 'Attivo all’avvio' : 'Disattivato'}
+                    {enableTutorial ? 'Active at start' : 'Disabled'}
                   </div>
                 </div>
               </div>
@@ -193,7 +193,7 @@ export function NewGameModal({
               className="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-lg hud-btn-brass font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>Fonda il Borgo</span>
+              <span>Found the Town</span>
             </button>
 
             {hasSave && (
@@ -203,7 +203,7 @@ export function NewGameModal({
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg hud-plate text-[#F4EFE3] hover:border-[#C99746] font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4 text-[#DFB56A]" />
-                <span>Riprendi Salvata</span>
+                <span>Resume Saved Game</span>
               </button>
             )}
           </div>

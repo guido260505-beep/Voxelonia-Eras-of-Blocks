@@ -30,7 +30,7 @@ export default defineConfig(() => {
     ],
     build: {
       rollupOptions: {
-        // Due pagine: il gioco e il laboratorio per provare asset e animazioni.
+        // Two pages: the game and the lab for testing assets and animations.
         input: {
           main: path.resolve(__dirname, 'index.html'),
           lab: path.resolve(__dirname, 'lab.html'),

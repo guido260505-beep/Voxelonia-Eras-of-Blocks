@@ -10,29 +10,29 @@ interface TutorialOverlayProps {
 
 const STEPS = [
   {
-    title: '1. Il Borgo & il Ritmo Lento',
-    body: 'Il Municipio blu con il fregio d’oro è la tua capitale. Muoviti con W/A/S/D o trascinando la mappa, e usa 0.5x o Pausa (Spazio) in alto per pianificare con calma.',
-    actionLabel: 'Centra sul Borgo',
+    title: '1. Your Town & the Slow Pace',
+    body: 'The blue Town Hall with the gold frieze is your capital. Move with W/A/S/D or by dragging the map, and use 0.5x or Pause (Space) at the top to plan at your leisure.',
+    actionLabel: 'Center on Town',
   },
   {
-    title: '2. Mestieri & Raccolta Manuale',
-    body: 'Ogni Artigiano ha nome, ritratto e mestiere! Seleziona un Artigiano, scegli la sua professione nella scheda in basso a sinistra e fai clic destro su Foreste, Campi o Rocce.',
-    actionLabel: 'Seleziona Artigiano',
+    title: '2. Trades & Manual Gathering',
+    body: 'Every Artisan has a name, portrait and trade! Select an Artisan, pick their profession in the panel at the bottom left, then right-click Forests, Fields or Rocks.',
+    actionLabel: 'Select Artisan',
   },
   {
-    title: '3. Cantieri costruiti dai Lavoratori',
-    body: 'Ogni edificio nasce come Cantiere (impalcatura allo 0%): solo gli Artigiani sul posto lo erigono e lo perfezionano! Apri Costruisci e posiziona una Falegnameria o un’Accademia.',
-    actionLabel: 'Apri Costruisci',
+    title: '3. Construction Sites Built by Workers',
+    body: 'Every building starts as a construction site (scaffolding at 0%): only Artisans on site can raise and upgrade it! Open Build and place a Lumber Camp or an Academy.',
+    actionLabel: 'Open Build',
   },
   {
-    title: '4. Accademia di Ricerca & Step Intermedi',
-    body: 'Costruisci l’Accademia di Ricerca e assegna uno Studioso: solo studiando le tecnologie intermedie potrai perfezionare il borgo e sbloccare l’Era del Bronzo.',
-    actionLabel: 'Apri Scheda Ricerca',
+    title: '4. Research Academy & Intermediate Steps',
+    body: 'Build the Research Academy and assign a Scholar: only by studying the intermediate technologies can you improve your town and unlock the Bronze Age.',
+    actionLabel: 'Open Research Tab',
   },
   {
-    title: '5. Disegna Mura & Esplora la Nebbia',
-    body: 'Usa "Mura Difensive" in Costruisci trascinando il cursore per tracciare cinte murarie continue, e manda il tuo Esploratore nella nebbia per scoprire terre e civiltà rivali!',
-    actionLabel: 'Disegna Mura',
+    title: '5. Draw Walls & Explore the Fog',
+    body: 'Use "Defensive Walls" in Build, dragging the cursor to trace continuous city walls, and send your Scout into the fog to discover lands and rival civilizations!',
+    actionLabel: 'Draw Walls',
   },
 ];
 
@@ -52,16 +52,16 @@ export function TutorialOverlay({
         <div className="flex items-center gap-1.5">
           <Compass className="w-4 h-4 text-[#8B5A2B] shrink-0" />
           <span className="font-display text-sm font-bold text-[#2C2115]">
-            Apprendistato ({tutorial.step + 1}/{STEPS.length})
+            Apprenticeship ({tutorial.step + 1}/{STEPS.length})
           </span>
         </div>
         <button
           type="button"
           onClick={onSkip}
           className="text-[11px] font-semibold text-[#6F5A3E] hover:text-[#2C2115] flex items-center gap-0.5 cursor-pointer"
-          title="Chiudi guida"
+          title="Close guide"
         >
-          <span>Salta</span>
+          <span>Skip</span>
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -102,7 +102,7 @@ export function TutorialOverlay({
           onClick={onNextStep}
           className="ml-auto flex items-center gap-1 px-3 py-1.5 rounded-md hud-btn-brass text-[11px] font-bold cursor-pointer whitespace-nowrap"
         >
-          <span>{tutorial.step === STEPS.length - 1 ? 'Completa' : 'Avanti'}</span>
+          <span>{tutorial.step === STEPS.length - 1 ? 'Finish' : 'Next'}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>

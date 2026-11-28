@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { buildVoxelGeometry, type VoxelCell } from '../game/voxel/mesher';
 
-/** Lato di un voxel di terreno: i gradoni del frame di stile sono alti un voxel. */
+/** Side length of a terrain voxel: the steps of the style frame are one voxel high. */
 export const TERRAIN_VOXEL = 0.25;
 
-// Rumore a valori, liscio, deterministico.
+// Smooth, deterministic value noise.
 function hash2(x: number, z: number, seed: number): number {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(seed, 1442695041);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -37,13 +37,13 @@ function fbm(x: number, z: number, seed: number): number {
 
 export interface LabTerrain {
   group: THREE.Group;
-  /** Altezza della superficie calpestabile nel punto (x, z) del mondo. */
+  /** Height of the walkable surface at world point (x, z). */
   heightAt(x: number, z: number): number;
   waterLevel: number;
   riverZ(x: number): number;
 }
 
-/** Piazzola da spianare (es. sotto una casa), in coordinate del mondo. */
+/** Pad to flatten (e.g. under a house), in world coordinates. */
 export interface FlatZone {
   x: number;
   z: number;
@@ -56,7 +56,7 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
   const half = size / 2;
   const riverZ = (x: number) => 8 + Math.sin(x * 0.12) * 3;
 
-  // Altezza continua del paesaggio: collina a monte, fiume, sponda opposta.
+  // Continuous landscape height: hill upstream, river, opposite bank.
   const rawHeight = (x: number, z: number) => {
     const d = z - riverZ(x);
     const noise = fbm(x * 0.08, z * 0.08, seed);
@@ -65,10 +65,10 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
       return 0.35 + Math.min(up * 0.2, 3.2) + noise * 1.2 + Math.max(0, up - 14) * 0.25;
     }
     if (d > 1.6) return 0.3 + (d - 1.6) * 0.22 + noise * 0.8;
-    return -0.55 + noise * 0.2; // letto del fiume
+    return -0.55 + noise * 0.2; // riverbed
   };
 
-  // Ogni piazzola prende il livello del terreno al suo centro.
+  // Each pad takes the terrain level at its center.
   const flatLevels = flats.map((f) => Math.floor(rawHeight(f.x, f.z) / TERRAIN_VOXEL));
   const flatAt = (x: number, z: number) =>
     flats.findIndex((f) => Math.abs(x - f.x) <= f.halfX && Math.abs(z - f.z) <= f.halfZ);
@@ -95,9 +95,9 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
   const rock = new THREE.Color('#8C8A82');
   const floorLevel = -6;
 
-  // Campo arato vicino al villaggio (rettangolo in coordinate del mondo).
+  // Plowed field near the village (rectangle in world coordinates).
   const inField = (x: number, z: number) => x > 4 && x < 11 && z > -6 && z < -1;
-  // Sentiero di terra battuta che scende verso il fiume.
+  // Dirt path descending toward the river.
   const onPath = (x: number, z: number) => Math.abs(x - (-2 + Math.sin(z * 0.25) * 1.5)) < 0.45 && z < 6;
 
   for (let j = 0; j < n; j++) {
@@ -132,7 +132,7 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
     }
   }
 
-  // Abeti a blocchi, fitti sulla collina alta e radi altrove.
+  // Blocky fir trees, dense on the high hill and sparse elsewhere.
   const pineDark = new THREE.Color('#2F4A2A');
   const pineLight = new THREE.Color('#3E5C33');
   const trunk = new THREE.Color('#5A3E28');
@@ -144,7 +144,7 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
       const d = z - riverZ(x);
       const hill = -d - 9;
       const density = hill > 0 ? Math.min(0.75, hill * 0.12) : d > 4 ? 0.06 : 0.015;
-      if (Math.abs(x) < 8 && z > -9 && z < 5) continue; // campo di battaglia libero
+      if (Math.abs(x) < 8 && z > -9 && z < 5) continue; // keep the battlefield clear
       if (inField(x, z) || onPath(x, z) || flatAt(x, z) >= 0) continue;
       if (hash2(i, j, seed + 5) > density * (0.6 + fbm(x * 0.2, z * 0.2, seed + 3))) continue;
       if (occupied.has(j * n + i)) continue;
@@ -170,7 +170,7 @@ export function createLabTerrain(size = 40, seed = 7, flats: FlatZone[] = []): L
   const group = new THREE.Group();
   const geo = buildVoxelGeometry(cells, { cellSize: TERRAIN_VOXEL, jitter: 0.05 });
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
-  // Il mesher centra la cella i in i * lato: allineo il centro con -half + (i + 0.5) * lato.
+  // The mesher centers cell i at i * side: align the center with -half + (i + 0.5) * side.
   mesh.position.set(-half + TERRAIN_VOXEL / 2, 0, -half + TERRAIN_VOXEL / 2);
   mesh.castShadow = true;
   mesh.receiveShadow = true;

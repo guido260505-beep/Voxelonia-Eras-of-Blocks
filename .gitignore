@@ -7,8 +7,8 @@ coverage/
 .env*
 !.env.example
 
-# Claude Code (impostazioni locali)
+# Claude Code (local settings)
 .claude/settings.local.json
 
-# Asset grezzi pesanti (scaricati da Flow prima della selezione)
+# Heavy raw assets (downloaded from Flow before selection)
 art/raw/

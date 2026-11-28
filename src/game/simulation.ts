@@ -134,8 +134,8 @@ export function getIdleVillagers(state: GameState, factionId: string): Unit[] {
 }
 
 export function getRankMultiplier(rank: ArtisanRank): number {
-  if (rank === 'Maestro') return 1.32;
-  if (rank === 'Artigiano') return 1.16;
+  if (rank === 'Master') return 1.32;
+  if (rank === 'Artisan') return 1.16;
   return 1.0;
 }
 
@@ -143,11 +143,11 @@ function awardArtisanXp(state: GameState, u: Unit, amount: number) {
   if (u.type !== 'villager') return;
   u.xp += amount;
   const prev = u.rank;
-  if (u.xp >= 120) u.rank = 'Maestro';
-  else if (u.xp >= 45) u.rank = 'Artigiano';
+  if (u.xp >= 120) u.rank = 'Master';
+  else if (u.xp >= 45) u.rank = 'Artisan';
   if (u.rank !== prev && u.factionId === 'player') {
     soundEngine.playTutorialStep();
-    pushEvent(state, `${u.name} è diventato ${u.rank} nella sua professione!`, 'success');
+    pushEvent(state, `${u.name} has become ${u.rank} in their trade!`, 'success');
   }
 }
 
@@ -242,7 +242,7 @@ export function createNewGame(config: GameConfig): GameState {
 
   factions.push({
     id: 'player',
-    name: 'Il Tuo Borgo',
+    name: 'Your Town',
     isPlayer: true,
     color: '#2B5B9E',
     accentColor: '#93C5FD',
@@ -387,7 +387,7 @@ export function createNewGame(config: GameConfig): GameState {
 
   pushEvent(
     state,
-    'Benvenuto al Tavolo del Capomastro! Assegna mestieri ai tuoi 3 Artigiani, erigi cantieri e fonda l’Accademia di Ricerca.',
+    'Welcome to the Master Builder’s Table! Assign trades to your 3 Artisans, raise construction sites and found the Research Academy.',
     'info'
   );
 
@@ -452,7 +452,7 @@ export function recomputeFogOfWar(state: GameState): void {
         const f = getFaction(state, b.factionId);
         if (f) {
           soundEngine.playDiscover();
-          pushEvent(state, `Hai scoperto una civiltà rivale: ${f.name}!`, 'warning');
+          pushEvent(state, `You have discovered a rival civilization: ${f.name}!`, 'warning');
         }
       }
     }
@@ -464,7 +464,7 @@ export function recomputeFogOfWar(state: GameState): void {
         const f = getFaction(state, u.factionId);
         if (f) {
           soundEngine.playDiscover();
-          pushEvent(state, `Avvistati viandanti di ${f.name} oltre la nebbia!`, 'warning');
+          pushEvent(state, `Wanderers from ${f.name} spotted beyond the fog!`, 'warning');
         }
       }
     }
@@ -527,7 +527,7 @@ function completeTutorial(state: GameState) {
   soundEngine.playEraAdvance();
   pushEvent(
     state,
-    'Apprendistato del Capomastro completato! Premio: +45 Legno, +35 Cibo, +30 Pietra.',
+    'Master Builder’s Apprenticeship complete! Reward: +45 Wood, +35 Food, +30 Stone.',
     'success'
   );
 }
@@ -601,7 +601,7 @@ function spawnUnitInternal(
     factionId,
     profession,
     xp: 0,
-    rank: 'Apprendista',
+    rank: 'Apprentice',
     x: spot.x,
     z: spot.z,
     targetX: spot.x,
@@ -654,11 +654,11 @@ export function selectResearchTech(
 ): { ok: boolean; reason?: string } {
   const player = getPlayerFaction(state);
   if (hasTech(player, techId)) {
-    return { ok: false, reason: 'Tecnologia già completata' };
+    return { ok: false, reason: 'Technology already researched' };
   }
   if (!canResearchTech(player, techId)) {
     soundEngine.playError();
-    return { ok: false, reason: 'Completa prima i prerequisiti o raggiungi l’Era richiesta' };
+    return { ok: false, reason: 'Complete the prerequisites first or reach the required Age' };
   }
   const hasAcademy = state.buildings.some(
     (b) => b.factionId === 'player' && b.type === 'academy' && b.constructionProgress >= 100
@@ -669,11 +669,11 @@ export function selectResearchTech(
   if (!hasAcademy) {
     pushEvent(
       state,
-      `Progetto "${TECH_SPECS[techId].name}" selezionato: costruisci l’Accademia e assegna uno Studioso per avviarlo!`,
+      `Project "${TECH_SPECS[techId].name}" selected: build the Academy and assign a Scholar to start it!`,
       'info'
     );
   } else {
-    pushEvent(state, `Ricerca avviata in Accademia: ${TECH_SPECS[techId].name}.`, 'info');
+    pushEvent(state, `Research started at the Academy: ${TECH_SPECS[techId].name}.`, 'info');
   }
   return { ok: true };
 }
@@ -695,9 +695,9 @@ export function assignBuilderToBuilding(
   specificVillagerId?: string
 ): { ok: boolean; reason?: string } {
   const b = state.buildings.find((x) => x.id === buildingId);
-  if (!b) return { ok: false, reason: 'Cantiere non trovato' };
+  if (!b) return { ok: false, reason: 'Construction site not found' };
   if (b.constructionProgress >= 100 && !b.upgrading) {
-    return { ok: false, reason: 'Questa struttura è già completata' };
+    return { ok: false, reason: 'This structure is already complete' };
   }
 
   let villager: Unit | undefined;
@@ -722,7 +722,7 @@ export function assignBuilderToBuilding(
 
   if (!villager) {
     if (b.factionId === 'player') soundEngine.playError();
-    return { ok: false, reason: 'Nessun Artigiano libero da inviare al cantiere' };
+    return { ok: false, reason: 'No free Artisan to send to the construction site' };
   }
 
   detachVillagerFromBuilding(state, villager);
@@ -745,18 +745,18 @@ export function startBuildingUpgrade(
   buildingId: string
 ): { ok: boolean; reason?: string } {
   const b = state.buildings.find((x) => x.id === buildingId && x.factionId === 'player');
-  if (!b) return { ok: false, reason: 'Struttura non trovata' };
+  if (!b) return { ok: false, reason: 'Structure not found' };
   const spec = BUILDING_SPECS[b.type];
-  if (!spec.canUpgrade) return { ok: false, reason: 'Questa struttura non può essere perfezionata' };
-  if (b.constructionProgress < 100) return { ok: false, reason: 'Completa prima il cantiere base' };
-  if (b.upgrading) return { ok: false, reason: 'Perfezionamento già in corso' };
-  if (b.level >= 3) return { ok: false, reason: 'Livello Maestro (Liv. 3) già raggiunto' };
+  if (!spec.canUpgrade) return { ok: false, reason: 'This structure cannot be upgraded' };
+  if (b.constructionProgress < 100) return { ok: false, reason: 'Finish the base construction first' };
+  if (b.upgrading) return { ok: false, reason: 'Upgrade already in progress' };
+  if (b.level >= 3) return { ok: false, reason: 'Master level (Lv. 3) already reached' };
 
   const player = getPlayerFaction(state);
   const cost = getUpgradeCost(b);
   if (!canAfford(player.resources, cost)) {
     soundEngine.playError();
-    return { ok: false, reason: 'Risorse insufficienti per il perfezionamento' };
+    return { ok: false, reason: 'Not enough resources for the upgrade' };
   }
 
   spendResources(player.resources, cost);
@@ -768,7 +768,7 @@ export function startBuildingUpgrade(
   assignBuilderToBuilding(state, b.id);
   pushEvent(
     state,
-    `Perfezionamento di ${spec.name} (Liv. ${b.level + 1}) aperto! Invia un Costruttore sul cantiere.`,
+    `Upgrade of ${spec.name} (Lv. ${b.level + 1}) opened! Send a Builder to the construction site.`,
     'info'
   );
   return { ok: true };
@@ -780,14 +780,14 @@ export function assignVillagerToBuilding(
   specificVillagerId?: string
 ): { ok: boolean; reason?: string } {
   const b = state.buildings.find((x) => x.id === buildingId);
-  if (!b) return { ok: false, reason: 'Edificio non trovato' };
+  if (!b) return { ok: false, reason: 'Building not found' };
   if (b.constructionProgress < 100) {
     return assignBuilderToBuilding(state, buildingId, specificVillagerId);
   }
   const spec = BUILDING_SPECS[b.type];
-  if (spec.maxWorkers <= 0) return { ok: false, reason: 'Questo edificio non richiede lavoratori fissi' };
+  if (spec.maxWorkers <= 0) return { ok: false, reason: 'This building does not need fixed workers' };
   if (b.workerIds.length >= spec.maxWorkers) {
-    return { ok: false, reason: 'Posti di lavoro al completo' };
+    return { ok: false, reason: 'All work slots are full' };
   }
 
   let villager: Unit | undefined;
@@ -812,7 +812,7 @@ export function assignVillagerToBuilding(
 
   if (!villager) {
     if (b.factionId === 'player') soundEngine.playError();
-    return { ok: false, reason: 'Nessun Artigiano libero (addestrane altri dal Municipio)' };
+    return { ok: false, reason: 'No free Artisan (train more at the Town Hall)' };
   }
 
   detachVillagerFromBuilding(state, villager);
@@ -860,25 +860,25 @@ export function canPlaceBuilding(
 ): { ok: boolean; reason?: string } {
   const faction = getFaction(state, factionId);
   const spec = BUILDING_SPECS[type];
-  if (!faction || !spec.buildable) return { ok: false, reason: 'Struttura non costruibile' };
-  if (faction.era < spec.minEra) return { ok: false, reason: `Richiede Era ${spec.minEra}` };
-  if (!canAfford(faction.resources, spec.cost)) return { ok: false, reason: 'Risorse insufficienti' };
+  if (!faction || !spec.buildable) return { ok: false, reason: 'Structure cannot be built' };
+  if (faction.era < spec.minEra) return { ok: false, reason: `Requires Age ${spec.minEra}` };
+  if (!canAfford(faction.resources, spec.cost)) return { ok: false, reason: 'Not enough resources' };
 
   const tile = getTile(state, x, z);
-  if (!tile) return { ok: false, reason: 'Fuori mappa' };
+  if (!tile) return { ok: false, reason: 'Outside the map' };
   if (faction.isPlayer && getFogAt(state, x, z) === 0) {
-    return { ok: false, reason: 'Esplora prima questa zona nella nebbia' };
+    return { ok: false, reason: 'Explore this area in the fog first' };
   }
-  if (tile.buildingId) return { ok: false, reason: 'Cella già occupata' };
+  if (tile.buildingId) return { ok: false, reason: 'Tile already occupied' };
   if (!spec.allowedBiomes.includes(tile.biome)) {
-    return { ok: false, reason: 'Terreno non adatto per questa struttura' };
+    return { ok: false, reason: 'Terrain not suitable for this structure' };
   }
 
   const ownBuildings = state.buildings.filter((b) => b.factionId === factionId);
   const maxDist = type === 'wall' ? 14.5 : 11.5;
   const nearOwn = ownBuildings.some((b) => Math.hypot(b.x - x, b.z - z) <= maxDist);
   if (!nearOwn) {
-    return { ok: false, reason: 'Troppo lontano dal tuo borgo' };
+    return { ok: false, reason: 'Too far from your town' };
   }
 
   return { ok: true };
@@ -901,10 +901,10 @@ export function placeBuilding(
   const spec = BUILDING_SPECS[type];
   spendResources(faction.resources, spec.cost);
 
-  // Player buildings ALWAYS start as a 0% Cantiere built by workers!
+  // Player buildings ALWAYS start as a 0% construction site built by workers!
   const initialProgress = faction.isPlayer ? 0 : 100;
   const b = spawnBuildingInternal(state, type, factionId, x, z, initialProgress);
-  if (!b) return { ok: false, reason: 'Impossibile posizionare' };
+  if (!b) return { ok: false, reason: 'Cannot place here' };
 
   const tile = getTile(state, x, z);
   addParticleBurst(state, x, (tile?.elevation ?? 1) * 0.48 + 0.55, z, '#D9A54A', 'build');
@@ -935,7 +935,7 @@ export function placeBuilding(
     } else if (type !== 'wall') {
       pushEvent(
         state,
-        `Cantiere di ${spec.name} aperto! Invia un Artigiano (clic destro sul cantiere) per costruirlo.`,
+        `Construction site for ${spec.name} opened! Send an Artisan (right-click the site) to build it.`,
         'info'
       );
     }
@@ -1001,18 +1001,18 @@ export function trainUnit(
 ): { ok: boolean; unit?: Unit; reason?: string } {
   const faction = getFaction(state, factionId);
   const spec = UNIT_SPECS[unitType];
-  if (!faction) return { ok: false, reason: 'Fazione non valida' };
-  if (faction.era < spec.minEra) return { ok: false, reason: `Richiede Era ${spec.minEra}` };
+  if (!faction) return { ok: false, reason: 'Invalid faction' };
+  if (faction.era < spec.minEra) return { ok: false, reason: `Requires Age ${spec.minEra}` };
 
   const pop = getFactionPop(state, factionId);
   if (pop.used >= pop.cap) {
     if (faction.isPlayer) soundEngine.playError();
-    return { ok: false, reason: 'Popolazione massima raggiunta (costruisci Dimore Artigiane)' };
+    return { ok: false, reason: 'Population cap reached (build Artisan Dwellings)' };
   }
 
   if (!canAfford(faction.resources, spec.cost)) {
     if (faction.isPlayer) soundEngine.playError();
-    return { ok: false, reason: 'Risorse insufficienti' };
+    return { ok: false, reason: 'Not enough resources' };
   }
 
   let trainer = fromBuildingId
@@ -1029,16 +1029,16 @@ export function trainUnit(
     if (faction.isPlayer) soundEngine.playError();
     const needed =
       spec.trainedAt === 'barracks'
-        ? 'Completa prima una Caserma con i Costruttori'
+        ? 'Complete a Barracks with your Builders first'
         : spec.trainedAt === 'shrine'
-          ? 'Completa prima un Santuario Arcano con i Costruttori'
-          : 'Municipio non trovato';
+          ? 'Complete an Arcane Shrine with your Builders first'
+          : 'Town Hall not found';
     return { ok: false, reason: needed };
   }
 
   spendResources(faction.resources, spec.cost);
   const unit = spawnUnitInternal(state, unitType, factionId, trainer.rallyX, trainer.rallyZ, 'builder');
-  if (!unit) return { ok: false, reason: 'Nessuno spazio libero attorno all’edificio' };
+  if (!unit) return { ok: false, reason: 'No free space around the building' };
 
   addParticleBurst(state, unit.x, 0.9, unit.z, faction.accentColor, 'build');
 
@@ -1063,12 +1063,12 @@ export function castSpell(
     soundEngine.playError();
     return {
       ok: false,
-      reason: `Incantesimo in ricarica (${Math.ceil(state.spellCooldowns[spellType])}s)`,
+      reason: `Spell on cooldown (${Math.ceil(state.spellCooldowns[spellType])}s)`,
     };
   }
   if (player.resources.mana < spec.manaCost) {
     soundEngine.playError();
-    return { ok: false, reason: `Servono ${spec.manaCost} Mana` };
+    return { ok: false, reason: `You need ${spec.manaCost} Mana` };
   }
 
   player.resources.mana -= spec.manaCost;
@@ -1091,7 +1091,7 @@ export function castSpell(
 
   if (spellType === 'arcane_eye') {
     recomputeFogOfWar(state);
-    pushEvent(state, 'Occhio Arcano evocato! La nebbia si dirada nell’area.', 'info');
+    pushEvent(state, 'Arcane Eye summoned! The fog lifts over the area.', 'info');
   } else if (spellType === 'healing_rain') {
     let healed = 0;
     for (const u of state.units) {
@@ -1103,8 +1103,8 @@ export function castSpell(
     pushEvent(
       state,
       healed > 0
-        ? `Pioggia Curativa lanciata: ${healed} unità rigenerate!`
-        : 'Pioggia Curativa lanciata sull’area!',
+        ? `Healing Rain cast: ${healed} units restored!`
+        : 'Healing Rain cast over the area!',
       'success'
     );
   } else if (spellType === 'lightning_storm') {
@@ -1132,8 +1132,8 @@ export function castSpell(
     pushEvent(
       state,
       hitCount > 0
-        ? `Tempesta di Fulmini! Colpiti ${hitCount} bersagli nemici!`
-        : 'Tempesta di Fulmini abbattuta sul terreno!',
+        ? `Lightning Storm! ${hitCount} enemy targets struck!`
+        : 'Lightning Storm struck the ground!',
       'warning'
     );
   }
@@ -1143,8 +1143,8 @@ export function castSpell(
 
 export function advanceEra(state: GameState, factionId: string): { ok: boolean; reason?: string } {
   const faction = getFaction(state, factionId);
-  if (!faction) return { ok: false, reason: 'Fazione non trovata' };
-  if (faction.era >= 4) return { ok: false, reason: 'Era massima già raggiunta' };
+  if (!faction) return { ok: false, reason: 'Faction not found' };
+  if (faction.era >= 4) return { ok: false, reason: 'Maximum Age already reached' };
 
   const nextEra = (faction.era + 1) as EraId;
   const spec = ERA_SPECS[nextEra];
@@ -1152,12 +1152,12 @@ export function advanceEra(state: GameState, factionId: string): { ok: boolean; 
     soundEngine.playError();
     return {
       ok: false,
-      reason: `Ricerca prima "${TECH_SPECS[spec.requiredTech].name}" in Accademia`,
+      reason: `Research "${TECH_SPECS[spec.requiredTech].name}" at the Academy first`,
     };
   }
   if (!spec.cost || !canAfford(faction.resources, spec.cost)) {
     if (faction.isPlayer) soundEngine.playError();
-    return { ok: false, reason: 'Risorse insufficienti per avanzare di era' };
+    return { ok: false, reason: 'Not enough resources to advance to the next Age' };
   }
 
   spendResources(faction.resources, spec.cost);
@@ -1179,9 +1179,9 @@ export function advanceEra(state: GameState, factionId: string): { ok: boolean; 
 
   if (faction.isPlayer) {
     soundEngine.playEraAdvance();
-    pushEvent(state, `Sei passato all’${spec.name}! Nuove ricerche, mura e strutture sbloccate.`, 'success');
+    pushEvent(state, `You have advanced to the ${spec.name}! New research, walls and structures unlocked.`, 'success');
   } else if (state.discoveredFactions.includes(faction.id)) {
-    pushEvent(state, `${faction.name} è avanzato all’${spec.name}!`, 'warning');
+    pushEvent(state, `${faction.name} has advanced to the ${spec.name}!`, 'warning');
   }
 
   return { ok: true };
@@ -1294,11 +1294,11 @@ export function sendDiplomaticGift(
 ): { ok: boolean; reason?: string } {
   const player = getPlayerFaction(state);
   const target = getFaction(state, targetFactionId);
-  if (!target || target.eliminated) return { ok: false, reason: 'Civiltà non disponibile' };
+  if (!target || target.eliminated) return { ok: false, reason: 'Civilization not available' };
   const giftCost: Resources = { wood: 0, food: 0, stone: 0, gold: 40, mana: 0 };
   if (!canAfford(player.resources, giftCost)) {
     soundEngine.playError();
-    return { ok: false, reason: 'Servono 40 Oro per inviare un dono' };
+    return { ok: false, reason: 'You need 40 Gold to send a gift' };
   }
 
   spendResources(player.resources, giftCost);
@@ -1306,7 +1306,7 @@ export function sendDiplomaticGift(
   const bonus = target.personality === 'trader' ? 28 : target.personality === 'balanced' ? 22 : 16;
   setMutualRelation(state, player.id, target.id, bonus, 'delta');
   soundEngine.playDiplomacy();
-  pushEvent(state, `Hai inviato un dono d’oro a ${target.name} (+${bonus} relazioni).`, 'info');
+  pushEvent(state, `You sent a gift of gold to ${target.name} (+${bonus} relations).`, 'info');
   return { ok: true };
 }
 
@@ -1316,7 +1316,7 @@ export function proposePeaceOrTrade(
 ): { ok: boolean; message: string } {
   const player = getPlayerFaction(state);
   const target = getFaction(state, targetFactionId);
-  if (!target || target.eliminated) return { ok: false, message: 'Civiltà non disponibile' };
+  if (!target || target.eliminated) return { ok: false, message: 'Civilization not available' };
 
   const rel = player.relations[target.id];
   const score = rel?.score ?? 0;
@@ -1325,7 +1325,7 @@ export function proposePeaceOrTrade(
     const peaceFee: Resources = { wood: 0, food: 0, stone: 0, gold: 60, mana: 0 };
     if (score < -75 && !canAfford(player.resources, peaceFee)) {
       soundEngine.playError();
-      return { ok: false, message: `${target.name} rifiuta: servono 60 Oro per una tregua.` };
+      return { ok: false, message: `${target.name} refuses: a truce costs 60 Gold.` };
     }
     if (canAfford(player.resources, peaceFee)) {
       spendResources(player.resources, peaceFee);
@@ -1341,21 +1341,21 @@ export function proposePeaceOrTrade(
       }
     });
     soundEngine.playDiplomacy();
-    pushEvent(state, `Hai firmato un trattato di pace con ${target.name}!`, 'success');
-    return { ok: true, message: 'Pace firmata!' };
+    pushEvent(state, `You signed a peace treaty with ${target.name}!`, 'success');
+    return { ok: true, message: 'Peace signed!' };
   }
 
   if (score >= 25) {
     setMutualRelation(state, player.id, target.id, Math.max(score + 20, 72), 'exact', 'trade');
     soundEngine.playDiplomacy();
-    pushEvent(state, `Trattato commerciale attivo con ${target.name} (+1.4 Oro/s)!`, 'success');
-    return { ok: true, message: 'Accordo commerciale siglato!' };
+    pushEvent(state, `Trade treaty active with ${target.name} (+1.4 Gold/s)!`, 'success');
+    return { ok: true, message: 'Trade agreement signed!' };
   }
 
   soundEngine.playError();
   return {
     ok: false,
-    message: `${target.name} chiede relazioni migliori (+25) prima di un trattato commerciale.`,
+    message: `${target.name} wants better relations (+25) before a trade treaty.`,
   };
 }
 
@@ -1372,8 +1372,8 @@ export function declareWar(state: GameState, attackerId: string, defenderId: str
   if (attacker.isPlayer || defender.isPlayer) {
     soundEngine.playWarHorn();
     const msg = attacker.isPlayer
-      ? `Hai dichiarato guerra a ${defender.name}!`
-      : `${attacker.name} ti ha dichiarato guerra! Rinforza le mura!`;
+      ? `You declared war on ${defender.name}!`
+      : `${attacker.name} has declared war on you! Reinforce your walls!`;
     pushEvent(state, msg, 'danger');
   }
 }
@@ -1474,7 +1474,7 @@ export function stepSimulation(state: GameState, rawDt: number): void {
 
   // 2. Completed Buildings: WORKER-DRIVEN production, Academy Research & Defensive Fire
   for (const b of state.buildings) {
-    if (b.constructionProgress < 100) continue; // Cantieri do NOT operate until finished by workers!
+    if (b.constructionProgress < 100) continue; // Construction sites do NOT operate until finished by workers!
 
     const spec = BUILDING_SPECS[b.type];
     const faction = getFaction(state, b.factionId);
@@ -1550,7 +1550,7 @@ export function stepSimulation(state: GameState, rawDt: number): void {
                 soundEngine.playResearchComplete();
                 pushEvent(
                   state,
-                  `Ricerca completata in Accademia: "${finished.name}"! (${finished.effectSummary})`,
+                  `Research completed at the Academy: "${finished.name}"! (${finished.effectSummary})`,
                   'success'
                 );
               }
@@ -1601,7 +1601,7 @@ export function stepSimulation(state: GameState, rawDt: number): void {
     }
   }
 
-  // 3. Units: building cantieri & refinements, working, slow gathering, exploration, combat
+  // 3. Units: building construction sites & refinements, working, slow gathering, exploration, combat
   for (const u of state.units) {
     const spec = UNIT_SPECS[u.type];
     const faction = getFaction(state, u.factionId);
@@ -1639,7 +1639,7 @@ export function stepSimulation(state: GameState, rawDt: number): void {
     if (u.state === 'building' && u.buildSiteId) {
       const site = state.buildings.find((x) => x.id === u.buildSiteId);
       if (!site || (site.constructionProgress >= 100 && !site.upgrading)) {
-        // Automatically move to next nearby wall/cantiere if any!
+        // Automatically move to next nearby wall/construction site if any!
         const nextSite = findNextIncompleteSite(state, u.factionId, u.x, u.z);
         if (nextSite) {
           u.buildSiteId = nextSite.id;
@@ -1700,19 +1700,19 @@ export function stepSimulation(state: GameState, rawDt: number): void {
                   soundEngine.playEraAdvance();
                   pushEvent(
                     state,
-                    'I tuoi Costruttori hanno completato il Nexus del Futuro! Vittoria Tecno-Magica!',
+                    'Your Builders have completed the Future Nexus! Techno-Magic Victory!',
                     'success'
                   );
                 } else if (site.type !== 'wall') {
                   pushEvent(
                     state,
-                    `${bSpec.name} completato da ${u.name}!${bSpec.maxWorkers > 0 ? ' Ora puoi assegnarvi un lavoratore.' : ''}`,
+                    `${bSpec.name} completed by ${u.name}!${bSpec.maxWorkers > 0 ? ' You can now assign a worker.' : ''}`,
                     'success'
                   );
                 }
               }
 
-              // Chain to next nearby cantiere (great for building drawn walls smoothly!)
+              // Chain to next nearby construction site (great for building drawn walls smoothly!)
               const nextSite = findNextIncompleteSite(state, u.factionId, site.x, site.z);
               if (nextSite) {
                 u.buildSiteId = nextSite.id;
@@ -1741,7 +1741,7 @@ export function stepSimulation(state: GameState, rawDt: number): void {
                 soundEngine.playCompleteStructure();
                 pushEvent(
                   state,
-                  `${bSpec.name} perfezionato al Livello ${site.level} da ${u.name}!`,
+                  `${bSpec.name} upgraded to Level ${site.level} by ${u.name}!`,
                   'success'
                 );
               }
@@ -2147,10 +2147,10 @@ function applyDamage(
             state.buildings = state.buildings.filter((ob) => ob.factionId !== defeatedFaction.id);
             if (defeatedFaction.isPlayer) {
               state.outcome = 'defeat';
-              pushEvent(state, 'Il tuo Municipio è caduto! Sconfitta.', 'danger');
+              pushEvent(state, 'Your Town Hall has fallen! Defeat.', 'danger');
             } else {
               soundEngine.playEraAdvance();
-              pushEvent(state, `${defeatedFaction.name} è stato sconfitto!`, 'success');
+              pushEvent(state, `${defeatedFaction.name} has been defeated!`, 'success');
             }
           }
         }
@@ -2390,7 +2390,7 @@ function runAiFactionStep(state: GameState, faction: Faction, dt: number) {
           soundEngine.playWarHorn();
           pushEvent(
             state,
-            `Allarme alle mura! ${faction.name} avanza con ${raidForce.length} soldati verso il tuo borgo!`,
+            `Alarm at the walls! ${faction.name} is advancing on your town with ${raidForce.length} soldiers!`,
             'danger'
           );
         }
@@ -2412,7 +2412,7 @@ function checkOutcome(state: GameState) {
     soundEngine.playEraAdvance();
     pushEvent(
       state,
-      'Tutte le civiltà rivali sono state sconfitte! Vittoria per Conquista!',
+      'All rival civilizations have been defeated! Conquest Victory!',
       'success'
     );
   }
@@ -2434,6 +2434,16 @@ export function loadGameState(): GameState | null {
     const parsed = JSON.parse(raw) as GameState;
     if (!parsed || !Array.isArray(parsed.tiles) || !Array.isArray(parsed.fog) || !parsed.architecture) {
       return null;
+    }
+    // Migrate saves created when artisan ranks were stored in Italian
+    const legacyRanks: Record<string, ArtisanRank> = {
+      Apprendista: 'Apprentice',
+      Artigiano: 'Artisan',
+      Maestro: 'Master',
+    };
+    for (const u of parsed.units ?? []) {
+      const mapped = legacyRanks[u.rank as string];
+      if (mapped) u.rank = mapped;
     }
     return parsed;
   } catch {

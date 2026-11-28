@@ -1,27 +1,27 @@
 import * as THREE from 'three';
 
-/** Un voxel: posizione in celle (può essere mezza cella per gli oggetti piatti) e colore. */
+/** One voxel: position in cells (can be half a cell for flat objects) and color. */
 export interface VoxelCell {
   x: number;
   y: number;
   z: number;
-  color: THREE.Color; // spazio lineare (THREE.Color gestisce la conversione da sRGB)
+  color: THREE.Color; // linear space (THREE.Color handles the conversion from sRGB)
 }
 
 export interface MeshOptions {
-  /** Lato di un voxel in unità di mondo. */
+  /** Side length of one voxel in world units. */
   cellSize: number;
-  /** Sottratto alle coordinate prima della scala (es. il pivot della parte). */
+  /** Subtracted from the coordinates before scaling (e.g. the part's pivot). */
   origin?: THREE.Vector3Like;
-  /** Variazione casuale di luminosità per voxel (0.04 = ±4%). */
+  /** Random brightness variation per voxel (0.04 = ±4%). */
   jitter?: number;
-  /** Altezza del voxel se diversa dal lato (per il terreno a gradoni). */
+  /** Voxel height if different from the side length (for the stepped terrain). */
   cellHeight?: number;
 }
 
 const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
 
-// Per ogni direzione: normale, assi u e v del quadrato (u × v = normale).
+// For each direction: normal, u and v axes of the quad (u × v = normal).
 const FACES: Array<{ n: [number, number, number]; u: [number, number, number]; v: [number, number, number] }> = [
   { n: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] },
   { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
@@ -31,7 +31,7 @@ const FACES: Array<{ n: [number, number, number]; u: [number, number, number]; v
   { n: [0, 0, -1], u: [0, 1, 0], v: [1, 0, 0] },
 ];
 
-// Quanto scurire un vertice in base ai vicini che lo coprono (0 = molto coperto).
+// How much to darken a vertex based on the neighbors covering it (0 = heavily covered).
 const AO_LEVELS = [0.5, 0.68, 0.84, 1];
 
 function hash3(x: number, y: number, z: number): number {
@@ -41,8 +41,8 @@ function hash3(x: number, y: number, z: number): number {
 }
 
 /**
- * Costruisce una geometria con solo le facce esposte, colori per vertice e
- * occlusione ambientale negli angoli (il look "diorama" del frame di stile).
+ * Builds a geometry with only the exposed faces, per-vertex colors and
+ * ambient occlusion in the corners (the "diorama" look of the style frame).
  */
 export function buildVoxelGeometry(cells: VoxelCell[], opts: MeshOptions): THREE.BufferGeometry {
   const solid = new Set<string>();
@@ -71,7 +71,7 @@ export function buildVoxelGeometry(cells: VoxelCell[], opts: MeshOptions): THREE
       const [vx, vy, vz] = f.v;
       const base = positions.length / 3;
       const ao: number[] = [];
-      // Vertici del quadrato nell'ordine (-u,-v) (+u,-v) (+u,+v) (-u,+v).
+      // Quad vertices in the order (-u,-v) (+u,-v) (+u,+v) (-u,+v).
       for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
         const px = c.x + 0.5 * nx + 0.5 * su * ux + 0.5 * sv * vx;
         const py = c.y + 0.5 * ny + 0.5 * su * uy + 0.5 * sv * vy;
@@ -91,7 +91,7 @@ export function buildVoxelGeometry(cells: VoxelCell[], opts: MeshOptions): THREE
         tmp.copy(c.color).multiplyScalar(k);
         colors.push(tmp.r, tmp.g, tmp.b);
       }
-      // Gira la diagonale del quadrato per evitare l'artefatto dell'occlusione "a strisce".
+      // Flip the quad's diagonal to avoid the "striped" occlusion artifact.
       if (ao[0] + ao[2] > ao[1] + ao[3]) {
         indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
       } else {
@@ -109,7 +109,7 @@ export function buildVoxelGeometry(cells: VoxelCell[], opts: MeshOptions): THREE
   return geo;
 }
 
-/** Restituisce solo i voxel con almeno una faccia scoperta (utile per le schegge). */
+/** Returns only the voxels with at least one exposed face (useful for debris). */
 export function surfaceCells(cells: VoxelCell[]): VoxelCell[] {
   const solid = new Set(cells.map((c) => key(c.x, c.y, c.z)));
   return cells.filter((c) =>

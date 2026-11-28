@@ -1,22 +1,22 @@
 import * as THREE from 'three';
 import { buildVoxelGeometry, surfaceCells, type VoxelCell } from './mesher';
 
-/** Formato prodotto da tools/png_to_voxels.py. */
+/** Format produced by tools/png_to_voxels.py. */
 export interface VoxelModelData {
   name: string;
   grid: { cols: number; rows: number; depth: number };
   palette: string[];
   parts: Record<string, { pivot: [number, number, number]; voxels: [number, number, number, number][] }>;
   equipment: Record<string, { voxels: [number, number, number, number][] }>;
-  /** Indici della palette con il colore della tribù (marcati dal convertitore). */
+  /** Palette indices holding the tribe color (marked by the converter). */
   tribe?: number[];
-  /** Punti di aggancio in celle (es. "saddle" sul cavallo). */
+  /** Attachment points in cells (e.g. "saddle" on the horse). */
   anchors?: Record<string, [number, number, number]>;
 }
 
 export type CharacterAction = 'idle' | 'walk' | 'attack' | 'block' | 'hit' | 'dead';
 
-/** Un colore della palette è "di tribù" se è un rosso deciso (fascia, scudo). */
+/** A palette color is a "tribe" color if it is a strong red (sash, shield). */
 function isTribeRed(c: THREE.Color): boolean {
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
@@ -30,22 +30,22 @@ function recolor(c: THREE.Color, tribe: THREE.Color | null, isTribe: boolean): T
   const dst = { h: 0, s: 0, l: 0 };
   c.getHSL(src);
   tribe.getHSL(dst);
-  // Mantiene le sfumature (luce/ombra dipinte) e cambia solo la tinta.
+  // Keeps the shading (painted light/shadow) and only changes the hue.
   return new THREE.Color().setHSL(dst.h, Math.min(1, dst.s * (src.s / 0.6)), src.l * (dst.l / 0.4));
 }
 
 export interface PartTemplate {
   geometry: THREE.BufferGeometry;
-  pivot: THREE.Vector3; // in celle
-  cells: VoxelCell[]; // celle di superficie, coordinate relative al pivot
+  pivot: THREE.Vector3; // in cells
+  cells: VoxelCell[]; // surface cells, coordinates relative to the pivot
 }
 
 export interface CharacterTemplate {
   parts: Record<string, PartTemplate>;
   equipment: Record<string, PartTemplate>;
-  hand: THREE.Vector3; // mano destra, relativa al pivot del braccio destro
+  hand: THREE.Vector3; // right hand, relative to the right arm's pivot
   handL: THREE.Vector3;
-  armSplay: number; // angolo delle braccia rispetto alla verticale nella posa a "A"
+  armSplay: number; // angle of the arms from vertical in the "A" pose
   material: THREE.Material;
 }
 
@@ -85,7 +85,7 @@ export function buildTemplate(model: VoxelModelData, tribeHex: string | null, ce
     };
   }
 
-  // La mano è la parte più bassa del braccio (i quadrupedi non hanno braccia).
+  // The hand is the lowest part of the arm (quadrupeds have no arms).
   const lowest = (name: string) => {
     const p = model.parts[name];
     if (!p) return new THREE.Vector3(0, -1, 0);
@@ -112,13 +112,13 @@ export function buildTemplate(model: VoxelModelData, tribeHex: string | null, ce
 }
 
 export interface CharacterOptions {
-  /** Colore della tribù; null = colori originali della scheda. */
+  /** Tribe color; null = original colors of the model sheet. */
   tribeColor?: string | null;
-  /** Altezza del personaggio in unità di mondo (in alternativa a cellSize). */
+  /** Character height in world units (alternative to cellSize). */
   height?: number;
-  /** Lato di un voxel in unità di mondo: con lo stesso valore tutte le unità hanno la stessa scala. */
+  /** Side length of one voxel in world units: with the same value all units share the same scale. */
   cellSize?: number;
-  /** In sella: gambe a cavalcioni, niente passi. */
+  /** Mounted: legs astride, no steps. */
   mounted?: boolean;
 }
 
@@ -131,18 +131,18 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Durata delle azioni a tempo (le altre sono cicliche), per tipo di unità. */
+/** Duration of timed actions (the others are cyclic), per unit type. */
 const DURATION: Record<UnitKind, Partial<Record<CharacterAction, number>>> = {
   melee: { attack: 0.55, block: 0.6, hit: 0.35 },
   ranged: { attack: 1.1, block: 0.6, hit: 0.35 },
 };
-/** Frazione dell'attacco in cui parte il colpo (affondo) o la freccia (tiro). */
+/** Fraction of the attack at which the strike (thrust) or the arrow (shot) is released. */
 const RELEASE_AT: Record<UnitKind, number> = { melee: 0.55, ranged: 0.68 };
 
 /**
- * Personaggio voxel a parti, animato in modo procedurale.
- * Il modello guarda verso +Z; la radice sta ai piedi.
- * Equipaggiamento riconosciuto per nome: spear, shield, bow, quiver, arrow.
+ * Multi-part voxel character, procedurally animated.
+ * The model faces +Z; the root is at the feet.
+ * Equipment recognized by name: spear, shield, bow, quiver, arrow.
  */
 export class VoxelCharacter {
   readonly root = new THREE.Group();
@@ -150,7 +150,7 @@ export class VoxelCharacter {
   readonly kind: UnitKind;
   readonly mounted: boolean;
   action: CharacterAction = 'idle';
-  /** Chiamata quando l'arciere scocca: posizione della mano dell'arco e direzione nel mondo. */
+  /** Called when the archer looses: position of the bow hand and direction in the world. */
   onRelease?: (from: THREE.Vector3, forward: THREE.Vector3) => void;
 
   private actionTime = 0;
@@ -196,13 +196,13 @@ export class VoxelCharacter {
     for (const name of Object.keys(t.equipment)) {
       const group = this.createEquipmentMesh(name);
       if (name === 'quiver') {
-        // Appesa in diagonale dietro la schiena: segue il busto.
+        // Hung diagonally behind the back: follows the torso.
         const zs = t.parts.torso.cells.map((c) => c.z);
         group.position.set(2.5 * s, 17 * s, (Math.min(...zs) - 2.5) * s);
         group.rotation.set(-0.12, 0, -0.45);
         torso.add(group);
       } else {
-        // Le altre armi seguono le mani; l'orientamento lo decide pose().
+        // The other weapons follow the hands; pose() decides the orientation.
         this.root.add(group);
       }
       this.equip[name] = group;
@@ -210,7 +210,7 @@ export class VoxelCharacter {
     this.root.traverse((o) => (o.userData.character = this));
   }
 
-  /** Nuova mesh di un oggetto dell'equipaggiamento, con l'origine nel punto di presa. */
+  /** New mesh of an equipment item, with the origin at the grip point. */
   createEquipmentMesh(name: string): THREE.Group {
     const s = this.cellSize;
     const eq = this.template.equipment[name];
@@ -220,19 +220,19 @@ export class VoxelCharacter {
     const ys = eq.cells.map((c) => c.y);
     const minY = Math.min(...ys);
     const len = Math.max(...ys) - minY;
-    if (name === 'spear') mesh.position.y = -(minY + len * 0.33) * s; // impugnatura a 1/3
-    if (name === 'arrow') mesh.position.y = -minY * s; // origine sulla cocca
-    if (name === 'sword') mesh.position.y = -(minY + len * 0.1) * s; // impugnatura in basso
+    if (name === 'spear') mesh.position.y = -(minY + len * 0.33) * s; // grip at 1/3
+    if (name === 'arrow') mesh.position.y = -minY * s; // origin at the nock
+    if (name === 'sword') mesh.position.y = -(minY + len * 0.1) * s; // grip at the bottom
     group.add(mesh);
     return group;
   }
 
-  /** Altezza del bacino sopra i piedi, in unità di mondo (per metterlo in sella). */
+  /** Height of the pelvis above the feet, in world units (to seat it in the saddle). */
   get hipHeight(): number {
     return this.template.parts.torso.pivot.y * this.cellSize;
   }
 
-  /** Arma da mischia principale. */
+  /** Main melee weapon. */
   get weapon(): 'spear' | 'sword' | 'bow' | null {
     const e = this.template.equipment;
     return e.bow ? 'bow' : e.sword ? 'sword' : e.spear ? 'spear' : null;
@@ -243,7 +243,7 @@ export class VoxelCharacter {
     return DURATION[this.kind].attack ?? 0.5;
   }
 
-  /** Secondi dall'inizio dell'attacco al momento del colpo o del tiro. */
+  /** Seconds from the start of the attack to the moment of the strike or shot. */
   get releaseDelay(): number {
     return this.attackDuration * RELEASE_AT[this.kind];
   }
@@ -279,7 +279,7 @@ export class VoxelCharacter {
     const ranged = this.kind === 'ranged';
 
     let torsoLean = 0;
-    let torsoY = Math.sin(t * 2) * 0.4 * s; // respiro
+    let torsoY = Math.sin(t * 2) * 0.4 * s; // breathing
     let torsoTurn = 0;
     let headX = 0;
     let armRx = ranged ? -0.15 : -0.55;
@@ -289,20 +289,20 @@ export class VoxelCharacter {
     let legR = 0;
     let legL = 0;
     let rootShift = 0;
-    // Lancia e scudo
+    // Spear and shield
     let spearPush = 0;
     let spearTilt = -0.18;
     let shieldLift = 0;
     let shieldPush = 0;
     const sword = this.weapon === 'sword';
-    let swordSwing = 0; // 0 = guardia, >0 alzata, <0 abbassata dopo il fendente
-    // Arco
+    let swordSwing = 0; // 0 = guard, >0 raised, <0 lowered after the slash
+    // Bow
     let raise = 0;
     let draw = 0;
 
     switch (this.action) {
       case 'walk': {
-        if (this.mounted) break; // in sella il movimento lo fa il cavallo
+        if (this.mounted) break; // when mounted the horse does the moving
         const w = t * 9;
         legR = Math.sin(w) * 0.55;
         legL = -Math.sin(w) * 0.55;
@@ -315,7 +315,7 @@ export class VoxelCharacter {
       case 'attack': {
         const p = a / this.attackDuration;
         if (ranged) {
-          // Alza l'arco, tende la corda, scocca, abbassa.
+          // Raises the bow, draws the string, looses, lowers.
           const rel = RELEASE_AT.ranged;
           raise = smooth(0, 0.25, p) * (1 - smooth(0.85, 1, p));
           draw = p < rel ? smooth(0.25, rel - 0.05, p) : 0;
@@ -328,7 +328,7 @@ export class VoxelCharacter {
           torsoLean = -draw * 0.06 - recoil * 0.06;
           headX = raise * 0.08;
         } else if (sword) {
-          // Alza la spada sopra la testa dietro lo scudo, cala il fendente, torna in guardia.
+          // Raises the sword above the head behind the shield, brings down the slash, returns to guard.
           const lift = smooth(0, 0.45, p) * (1 - smooth(0.45, 0.6, p));
           const chop = smooth(0.45, 0.6, p) * (1 - smooth(0.7, 1, p));
           armRx = -0.55 - lift * 1.9 + chop * 0.35;
@@ -338,7 +338,7 @@ export class VoxelCharacter {
           legR = chop * 0.3;
           rootShift = chop * 3 * s;
         } else {
-          // Carica, affondo, ritorno.
+          // Wind-up, thrust, return.
           const windUp = p < 0.35 ? p / 0.35 : 0;
           const strike = p >= 0.35 && p < 0.55 ? (p - 0.35) / 0.2 : p >= 0.55 ? 1 - (p - 0.55) / 0.45 : 0;
           armRx = -0.55 + windUp * 0.35 - strike * 0.75;
@@ -381,7 +381,7 @@ export class VoxelCharacter {
     n.armL.rotation.set(armLx, 0, armLz);
     if (ranged && raise > 0) this.aimBowArms(raise, draw);
     if (this.mounted) {
-      // A cavalcioni: gambe in avanti e aperte lungo i fianchi del cavallo.
+      // Astride: legs forward and spread along the horse's flanks.
       n.legR.rotation.set(-0.75, 0, -0.55);
       n.legL.rotation.set(-0.75, 0, 0.55);
     } else {
@@ -392,7 +392,7 @@ export class VoxelCharacter {
       node.position.z = this.template.parts[node.name].pivot.z * s + rootShift;
     }
 
-    // Le armi seguono le mani, ma con un orientamento deciso qui.
+    // The weapons follow the hands, but with an orientation decided here.
     this.root.updateMatrixWorld(true);
     this.invRoot.copy(this.root.matrixWorld).invert();
     const handR = this.handInRoot('R', new THREE.Vector3());
@@ -401,16 +401,16 @@ export class VoxelCharacter {
     if (e.spear) {
       e.spear.position.copy(handR);
       e.spear.position.z += spearPush;
-      // π/2 = asta orizzontale in avanti; valori negativi alzano la punta.
+      // π/2 = shaft horizontal and forward; negative values raise the tip.
       e.spear.rotation.set(Math.PI / 2 + spearTilt, 0, 0);
     }
     if (e.sword) {
-      // La lama prolunga l'avambraccio in avanti; nel fendente segue l'arco del colpo.
+      // The blade extends the forearm forward; during the slash it follows the arc of the blow.
       e.sword.position.copy(handR);
       e.sword.rotation.set(armRx + Math.PI * 0.42 + torsoLean - swordSwing * 0.4, 0, 0);
     }
     if (e.shield && sword) {
-      // Scudo a torre: piantato davanti al corpo, dal ginocchio al mento.
+      // Tower shield: planted in front of the body, from knee to chin.
       e.shield.position.set(handL.x - 4 * s, handL.y + 7 * s + shieldLift, handL.z + 6 * s + shieldPush);
       e.shield.rotation.set(-0.04 - torsoLean * 0.4, -0.18, 0);
     } else if (e.shield) {
@@ -418,7 +418,7 @@ export class VoxelCharacter {
       e.shield.rotation.set(-0.08 - torsoLean * 0.5, -0.12, 0);
     }
     if (e.bow) {
-      // A riposo l'arco pende lungo il fianco; nel tiro è verticale davanti, pancia in avanti.
+      // At rest the bow hangs along the side; when shooting it is vertical in front, belly forward.
       e.bow.position.copy(handL);
       e.bow.rotation.set(-0.35 * (1 - raise), Math.PI / 2, -0.12 * raise);
     }
@@ -426,7 +426,7 @@ export class VoxelCharacter {
       const nocked = this.action === 'attack' && raise > 0.6 && !this.released;
       e.arrow.visible = nocked;
       if (nocked) {
-        // Cocca sulla mano destra (la corda), punta che passa per l'arco.
+        // Nock on the right hand (the string), tip passing across the bow.
         e.arrow.position.copy(handR);
         e.arrow.quaternion.setFromUnitVectors(Y_AXIS, this.tmpDir.subVectors(handL, handR).normalize());
       }
@@ -445,9 +445,9 @@ export class VoxelCharacter {
   private readonly invTorso = new THREE.Matrix4();
 
   /**
-   * Nel tiro le braccia vengono "puntate" verso un bersaglio invece che ruotate di
-   * angoli fissi: la sinistra dritta in avanti con l'arco, la destra sulla corda,
-   * che arretra mentre l'arciere tende.
+   * When shooting, the arms are "aimed" at a target instead of rotated by
+   * fixed angles: the left straight forward with the bow, the right on the string,
+   * which pulls back as the archer draws.
    */
   private aimBowArms(raise: number, draw: number) {
     const n = this.nodes;
@@ -463,7 +463,7 @@ export class VoxelCharacter {
     this.aimArm(n.armR, this.template.hand, stringPoint, raise);
   }
 
-  /** Ruota il braccio perché la mano punti verso `targetInRoot` (peso 0..1 = quanto). */
+  /** Rotates the arm so the hand points toward `targetInRoot` (weight 0..1 = how much). */
   private aimArm(arm: THREE.Group, handLocal: THREE.Vector3, targetInRoot: THREE.Vector3, weight: number) {
     this.invTorso.copy(this.nodes.torso.matrix).invert();
     const desired = targetInRoot.clone().applyMatrix4(this.invTorso).sub(arm.position).normalize();
@@ -471,14 +471,14 @@ export class VoxelCharacter {
     arm.quaternion.slerp(this.qAim, weight);
   }
 
-  /** Posizione della mano (R = destra, L = sinistra) nelle coordinate della radice. */
+  /** Hand position (R = right, L = left) in root coordinates. */
   private handInRoot(side: 'R' | 'L', out: THREE.Vector3): THREE.Vector3 {
     const local = side === 'R' ? this.template.hand : this.template.handL;
     const arm = side === 'R' ? this.nodes.armR : this.nodes.armL;
     return out.copy(local).multiplyScalar(this.cellSize).applyMatrix4(arm.matrixWorld).applyMatrix4(this.invRoot);
   }
 
-  /** Celle di superficie con posizione e colore nel mondo, per l'effetto di frantumazione. */
+  /** Surface cells with world position and color, for the shatter effect. */
   collectWorldVoxels(step = 1): Array<{ pos: THREE.Vector3; color: THREE.Color }> {
     this.root.updateWorldMatrix(true, true);
     const out: Array<{ pos: THREE.Vector3; color: THREE.Color }> = [];

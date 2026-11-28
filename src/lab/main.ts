@@ -14,8 +14,8 @@ import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../ga
 import { createLabTerrain } from './terrain';
 
 /*
- * Laboratorio: banco di prova per terreno, luce e combattimento animato.
- * Si apre su /lab.html e non tocca il gioco principale.
+ * Lab: test bench for terrain, lighting and animated combat.
+ * Opens at /lab.html and does not touch the main game.
  */
 
 const MODELS = {
@@ -26,7 +26,7 @@ const MODELS = {
   horse: horseModel as unknown as VoxelModelData,
 };
 type UnitType = 'spearman' | 'archer' | 'heavy' | 'cavalry';
-/** Punti vita e velocità per tipo: la fanteria pesante è lenta ma regge molto. */
+/** Hit points and speed per type: heavy infantry is slow but very sturdy. */
 const STATS: Record<UnitType, { hp: number; speed: number; radius: number }> = {
   spearman: { hp: 100, speed: 1.05, radius: 0.28 },
   archer: { hp: 80, speed: 1.05, radius: 0.28 },
@@ -35,7 +35,7 @@ const STATS: Record<UnitType, { hp: number; speed: number; radius: number }> = {
 };
 const TRIBES = { red: null, blue: '#3E5C9A' } as const;
 type Team = keyof typeof TRIBES;
-/** Stessa dimensione del voxel per tutte le unità: le proporzioni vengono dalle schede. */
+/** Same voxel size for all units: the proportions come from the model sheets. */
 const CELL = 0.9 / 56;
 type Body = VoxelCharacter | VoxelCavalry;
 
@@ -45,7 +45,7 @@ function createBody(type: UnitType, team: Team): Body {
   return new VoxelCharacter(MODELS[type], { tribeColor, cellSize: CELL });
 }
 
-// ---------- Renderer, scena, luce ----------
+// ---------- Renderer, scene, lighting ----------
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -70,9 +70,9 @@ controls.maxPolarAngle = Math.PI * 0.45;
 controls.minDistance = 1.5;
 controls.maxDistance = 45;
 
-// Cielo pallido e terra oliva: luce ambiente morbida.
+// Pale sky and olive ground: soft ambient light.
 scene.add(new THREE.HemisphereLight('#dfe6ec', '#5b5a3a', 1.1));
-// Sole basso e caldo da dietro-sinistra: il controluce del frame di stile.
+// Low, warm sun from behind-left: the backlight of the style frame.
 const sun = new THREE.DirectionalLight('#ffe3b8', 2.6);
 sun.position.set(-14, 11, -16);
 sun.target.position.set(0, 0, 0);
@@ -89,27 +89,27 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
 sun.shadow.radius = 3;
 scene.add(sun, sun.target);
-// Luce di riempimento fredda dal lato della camera, per non avere facce nere.
+// Cool fill light from the camera side, to avoid black faces.
 const fill = new THREE.DirectionalLight('#b8c8e0', 0.55);
 fill.position.set(10, 6, 14);
 scene.add(fill);
 
-// ---------- Terreno, schegge, frecce ----------
-// Case del villaggio: x, z, rotazione. Dietro la linea rossa, porte verso il campo di battaglia.
+// ---------- Terrain, debris, arrows ----------
+// Village houses: x, z, rotation. Behind the red line, doors facing the battlefield.
 const HOUSES: Array<[number, number, number]> = [
   [-5.6, -7.4, Math.PI / 2 + 0.12],
   [-1.2, -7.9, Math.PI / 2 - 0.06],
   [3.4, -7.3, Math.PI / 2 + 0.04],
 ];
-// Con la rotazione di 90° il lato lungo della casa (~4 unità) è lungo x.
+// With the 90° rotation the long side of the house (~4 units) runs along x.
 const terrain = createLabTerrain(40, 7, HOUSES.map(([x, z]) => ({ x, z, halfX: 2.4, halfZ: 1.9 })));
 scene.add(terrain.group);
 const debris = new DebrisSystem(40000, (x, z) => terrain.heightAt(x, z));
 scene.add(debris.mesh);
 const arrows = new ArrowSystem(scene);
 
-// ---------- Villaggio ----------
-// La porta è alta circa 16 voxel nella scheda: con questo lato è poco più alta di un uomo.
+// ---------- Village ----------
+// The door is about 16 voxels tall in the model sheet: with this cell size it is slightly taller than a man.
 const HOUSE_CELL = 0.068;
 for (const [x, z, rot] of HOUSES) {
   const house = new VoxelBuilding(houseModel as unknown as VoxelModelData, { cellSize: HOUSE_CELL });
@@ -117,7 +117,7 @@ for (const [x, z, rot] of HOUSES) {
   scene.add(house.root);
 }
 
-// ---------- Unità ----------
+// ---------- Units ----------
 interface Unit {
   char: Body;
   type: UnitType;
@@ -136,7 +136,7 @@ const units: Unit[] = [];
 const showcase: Body[] = [];
 const showcaseSpot = new THREE.Vector2(-6.5, -3);
 
-const REACH = 0.85; // portata della lancia
+const REACH = 0.85; // spear reach
 const CAV_REACH = 1.05;
 const GALLOP = 3.0;
 const BOW_RANGE = 7.5;
@@ -169,20 +169,20 @@ function setupBattle() {
   for (const u of units) scene.remove(u.char.root);
   units.length = 0;
   pendingHits.length = 0;
-  // Tribù rossa sul gradone alto, rivolta verso il fiume (+Z): lancieri davanti, arcieri dietro.
+  // Red tribe on the high step, facing the river (+Z): spearmen in front, archers behind.
   for (let i = 0; i < 7; i++) spawn('spearman', 'red', -2.4 + i * 0.8, -2.4, 0);
   for (let i = 0; i < 6; i++) spawn('archer', 'red', -2.0 + i * 0.85, -4.0, 0);
-  // Tribù blu più in basso, rivolta in salita (-Z): carica con i lancieri, arcieri in coda.
+  // Blue tribe lower down, facing uphill (-Z): charging with spearmen, archers at the rear.
   for (let row = 0; row < 2; row++) {
     for (let i = 0; i < 6; i++) {
       spawn('spearman', 'blue', -2.4 + i * 0.9 + Math.random() * 0.2, 3.2 + row * 0.9 + Math.random() * 0.3, Math.PI);
     }
   }
   for (let i = 0; i < 4; i++) spawn('archer', 'blue', -1.6 + i * 1.0, 5.4, Math.PI);
-  // Fanteria pesante: quattro blu in testa alla carica, tre rossi a difesa del centro.
+  // Heavy infantry: four blue at the head of the charge, three red defending the center.
   for (let i = 0; i < 4; i++) spawn('heavy', 'blue', -1.2 + i * 0.8, 2.3, Math.PI);
   for (let i = 0; i < 3; i++) spawn('heavy', 'red', -0.8 + i * 0.8, -1.5, 0);
-  // Cavalleria: i blu caricano sul fianco destro dei rossi, i rossi aspettano e contrattaccano.
+  // Cavalry: the blue charge the red's right flank, the red wait and counterattack.
   for (let i = 0; i < 3; i++) spawn('cavalry', 'blue', 4.2 + i * 1.3, 6.2, Math.PI);
   for (let i = 0; i < 3; i++) spawn('cavalry', 'red', 4.4 + i * 1.3, -3.6, 0);
   battleRunning = false;
@@ -210,7 +210,7 @@ function setupShowcase() {
   });
 }
 
-// ---------- Simulazione del combattimento ----------
+// ---------- Combat simulation ----------
 let battleRunning = false;
 let timeScale = 1;
 const pendingHits: Array<{ at: number; attacker: Unit; target: Unit }> = [];
@@ -245,7 +245,7 @@ function damage(target: Unit, from: THREE.Vector2, amount: number) {
     shatter(target, from);
   } else {
     target.char.play('hit');
-    // Rinculo: il colpito arretra un poco.
+    // Recoil: the unit that was hit steps back a little.
     target.pos.add(target.pos.clone().sub(from).normalize().multiplyScalar(0.15));
   }
 }
@@ -266,7 +266,7 @@ function resolveMelee(attacker: Unit, target: Unit) {
 function shootArrow(shooter: Unit, from: THREE.Vector3) {
   const target = shooter.target;
   if (!target || !target.alive) return;
-  // Mira imprecisa: più lontano è il bersaglio, più la freccia si disperde.
+  // Imprecise aim: the farther the target, the more the arrow scatters.
   const dist = shooter.pos.distanceTo(target.pos);
   const spread = 0.15 + dist * 0.06;
   const aim = new THREE.Vector2(
@@ -276,7 +276,7 @@ function shootArrow(shooter: Unit, from: THREE.Vector3) {
   const to = new THREE.Vector3(aim.x, terrain.heightAt(aim.x, aim.y) + 0.02, aim.y);
   const mesh = (shooter.char as VoxelCharacter).createEquipmentMesh('arrow');
   arrows.fire(mesh, from, to, ARROW_SPEED, () => {
-    // Colpisce chi si trova vicino al punto d'arrivo (anche un altro nemico).
+    // Hits whoever is near the landing point (even a different enemy).
     let victim: Unit | null = null;
     let best = Infinity;
     for (const o of units) {
@@ -292,7 +292,7 @@ function shootArrow(shooter: Unit, from: THREE.Vector3) {
     const blockChance = victim.type === 'heavy' ? 0.65 : victim.type === 'spearman' ? 0.3 : 0;
     if (victim.char.action === 'idle' && Math.random() < blockChance) {
       victim.char.play('block');
-      return true; // fermata dallo scudo
+      return true; // stopped by the shield
     }
     damage(victim, shooter.pos, 12 + Math.random() * 10);
     return true;
@@ -320,7 +320,7 @@ function stepBattle(dt: number) {
     const busy = u.char.action === 'attack' || u.char.action === 'hit' || u.char.action === 'block';
 
     if (u.type === 'archer') {
-      // Gli arcieri restano fermi e tirano appena il nemico è a portata.
+      // Archers stand still and shoot as soon as the enemy is in range.
       if (dist <= BOW_RANGE) u.facing = Math.atan2(to.x, to.y);
       if (busy) continue;
       if (dist > BOW_RANGE) {
@@ -343,7 +343,7 @@ function stepBattle(dt: number) {
       continue;
     }
 
-    // Lancieri: i rossi tengono la linea finché il nemico non è vicino; i blu caricano.
+    // Spearmen: the red hold the line until the enemy is close; the blue charge.
     const engage = u.team === 'blue' || dist < 2.2;
     if (engage) u.facing = Math.atan2(to.x, to.y);
     if (busy) continue;
@@ -358,7 +358,7 @@ function stepBattle(dt: number) {
       u.char.play('idle');
     }
   }
-  // Separazione: le unità non si compenetrano.
+  // Separation: units do not overlap.
   for (let i = 0; i < units.length; i++) {
     const a = units[i];
     if (!a.alive) continue;
@@ -377,8 +377,8 @@ function stepBattle(dt: number) {
 }
 
 /**
- * Cavalleria: carica al galoppo; il primo impatto fa molto danno e sbalza indietro,
- * poi il cavaliere combatte con la lancia al passo. Se si allontana può ricaricare.
+ * Cavalry: charges at a gallop; the first impact does heavy damage and knocks the target back,
+ * then the rider fights with the spear at a walk. If it moves away it can charge again.
  */
 function stepCavalry(u: Unit, enemy: Unit, to: THREE.Vector2, dist: number, busy: boolean, dt: number) {
   const cav = u.char as VoxelCavalry;
@@ -394,7 +394,7 @@ function stepCavalry(u: Unit, enemy: Unit, to: THREE.Vector2, dist: number, busy
       u.pos.addScaledVector(to.clone().normalize(), GALLOP * dt);
       cav.play('walk');
     } else {
-      // Impatto della carica.
+      // Charge impact.
       u.charging = false;
       cav.walkSlow();
       cav.play('attack');
@@ -428,11 +428,11 @@ function syncUnit(u: Unit, dt: number) {
   root.rotation.y += delta * Math.min(1, dt * (u.type === 'cavalry' ? 4 : 8));
 }
 
-// ---------- Interfaccia ----------
+// ---------- Interface ----------
 const statusEl = document.getElementById('status')!;
 function updateStatus() {
   const count = (team: Team) => units.filter((u) => u.alive && u.team === team).length;
-  statusEl.textContent = `Tribù rossa ${count('red')} · Tribù blu ${count('blue')}`;
+  statusEl.textContent = `Red tribe ${count('red')} · Blue tribe ${count('blue')}`;
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
@@ -452,7 +452,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => {
         continue;
       }
       c.onRelease = (from, forward) => {
-        // In vetrina la freccia vola dritta davanti per qualche metro.
+        // In the showcase the arrow flies straight ahead for a few meters.
         const to = from.clone().addScaledVector(forward, 6);
         to.y = terrain.heightAt(to.x, to.z) + 0.02;
         arrows.fire(c.createEquipmentMesh('arrow'), from, to, ARROW_SPEED, () => false);
@@ -480,7 +480,7 @@ document.getElementById('wide')!.addEventListener('click', () => {
   camera.position.copy(WIDE_CAMERA);
 });
 
-// ---------- Ciclo principale ----------
+// ---------- Main loop ----------
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -509,5 +509,5 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
-// Accesso da console per il debug.
+// Console access for debugging.
 Object.assign(window, { lab: { scene, camera, controls, units, showcase, terrain, renderer } });

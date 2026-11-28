@@ -11,8 +11,8 @@ interface Chunk {
 }
 
 /**
- * Schegge di voxel: quando un'unità muore si frantuma nei cubetti di cui è fatta,
- * che rimbalzano sul terreno e poi spariscono.
+ * Voxel debris: when a unit dies it shatters into the little cubes it is made of,
+ * which bounce on the ground and then vanish.
  */
 export class DebrisSystem {
   readonly mesh: THREE.InstancedMesh;
@@ -40,9 +40,9 @@ export class DebrisSystem {
   }
 
   /**
-   * @param voxels posizioni e colori nel mondo
-   * @param impulse direzione del colpo (le schegge volano soprattutto da quella parte)
-   * @param size lato di una scheggia
+   * @param voxels world positions and colors
+   * @param impulse direction of the hit (debris mostly flies that way)
+   * @param size side length of a chunk
    */
   burst(voxels: Array<{ pos: THREE.Vector3; color: THREE.Color }>, impulse: THREE.Vector3, size: number) {
     if (voxels.length === 0) return;
@@ -52,7 +52,7 @@ export class DebrisSystem {
     for (const v of voxels) {
       const i = this.cursor;
       this.cursor = (this.cursor + 1) % this.chunks.length;
-      // Più un crollo che un'esplosione: le schegge si allargano poco e cadono ai piedi.
+      // More of a collapse than an explosion: chunks spread little and fall at the feet.
       const out = v.pos.clone().sub(center);
       out.y = 0;
       const height = Math.max(0, v.pos.y - center.y + 0.3);
@@ -102,7 +102,7 @@ export class DebrisSystem {
       c.rot.x += c.spin.x * dt;
       c.rot.y += c.spin.y * dt;
       c.rot.z += c.spin.z * dt;
-      // Negli ultimi istanti le schegge si rimpiccioliscono fino a sparire.
+      // In the last moments the chunks shrink until they vanish.
       const fade = Math.min(1, c.life / 0.8);
       d.position.copy(c.pos);
       d.rotation.copy(c.rot);

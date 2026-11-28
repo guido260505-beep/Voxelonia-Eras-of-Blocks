@@ -1,16 +1,24 @@
-# Istruzioni per Claude — Voxelonia
+# Instructions for Claude — Voxelonia
 
-- Rispondi in italiano.
-- Questo repo è l'unica fonte del codice: non si modifica più in Google AI Studio.
-- Visione e stile: `docs/art-direction.md`. Prompt e registro immagini: `docs/flow-prompts.md`.
-- Immagini con Google Flow (browser integrato), risparmiando crediti:
-  le immagini costano 0 crediti sul piano PRO (varianti ×2–×4 ok per gli asset importanti),
-  modificare invece di rigenerare, usare il frame di stile
-  approvato come riferimento, niente video fino al trailer, annotare ogni generazione nel
-  registro. Chiedere conferma prima di una serie di generazioni.
-- Nel browser lavoriamo insieme: se l'utente clicca o scrive nella pagina, fermarsi,
-  non annullare le sue scelte e chiedere prima di continuare.
-- UI: testi e layout in CSS; da Flow solo cornici, icone, ritratti, illustrazioni.
-- Il progetto è agli inizi: proporre, mostrare il risultato e far scegliere all'utente
-  prima di decisioni grandi.
-- Prima di ogni commit: `npm run lint` e `npm run build` devono passare.
+## Language
+- Reply in the language the person is writing in.
+- Everything that lives in the repo is in English: code, comments, in-game text,
+  documentation and commit messages. (`docs/diario.md` is an older log kept in Italian.)
+
+## Project
+- This repo is the single source of truth for the code: it is no longer edited in Google AI Studio.
+- Vision and style: `docs/art-direction.md`. Image prompts and image registry: `docs/flow-prompts.md`.
+- The project is at an early stage: propose, show the result and let the user choose
+  before making big decisions.
+- Before every commit: `npm run lint` and `npm run build` must pass.
+
+## Images (Google Flow, in the built-in browser)
+- Images cost 0 credits on the PRO plan (×2–×4 variants are fine for important assets).
+- Edit instead of regenerating, use the approved style frame as a reference,
+  no video until the trailer, and log every generation in the registry.
+- Ask for confirmation before a series of generations.
+
+## Working together in the browser
+- If the user clicks or types in the page, stop, do not undo their choices,
+  and ask before continuing.
+- UI: text and layout in CSS; from Flow only frames, icons, portraits, illustrations.

@@ -96,7 +96,7 @@ export function Minimap({ state, onFocusTile }: MinimapProps) {
   return (
     <div className="pointer-events-auto fixed bottom-2.5 right-2.5 z-20 hidden lg:flex flex-col rounded-xl hud-frame p-2">
       <div className="flex items-center justify-between px-0.5 pb-1.5 text-[11px] font-bold text-[#E5D9BF]">
-        <span>Carta del Mondo</span>
+        <span>World Map</span>
         <span className="font-mono-num text-amber-300">{exploredPct}%</span>
       </div>
       <canvas
@@ -105,7 +105,7 @@ export function Minimap({ state, onFocusTile }: MinimapProps) {
         height={152}
         onClick={handleClick}
         className="w-[152px] h-[152px] rounded-lg cursor-crosshair border border-amber-200/25"
-        title="Clicca per spostare la visuale sulla mappa"
+        title="Click to move the view on the map"
       />
     </div>
   );

@@ -143,10 +143,10 @@ const PROFESSION_ORDER: ProfessionId[] = [
 
 function CostRow({ cost, resources }: { cost: Resources; resources: Resources }) {
   const entries: Array<{ label: string; val: number; have: number; color: string }> = [
-    { label: 'L', val: cost.wood, have: resources.wood, color: 'text-[#C99B62]' },
-    { label: 'C', val: cost.food, have: resources.food, color: 'text-[#E5BD59]' },
-    { label: 'P', val: cost.stone, have: resources.stone, color: 'text-[#B5BFC9]' },
-    { label: 'O', val: cost.gold, have: resources.gold, color: 'text-[#F0B43A]' },
+    { label: 'W', val: cost.wood, have: resources.wood, color: 'text-[#C99B62]' },
+    { label: 'F', val: cost.food, have: resources.food, color: 'text-[#E5BD59]' },
+    { label: 'S', val: cost.stone, have: resources.stone, color: 'text-[#B5BFC9]' },
+    { label: 'G', val: cost.gold, have: resources.gold, color: 'text-[#F0B43A]' },
     { label: 'M', val: cost.mana, have: resources.mana, color: 'text-[#C89CF5]' },
   ].filter((e) => e.val > 0);
 
@@ -166,13 +166,13 @@ function CostRow({ cost, resources }: { cost: Resources; resources: Resources })
 }
 
 function unitTaskLabel(u: Unit): string {
-  if (u.state === 'building') return 'Al cantiere';
-  if (u.state === 'working') return 'In bottega';
-  if (u.state === 'gathering') return 'Raccolta';
-  if (u.state === 'returning') return 'Consegna';
-  if (u.state === 'attacking') return 'In battaglia';
-  if (u.state === 'moving') return 'In cammino';
-  return 'Libero';
+  if (u.state === 'building') return 'At the site';
+  if (u.state === 'working') return 'At the workshop';
+  if (u.state === 'gathering') return 'Gathering';
+  if (u.state === 'returning') return 'Delivering';
+  if (u.state === 'attacking') return 'In battle';
+  if (u.state === 'moving') return 'On the move';
+  return 'Idle';
 }
 
 export function BottomDock({
@@ -235,21 +235,21 @@ export function BottomDock({
             <>
               <BrickWall className="w-4 h-4 text-[#E8B858] shrink-0" />
               <span className="font-bold text-[#F6EBD4]">
-                Disegna Mura: clicca o trascina sulla mappa per tracciare una cinta continua (tasto destro o Esc per uscire)
+                Draw Walls: click or drag on the map to trace a continuous wall (right-click or Esc to exit)
               </span>
             </>
           ) : buildMode ? (
             <>
               <Hammer className="w-4 h-4 text-[#E8B858] shrink-0" />
               <span className="font-bold text-[#F6EBD4]">
-                Posiziona Cantiere: {BUILDING_SPECS[buildMode].name} — Clicca su una cella valida (i lavoratori lo costruiranno)
+                Place Construction Site: {BUILDING_SPECS[buildMode].name} — Click a valid tile (workers will build it)
               </span>
             </>
           ) : spellMode ? (
             <>
               <Sparkles className="w-4 h-4 text-[#C89CF5] shrink-0" />
               <span className="font-bold text-[#E6D4FA]">
-                Incantesimo: {SPELL_SPECS[spellMode].name} — Clicca sull’area bersaglio
+                Spell: {SPELL_SPECS[spellMode].name} — Click the target area
               </span>
             </>
           ) : null}
@@ -261,7 +261,7 @@ export function BottomDock({
             }}
             className="ml-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#EFE5D1] font-semibold cursor-pointer"
           >
-            Annulla
+            Cancel
           </button>
         </div>
       )}
@@ -273,12 +273,12 @@ export function BottomDock({
           <div className="flex flex-wrap items-center gap-1" role="tablist">
             {(
               [
-                { id: 'build', label: 'Costruisci', icon: Hammer },
-                { id: 'professions', label: `Professioni (${playerVillagers.length})`, icon: Users },
-                { id: 'research', label: 'Ricerca', icon: BookOpen },
-                { id: 'train', label: 'Addestra', icon: UserPlus },
-                { id: 'magic', label: 'Magia', icon: Wand2 },
-                { id: 'diplomacy', label: 'Diplomazia', icon: Flag },
+                { id: 'build', label: 'Build', icon: Hammer },
+                { id: 'professions', label: `Professions (${playerVillagers.length})`, icon: Users },
+                { id: 'research', label: 'Research', icon: BookOpen },
+                { id: 'train', label: 'Train', icon: UserPlus },
+                { id: 'magic', label: 'Magic', icon: Wand2 },
+                { id: 'diplomacy', label: 'Diplomacy', icon: Flag },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -312,28 +312,28 @@ export function BottomDock({
               type="button"
               onClick={onSelectAllVillagers}
               className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md hud-plate text-[11px] font-semibold text-[#D6C8B0] hover:text-white cursor-pointer whitespace-nowrap"
-              title="Seleziona tutti gli Artigiani"
+              title="Select all Artisans"
             >
               <Pickaxe className="w-3 h-3 text-[#DFB56A]" />
-              <span>Artigiani</span>
+              <span>Artisans</span>
             </button>
             <button
               type="button"
               onClick={onSelectAllArmy}
               className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md hud-plate text-[11px] font-semibold text-[#D6C8B0] hover:text-white cursor-pointer whitespace-nowrap"
-              title="Seleziona tutte le unità militari ed esploratori"
+              title="Select all military units and scouts"
             >
               <Swords className="w-3 h-3 text-[#E06C65]" />
-              <span>Guardia</span>
+              <span>Guard</span>
             </button>
             <button
               type="button"
               onClick={onToggleCollapse}
               className="flex items-center gap-1 px-2 py-1 rounded-md hud-plate text-[11px] font-semibold text-[#C6B9A2] hover:text-white cursor-pointer whitespace-nowrap"
-              title="Riduci / Espandi Tavolo di Comando (H)"
+              title="Collapse / Expand Command Table (H)"
             >
               {collapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              <span className="hidden md:inline">{collapsed ? 'Apri' : 'Riduci'}</span>
+              <span className="hidden md:inline">{collapsed ? 'Open' : 'Collapse'}</span>
             </button>
           </div>
         </div>
@@ -341,7 +341,7 @@ export function BottomDock({
         {/* Main Unified Body: Left Contextual Portrait/Building Dossier + Right Active Tab Panel */}
         {!collapsed && (
           <div className="flex flex-col md:flex-row gap-2.5 p-2.5 max-h-[255px] overflow-y-auto">
-            {/* LEFT CONTEXTUAL DOSSIER (Shows rich Portrait Character Sheet or Building Cantiere/Upgrade Sheet when selected!) */}
+            {/* LEFT CONTEXTUAL DOSSIER (Shows rich Portrait Character Sheet or Building Construction Site/Upgrade Sheet when selected!) */}
             {(selectedUnits.length > 0 || selectedBuilding) && (
               <div className="w-full md:w-[272px] shrink-0 rounded-lg parchment-card p-2.5 flex flex-col justify-between gap-2">
                 {selectedUnits.length === 1 ? (
@@ -349,15 +349,15 @@ export function BottomDock({
                     const u = selectedUnits[0];
                     const uSpec = UNIT_SPECS[u.type];
                     const profSpec = PROFESSION_SPECS[u.profession];
-                    const nextRankXp = u.rank === 'Apprendista' ? 45 : u.rank === 'Artigiano' ? 120 : 120;
-                    const xpPct = u.rank === 'Maestro' ? 100 : Math.min(100, Math.round((u.xp / nextRankXp) * 100));
+                    const nextRankXp = u.rank === 'Apprentice' ? 45 : u.rank === 'Artisan' ? 120 : 120;
+                    const xpPct = u.rank === 'Master' ? 100 : Math.min(100, Math.round((u.xp / nextRankXp) * 100));
                     return (
                       <>
                         <div className="flex items-start gap-2.5">
                           <div className="relative w-14 h-14 rounded-lg overflow-hidden border-2 border-[#7E5D34] bg-[#3E3022] shrink-0 shadow">
                             <img
                               src={uSpec.portraitUrl}
-                              alt={`Ritratto di ${u.name}, ${uSpec.name}`}
+                              alt={`Portrait of ${u.name}, ${uSpec.name}`}
                               referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />
@@ -371,7 +371,7 @@ export function BottomDock({
                                 type="button"
                                 onClick={onClearSelection}
                                 className="text-[#6F5A3E] hover:text-[#241A10] cursor-pointer"
-                                aria-label="Deseleziona"
+                                aria-label="Deselect"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -382,7 +382,7 @@ export function BottomDock({
                                 : uSpec.name}
                             </div>
                             <div className="text-[10px] text-[#5B4832] mt-0.5">
-                              Stato: <span className="font-bold">{unitTaskLabel(u)}</span>
+                              Status: <span className="font-bold">{unitTaskLabel(u)}</span>
                             </div>
                             {/* Health & Artisan XP bars */}
                             <div className="mt-1 space-y-1">
@@ -413,7 +413,7 @@ export function BottomDock({
                         {u.type === 'villager' ? (
                           <div>
                             <div className="text-[10px] font-bold text-[#5A442A] mb-1">
-                              Assegna Professione ({profSpec.bonusLabel})
+                              Assign Profession ({profSpec.bonusLabel})
                             </div>
                             <div className="grid grid-cols-3 gap-1">
                               {PROFESSION_ORDER.map((pid) => {
@@ -440,7 +440,7 @@ export function BottomDock({
                         ) : (
                           <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#C9B288]">
                             <span className="text-[10px] text-[#52402C]">
-                              Clic destro su mappa o nemici per ordinare
+                              Right-click the map or enemies to give orders
                             </span>
                             <button
                               type="button"
@@ -450,7 +450,7 @@ export function BottomDock({
                               }`}
                             >
                               <Crosshair className="w-3 h-3" />
-                              <span>Ordina</span>
+                              <span>Order</span>
                             </button>
                           </div>
                         )}
@@ -461,7 +461,7 @@ export function BottomDock({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-display text-sm font-bold text-[#241A10]">
-                        Squadra ({selectedUnits.length} unità)
+                        Squad ({selectedUnits.length} units)
                       </span>
                       <button
                         type="button"
@@ -484,7 +484,7 @@ export function BottomDock({
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#C9B288]">
                       <span className="text-[10px] text-[#52402C]">
-                        Clic destro per marciare, raccogliere o costruire
+                        Right-click to march, gather or build
                       </span>
                       <button
                         type="button"
@@ -494,7 +494,7 @@ export function BottomDock({
                         }`}
                       >
                         <Crosshair className="w-3 h-3" />
-                        <span>Ordina</span>
+                        <span>Order</span>
                       </button>
                     </div>
                   </div>
@@ -503,7 +503,7 @@ export function BottomDock({
                     const b = selectedBuilding;
                     const spec = BUILDING_SPECS[b.type];
                     const isMine = b.factionId === 'player';
-                    const isCantiere = b.constructionProgress < 100;
+                    const isConstructionSite = b.constructionProgress < 100;
                     const upgradeCost = getUpgradeCost(b);
                     const canAffordUp = canAfford(player.resources, upgradeCost);
                     return (
@@ -512,9 +512,9 @@ export function BottomDock({
                           <div>
                             <div className="font-display text-sm font-bold text-[#241A10] leading-tight">
                               {spec.name}{' '}
-                              {!isCantiere && (
+                              {!isConstructionSite && (
                                 <span className="text-[11px] font-mono-num text-[#7A5121]">
-                                  Liv.{b.level}
+                                  Lv.{b.level}
                                 </span>
                               )}
                             </div>
@@ -531,10 +531,10 @@ export function BottomDock({
                           </button>
                         </div>
 
-                        {isCantiere ? (
+                        {isConstructionSite ? (
                           <div className="rounded-md parchment-inset p-2 space-y-1.5">
                             <div className="flex items-center justify-between text-[11px] font-bold text-[#7A4B14]">
-                              <span>Cantiere in costruzione</span>
+                              <span>Under construction</span>
                               <span className="font-mono-num">
                                 {Math.floor(b.constructionProgress)}%
                               </span>
@@ -551,7 +551,7 @@ export function BottomDock({
                                 onClick={() => onSendBuilder(b.id)}
                                 className="w-full py-1 rounded hud-btn-brass text-[11px] font-bold cursor-pointer"
                               >
-                                Invia Costruttore al Cantiere
+                                Send Builder to Site
                               </button>
                             )}
                           </div>
@@ -562,11 +562,11 @@ export function BottomDock({
                               <div className="rounded-md parchment-inset p-2 space-y-1.5">
                                 <div className="flex items-center justify-between text-[11px] font-bold text-[#2C2115]">
                                   <span>
-                                    Lavoratori ({b.workerIds.length}/{spec.maxWorkers})
+                                    Workers ({b.workerIds.length}/{spec.maxWorkers})
                                   </span>
                                   {spec.preferredProfession && (
                                     <span className="text-[10px] text-[#7A5121]">
-                                      Ideale: {PROFESSION_SPECS[spec.preferredProfession].name}
+                                      Ideal: {PROFESSION_SPECS[spec.preferredProfession].name}
                                     </span>
                                   )}
                                 </div>
@@ -578,14 +578,14 @@ export function BottomDock({
                                     className="flex-1 flex items-center justify-center gap-1 py-1 rounded hud-btn-brass text-[11px] font-bold disabled:opacity-40 cursor-pointer"
                                   >
                                     <Plus className="w-3 h-3" />
-                                    <span>Assegna</span>
+                                    <span>Assign</span>
                                   </button>
                                   <button
                                     type="button"
                                     disabled={b.workerIds.length === 0}
                                     onClick={() => onUnassignWorker(b.id)}
                                     className="px-2.5 py-1 rounded bg-[#D7C29B] border border-[#9E8255] text-[11px] font-bold text-[#2C2115] disabled:opacity-40 cursor-pointer"
-                                    title="Libera un lavoratore"
+                                    title="Free up a worker"
                                   >
                                     <Minus className="w-3 h-3" />
                                   </button>
@@ -599,7 +599,7 @@ export function BottomDock({
                                 {b.upgrading ? (
                                   <>
                                     <div className="flex items-center justify-between text-[11px] font-bold text-[#7A4B14]">
-                                      <span>Perfezionamento Liv.{b.level + 1}</span>
+                                      <span>Upgrade Lv.{b.level + 1}</span>
                                       <span className="font-mono-num">
                                         {Math.floor(b.upgradeProgress)}%
                                       </span>
@@ -615,18 +615,18 @@ export function BottomDock({
                                       onClick={() => onSendBuilder(b.id)}
                                       className="w-full py-1 rounded hud-btn-brass text-[10px] font-bold cursor-pointer"
                                     >
-                                      Invia Costruttore
+                                      Send Builder
                                     </button>
                                   </>
                                 ) : (
                                   <div className="flex items-center justify-between gap-2">
                                     <div>
                                       <div className="text-[10px] font-bold text-[#2C2115]">
-                                        Perfeziona a Liv.{b.level + 1}
+                                        Upgrade to Lv.{b.level + 1}
                                       </div>
                                       <div className="text-[9px] font-mono-num text-[#6B5439]">
-                                        {upgradeCost.wood}L · {upgradeCost.stone}P
-                                        {upgradeCost.gold > 0 ? ` · ${upgradeCost.gold}O` : ''}
+                                        {upgradeCost.wood}W · {upgradeCost.stone}S
+                                        {upgradeCost.gold > 0 ? ` · ${upgradeCost.gold}G` : ''}
                                       </div>
                                     </div>
                                     <button
@@ -636,7 +636,7 @@ export function BottomDock({
                                       className="flex items-center gap-1 px-2.5 py-1 rounded hud-btn-brass text-[10px] font-bold disabled:opacity-40 cursor-pointer whitespace-nowrap"
                                     >
                                       <ArrowUpCircle className="w-3 h-3" />
-                                      <span>Avvia</span>
+                                      <span>Start</span>
                                     </button>
                                   </div>
                                 )}
@@ -650,7 +650,7 @@ export function BottomDock({
                                 className="w-full flex items-center justify-center gap-1 py-1 rounded bg-[#D9B8AE] border border-[#A45C4E] text-[10px] font-bold text-[#6E2219] hover:bg-[#CFA396] cursor-pointer"
                               >
                                 <Trash2 className="w-3 h-3" />
-                                <span>Demolisci (+50% materiali)</span>
+                                <span>Demolish (+50% materials)</span>
                               </button>
                             )}
                           </>
@@ -664,7 +664,7 @@ export function BottomDock({
 
             {/* RIGHT MAIN PANEL FOR ACTIVE TAB */}
             <div className="flex-1 min-w-0">
-              {/* TAB 1: COSTRUISCI (Buildings & Drawable Walls) */}
+              {/* TAB 1: BUILD (Buildings & Drawable Walls) */}
               {activeTab === 'build' && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
                   {BUILD_ORDER.map((type) => {
@@ -697,7 +697,7 @@ export function BottomDock({
                             <Lock className="w-3 h-3 text-[#8A7D68] shrink-0" />
                           ) : isWall ? (
                             <span className="text-[9px] font-bold text-[#E8B858] shrink-0">
-                              Trascina
+                              Drag
                             </span>
                           ) : (
                             <span className="text-[9px] font-mono-num text-[#B0A188] shrink-0">
@@ -711,7 +711,7 @@ export function BottomDock({
                         <div className="mt-1.5 flex items-center justify-between gap-1">
                           <CostRow cost={spec.cost} resources={player.resources} />
                           {!locked && !affordable && (
-                            <span className="text-[9px] text-[#E06C65] font-bold">Manca</span>
+                            <span className="text-[9px] text-[#E06C65] font-bold">Short</span>
                           )}
                         </div>
                       </button>
@@ -720,12 +720,12 @@ export function BottomDock({
                 </div>
               )}
 
-              {/* TAB 2: PROFESSIONI (Artisan Roster with Portraits & Live Trade Assignment) */}
+              {/* TAB 2: PROFESSIONS (Artisan Roster with Portraits & Live Trade Assignment) */}
               {activeTab === 'professions' && (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#C8B99F]">
                     <span>
-                      Ogni Artigiano matura esperienza nel proprio mestiere (<strong className="text-[#F0CB82]">Apprendista → Artigiano → Maestro</strong>). Clicca un ritratto per seguirlo.
+                      Every Artisan gains experience in their trade (<strong className="text-[#F0CB82]">Apprentice → Artisan → Master</strong>). Click a portrait to follow them.
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
@@ -741,7 +741,7 @@ export function BottomDock({
                               type="button"
                               onClick={() => onFocusUnit(v)}
                               className="w-10 h-10 rounded-md overflow-hidden border border-[#7E5D34] bg-[#3E3022] shrink-0 cursor-pointer"
-                              title={`Centra la telecamera su ${v.name}`}
+                              title={`Center the camera on ${v.name}`}
                             >
                               <img
                                 src={PORTRAITS.villager}
@@ -792,7 +792,7 @@ export function BottomDock({
                             })}
                           </div>
                           <div className="text-[9px] text-[#6A5236] truncate">
-                            Bonus attivo: {prof.bonusLabel}
+                            Active bonus: {prof.bonusLabel}
                           </div>
                         </div>
                       );
@@ -801,13 +801,13 @@ export function BottomDock({
                 </div>
               )}
 
-              {/* TAB 3: RICERCA & ERE (Academy Tech Tree + Era Gates) */}
+              {/* TAB 3: RESEARCH & AGES (Academy Tech Tree + Era Gates) */}
               {activeTab === 'research' && (
                 <div className="flex flex-col xl:flex-row gap-2.5">
                   <div className="flex-1 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#D4C6AE]">
                       <span>
-                        Accademie attive: <strong className="text-[#F0CB82]">{playerAcademies.length}</strong> · Studiosi al lavoro: <strong className="text-[#8AB4F8]">{activeScholars}</strong>
+                        Active Academies: <strong className="text-[#F0CB82]">{playerAcademies.length}</strong> · Scholars at work: <strong className="text-[#8AB4F8]">{activeScholars}</strong>
                       </span>
                       {playerAcademies.length === 0 && (
                         <button
@@ -818,7 +818,7 @@ export function BottomDock({
                           }}
                           className="px-2 py-0.5 rounded hud-btn-brass text-[10px] font-bold cursor-pointer"
                         >
-                          Costruisci Accademia
+                          Build Academy
                         </button>
                       )}
                     </div>
@@ -864,7 +864,7 @@ export function BottomDock({
                                       : 'text-[#B8A990]'
                                 }`}
                               >
-                                {done ? 'Completata' : active ? `${pct}%` : `Era ${t.era} · ${t.researchCost}pt`}
+                                {done ? 'Completed' : active ? `${pct}%` : `Age ${t.era} · ${t.researchCost}pt`}
                               </span>
                             </div>
                             <p
@@ -893,12 +893,12 @@ export function BottomDock({
                     <div>
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#241A10]">
                         <Crown className="w-4 h-4 text-[#A46D1B]" />
-                        <span>Era {player.era}: {ERA_SPECS[player.era].shortName}</span>
+                        <span>Age {player.era}: {ERA_SPECS[player.era].shortName}</span>
                       </div>
                       {nextEraSpec ? (
                         <div className="mt-1.5 space-y-1">
                           <div className="text-[11px] font-bold text-[#6E4414]">
-                            Prossima: {nextEraSpec.name}
+                            Next: {nextEraSpec.name}
                           </div>
                           {nextEraSpec.requiredTech && (
                             <div
@@ -906,7 +906,7 @@ export function BottomDock({
                                 nextEraTechOk ? 'text-[#2B6E3E]' : 'text-[#9B2C24]'
                               }`}
                             >
-                              {nextEraTechOk ? '✓' : '•'} Ricerca:{' '}
+                              {nextEraTechOk ? '✓' : '•'} Research:{' '}
                               {TECH_SPECS[nextEraSpec.requiredTech].name}
                             </div>
                           )}
@@ -918,7 +918,7 @@ export function BottomDock({
                         </div>
                       ) : (
                         <p className="text-[11px] text-[#4A3A28] mt-1">
-                          Era massima raggiunta! Erigi il Nexus del Futuro con i tuoi Costruttori.
+                          Maximum Age reached! Raise the Future Nexus with your Builders.
                         </p>
                       )}
                     </div>
@@ -934,14 +934,14 @@ export function BottomDock({
                             : 'bg-[#CDBB9A] text-[#786852] cursor-not-allowed'
                         }`}
                       >
-                        Avanza a {nextEraSpec.shortName}
+                        Advance to {nextEraSpec.shortName}
                       </button>
                     )}
                   </div>
                 </div>
               )}
 
-              {/* TAB 4: ADDESTRA (With Handcrafted Character Portraits!) */}
+              {/* TAB 4: TRAIN (With Handcrafted Character Portraits!) */}
               {activeTab === 'train' && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
                   {TRAIN_ORDER.map((type) => {
@@ -978,7 +978,7 @@ export function BottomDock({
                               {spec.name}
                             </div>
                             <div className="text-[10px] font-mono-num text-[#B8A990]">
-                              HP {spec.maxHp} · Att {spec.damage}
+                              HP {spec.maxHp} · Atk {spec.damage}
                             </div>
                           </div>
                         </div>
@@ -986,11 +986,11 @@ export function BottomDock({
                           <CostRow cost={spec.cost} resources={player.resources} />
                           {!locked && !hasTrainer && (
                             <span className="text-[9px] font-bold text-[#E8B858]">
-                              {spec.trainedAt === 'shrine' ? 'Santuario' : 'Caserma'}
+                              {spec.trainedAt === 'shrine' ? 'Shrine' : 'Barracks'}
                             </span>
                           )}
                           {!locked && hasTrainer && !affordable && (
-                            <span className="text-[9px] font-bold text-[#E06C65]">Risorse</span>
+                            <span className="text-[9px] font-bold text-[#E06C65]">Resources</span>
                           )}
                         </div>
                       </button>
@@ -999,7 +999,7 @@ export function BottomDock({
                 </div>
               )}
 
-              {/* TAB 6: MAGIA */}
+              {/* TAB 6: MAGIC */}
               {activeTab === 'magic' && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {SPELL_ORDER.map((sp) => {
@@ -1040,7 +1040,7 @@ export function BottomDock({
                 </div>
               )}
 
-              {/* TAB 7: DIPLOMAZIA (Inline Unified Ledger — Zero Separate Popups!) */}
+              {/* TAB 7: DIPLOMACY (Inline Unified Ledger — Zero Separate Popups!) */}
               {activeTab === 'diplomacy' && (
                 <div className="space-y-2">
                   {diplomacyFeedback && (
@@ -1066,10 +1066,10 @@ export function BottomDock({
                             <Compass className="w-5 h-5 text-[#9E8B6E] shrink-0" />
                             <div>
                               <div className="text-xs font-bold text-[#D6C8B0]">
-                                Civiltà nella Nebbia
+                                Civilization in the Fog
                               </div>
                               <div className="text-[10px] text-[#9E8F78]">
-                                Invia l’Esploratore o lancia Occhio Arcano per scoprirla.
+                                Send your Scout or cast Arcane Eye to discover it.
                               </div>
                             </div>
                           </div>
@@ -1078,14 +1078,14 @@ export function BottomDock({
 
                       const statusText =
                         rel.status === 'war'
-                          ? 'Guerra'
+                          ? 'War'
                           : rel.status === 'hostile'
-                            ? 'Ostile'
+                            ? 'Hostile'
                             : rel.status === 'trade'
-                              ? 'Commercio (+Oro)'
+                              ? 'Trade (+Gold)'
                               : rel.status === 'peace'
-                                ? 'Pace'
-                                : 'Neutrale';
+                                ? 'Peace'
+                                : 'Neutral';
 
                       return (
                         <div
@@ -1103,7 +1103,7 @@ export function BottomDock({
                                   {rival.name}
                                 </div>
                                 <div className="text-[10px] text-[#5B4832]">
-                                  Era {rival.era} · {rival.eliminated ? 'Sconfitta' : `${statusText} (${rel.score})`}
+                                  Age {rival.era} · {rival.eliminated ? 'Defeated' : `${statusText} (${rel.score})`}
                                 </div>
                               </div>
                             </div>
@@ -1112,7 +1112,7 @@ export function BottomDock({
                                 type="button"
                                 onClick={() => onLocateFaction(rival.homeX, rival.homeZ)}
                                 className="p-1 rounded parchment-inset text-[#2C2115] hover:bg-[#DEC89F] cursor-pointer"
-                                title="Mostra sulla mappa"
+                                title="Show on map"
                               >
                                 <MapPin className="w-3.5 h-3.5" />
                               </button>
@@ -1127,7 +1127,7 @@ export function BottomDock({
                                 className="flex items-center gap-1 px-2 py-1 rounded parchment-inset text-[10px] font-bold hover:bg-[#DEC89F] cursor-pointer"
                               >
                                 <Gift className="w-3 h-3 text-[#9B6619]" />
-                                <span>Dono 40O</span>
+                                <span>Gift 40G</span>
                               </button>
                               <button
                                 type="button"
@@ -1137,12 +1137,12 @@ export function BottomDock({
                                 {rel.status === 'war' ? (
                                   <>
                                     <Shield className="w-3 h-3" />
-                                    <span>Tregua</span>
+                                    <span>Truce</span>
                                   </>
                                 ) : (
                                   <>
                                     <Handshake className="w-3 h-3" />
-                                    <span>Trattato</span>
+                                    <span>Treaty</span>
                                   </>
                                 )}
                               </button>
@@ -1153,7 +1153,7 @@ export function BottomDock({
                                   className="ml-auto flex items-center gap-1 px-2 py-1 rounded wax-seal text-[10px] font-bold cursor-pointer"
                                 >
                                   <Swords className="w-3 h-3" />
-                                  <span>Guerra</span>
+                                  <span>War</span>
                                 </button>
                               )}
                             </div>

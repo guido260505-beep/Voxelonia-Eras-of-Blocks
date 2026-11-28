@@ -34,40 +34,40 @@ export function OutcomeModal({
 
         <h2 className="font-display text-2xl font-bold text-[#F7F1E1]">
           {state.outcome === 'victory_nexus'
-            ? 'Vittoria Tecno-Magica!'
+            ? 'Techno-Magic Victory!'
             : state.outcome === 'victory_conquest'
-              ? 'Vittoria per Conquista!'
-              : 'Villaggio Caduto'}
+              ? 'Conquest Victory!'
+              : 'Village Fallen'}
         </h2>
         <p className="text-sm text-[#C8BFA9] mt-1.5">
           {state.outcome === 'victory_nexus'
-            ? 'Hai guidato il tuo villaggio fino all’Era del Futuro e completato il Nexus supremo.'
+            ? 'You led your village to the Future Age and completed the supreme Nexus.'
             : state.outcome === 'victory_conquest'
-              ? 'Tutte le civiltà rivali del continente sono state sconfitte dal tuo esercito.'
-              : 'Il tuo Municipio è stato distrutto. Riorganizza strategia, difese e magia per la rivincita!'}
+              ? 'Your army has defeated every rival civilization on the continent.'
+              : 'Your Town Hall has been destroyed. Regroup your strategy, defenses and magic for a rematch!'}
         </p>
 
         <div className="grid grid-cols-2 gap-2.5 my-5 text-left">
           <div className="rounded-xl hud-plate p-3">
-            <div className="text-[11px] text-[#ACA490]">Era Raggiunta</div>
+            <div className="text-[11px] text-[#ACA490]">Age Reached</div>
             <div className="text-sm font-bold text-amber-300 mt-0.5">
               {ERA_SPECS[player.era].name}
             </div>
           </div>
           <div className="rounded-xl hud-plate p-3">
-            <div className="text-[11px] text-[#ACA490]">Durata Partita</div>
+            <div className="text-[11px] text-[#ACA490]">Game Length</div>
             <div className="text-sm font-mono-num font-bold text-white mt-0.5">
               {minutes}m {seconds.toString().padStart(2, '0')}s
             </div>
           </div>
           <div className="rounded-xl hud-plate p-3">
-            <div className="text-[11px] text-[#ACA490]">Edifici & Incantesimi</div>
+            <div className="text-[11px] text-[#ACA490]">Buildings & Spells</div>
             <div className="text-sm font-mono-num font-bold text-purple-300 mt-0.5">
               {state.stats.buildingsBuilt} / {state.stats.spellsCast}
             </div>
           </div>
           <div className="rounded-xl hud-plate p-3">
-            <div className="text-[11px] text-[#ACA490]">Nemici Sconfitti</div>
+            <div className="text-[11px] text-[#ACA490]">Enemies Defeated</div>
             <div className="text-sm font-mono-num font-bold text-sky-300 mt-0.5">
               {state.stats.enemiesDefeated}
             </div>
@@ -81,7 +81,7 @@ export function OutcomeModal({
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl hud-btn-brass font-bold text-sm cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Nuova Partita</span>
+            <span>New Game</span>
           </button>
           {isVictory && (
             <button
@@ -89,7 +89,7 @@ export function OutcomeModal({
               onClick={onContinueExplore}
               className="px-4 py-2.5 rounded-xl hud-plate text-[#F4EFE3] font-semibold text-sm cursor-pointer"
             >
-              Osserva Mondo
+              Watch the World
             </button>
           )}
         </div>

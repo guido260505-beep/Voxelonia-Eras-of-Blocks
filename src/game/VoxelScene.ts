@@ -701,7 +701,7 @@ export class VoxelSceneController {
       prop.visible = Boolean(t && !t.buildingId && t.resourceAmount > 0 && f > 0);
     });
 
-    // 1. Buildings sync (supports live architecture customization, levels, wall links, and Cantiere scaffolding!)
+    // 1. Buildings sync (supports live architecture customization, levels, wall links, and construction-site scaffolding!)
     const activeBldIds = new Set<string>();
     for (const b of state.buildings) {
       activeBldIds.add(b.id);
@@ -763,7 +763,7 @@ export class VoxelSceneController {
       vis.group.visible = b.factionId === 'player' || fogVal > 0;
       if (!vis.group.visible) continue;
 
-      // Diegetic Cantiere rising construction & scaffolding!
+      // Diegetic rising construction site & scaffolding!
       if (b.constructionProgress < 100) {
         vis.scaffold.visible = true;
         const progressNorm = Math.max(0.08, b.constructionProgress / 100);

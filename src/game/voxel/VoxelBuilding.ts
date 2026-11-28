@@ -3,17 +3,17 @@ import { buildTemplate, type VoxelModelData } from './VoxelCharacter';
 
 export interface BuildingOptions {
   tribeColor?: string | null;
-  /** Lato di un voxel in unità di mondo. */
+  /** Side length of one voxel in world units. */
   cellSize: number;
 }
 
 /**
- * Edificio voxel statico (una sola parte). L'origine è al centro della base;
- * la porta (vista frontale della scheda) guarda verso +Z.
+ * Static voxel building (a single part). The origin is at the center of the base;
+ * the door (front view of the model sheet) faces +Z.
  */
 export class VoxelBuilding {
   readonly root = new THREE.Group();
-  /** Ingombro in unità di mondo: larghezza (x), altezza (y), profondità (z). */
+  /** Footprint in world units: width (x), height (y), depth (z). */
   readonly size: THREE.Vector3;
   private foundation?: THREE.Mesh;
 
@@ -22,7 +22,7 @@ export class VoxelBuilding {
     const template = buildTemplate(model, opts.tribeColor ?? null, s);
     for (const part of Object.values(template.parts)) {
       const mesh = new THREE.Mesh(part.geometry, template.material);
-      // La geometria è centrata sul pivot: riporto la base a y = 0.
+      // The geometry is centered on the pivot: bring the base back to y = 0.
       mesh.position.copy(part.pivot).multiplyScalar(s);
       mesh.position.y += 0.5 * s;
       mesh.castShadow = true;
@@ -33,8 +33,8 @@ export class VoxelBuilding {
   }
 
   /**
-   * Appoggia l'edificio sul terreno a gradoni: la base sta al livello più alto
-   * sotto l'ingombro e un basamento di pietra scende fino al più basso.
+   * Places the building on the stepped terrain: the base sits at the highest level
+   * under the footprint and a stone foundation extends down to the lowest.
    */
   placeOn(heightAt: (x: number, z: number) => number, x: number, z: number, rotationY: number) {
     this.root.position.set(x, 0, z);

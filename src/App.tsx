@@ -181,7 +181,7 @@ export default function App() {
                 (u) => ids.includes(u.id) && u.type === 'villager'
               );
               if (villagers.length > 0) {
-                // If Cantiere or Upgrading -> dispatch selected villagers as Builders!
+                // If construction site or Upgrading -> dispatch selected villagers as Builders!
                 if (targetBld.constructionProgress < 100 || targetBld.upgrading) {
                   let dispatched = 0;
                   for (const v of villagers) {
@@ -191,7 +191,7 @@ export default function App() {
                   }
                   if (dispatched > 0) {
                     showToast(
-                      `${dispatched} Artigiano inviato al cantiere di ${BUILDING_SPECS[targetBld.type].name}!`,
+                      `${dispatched} Artisan sent to the ${BUILDING_SPECS[targetBld.type].name} construction site!`,
                       'good'
                     );
                   }
@@ -209,11 +209,11 @@ export default function App() {
                   }
                   if (assigned > 0) {
                     showToast(
-                      `${assigned} Artigiano assegnato a ${BUILDING_SPECS[targetBld.type].name}!`,
+                      `${assigned} Artisan assigned to ${BUILDING_SPECS[targetBld.type].name}!`,
                       'good'
                     );
                   } else {
-                    showToast('Posti di lavoro al completo', 'info');
+                    showToast('All work slots are full', 'info');
                   }
                   refreshHud();
                   return;
@@ -348,7 +348,7 @@ export default function App() {
   const handleLoadSave = () => {
     const loaded = loadGameState();
     if (!loaded) {
-      showToast('Nessun salvataggio compatibile trovato', 'warn');
+      showToast('No compatible saved game found', 'warn');
       return;
     }
     loaded.timeScale = 1;
@@ -360,7 +360,7 @@ export default function App() {
     setSelectedBuildingId(null);
     setShowNewGameModal(false);
     setDismissedOutcome(false);
-    showToast('Partita salvata caricata!', 'good');
+    showToast('Saved game loaded!', 'good');
     refreshHud();
   };
 
@@ -368,9 +368,9 @@ export default function App() {
     if (saveGameState(stateRef.current)) {
       setSavedExists(true);
       soundEngine.playClick();
-      showToast('Partita salvata in locale!', 'good');
+      showToast('Game saved locally!', 'good');
     } else {
-      showToast('Impossibile salvare la partita', 'warn');
+      showToast('Unable to save the game', 'warn');
     }
   };
 
@@ -384,9 +384,9 @@ export default function App() {
         setSelectedUnitIds([allV[0].id]);
         setSelectedBuildingId(null);
         sceneRef.current?.focusOn(allV[0].x, allV[0].z);
-        showToast('Tutti i tuoi Artigiani stanno già lavorando!', 'good');
+        showToast('All your Artisans are already working!', 'good');
       } else {
-        showToast('Nessun Artigiano disponibile: addestrane dal Municipio', 'info');
+        showToast('No Artisan available: train some at the Town Hall', 'info');
       }
       return;
     }
@@ -438,7 +438,7 @@ export default function App() {
     if (!res.ok && res.reason) {
       showToast(res.reason, 'warn');
     } else {
-      showToast(`Benvenuto nell’Era ${stateRef.current.factions[0].era}!`, 'good');
+      showToast(`Welcome to Age ${stateRef.current.factions[0].era}!`, 'good');
       refreshHud();
     }
   };
@@ -448,7 +448,7 @@ export default function App() {
       .filter((u) => u.factionId === 'player' && !UNIT_SPECS[u.type].isGatherer)
       .map((u) => u.id);
     if (ids.length === 0) {
-      showToast('Nessuna guardia o esploratore disponibile', 'info');
+      showToast('No guard or scout available', 'info');
       return;
     }
     setBuildMode(null);
@@ -463,7 +463,7 @@ export default function App() {
       .filter((u) => u.factionId === 'player' && UNIT_SPECS[u.type].isGatherer)
       .map((u) => u.id);
     if (ids.length === 0) {
-      showToast('Nessun Artigiano disponibile', 'info');
+      showToast('No Artisan available', 'info');
       return;
     }
     setBuildMode(null);
@@ -554,7 +554,7 @@ export default function App() {
       <div className="pointer-events-none fixed top-[64px] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 max-w-[92vw]">
         {state.timeScale === 0 && !showNewGameModal && state.outcome === 'playing' && (
           <div className="rounded-lg hud-frame border-[#D8A756] px-4 py-1.5 text-xs font-bold text-[#F5D68E] text-center">
-            Pausa Tattica — Pianifica cantieri, professioni, ricerche e mura · Premi Spazio per riprendere
+            Tactical Pause — Plan construction, trades, research and walls · Press Space to resume
           </div>
         )}
 
@@ -633,7 +633,7 @@ export default function App() {
         onAssignWorker={(bldId) => {
           const res = assignVillagerToBuilding(state, bldId);
           if (!res.ok && res.reason) showToast(res.reason, 'warn');
-          else showToast('Artigiano assegnato alla struttura!', 'good');
+          else showToast('Artisan assigned to the structure!', 'good');
           refreshHud();
         }}
         onUnassignWorker={(bldId) => {
@@ -643,27 +643,27 @@ export default function App() {
         onSendBuilder={(bldId) => {
           const res = assignBuilderToBuilding(state, bldId);
           if (!res.ok && res.reason) showToast(res.reason, 'warn');
-          else showToast('Costruttore inviato al cantiere!', 'good');
+          else showToast('Builder sent to the construction site!', 'good');
           refreshHud();
         }}
         onStartUpgrade={(bldId) => {
           const res = startBuildingUpgrade(state, bldId);
           if (!res.ok && res.reason) showToast(res.reason, 'warn');
-          else showToast('Cantiere di perfezionamento aperto!', 'good');
+          else showToast('Upgrade construction site opened!', 'good');
           refreshHud();
         }}
         onSelectResearch={(techId) => {
           const res = selectResearchTech(state, techId);
           if (!res.ok && res.reason) showToast(res.reason, 'warn');
-          else showToast('Progetto di ricerca selezionato in Accademia!', 'good');
+          else showToast('Research project selected at the Academy!', 'good');
           refreshHud();
         }}
         onSendGift={(fid) => {
           const res = sendDiplomaticGift(state, fid);
           setDiplomacyFeedback(
             res.ok
-              ? 'Dono inviato! Le relazioni sono migliorate.'
-              : res.reason ?? 'Azione non riuscita'
+              ? 'Gift sent! Relations have improved.'
+              : res.reason ?? 'Action failed'
           );
           refreshHud();
         }}
@@ -674,7 +674,7 @@ export default function App() {
         }}
         onDeclareWar={(fid) => {
           declareWar(state, player.id, fid);
-          setDiplomacyFeedback('Guerra dichiarata! Prepara le mura e la guardia.');
+          setDiplomacyFeedback('War declared! Prepare your walls and guard.');
           refreshHud();
         }}
         onLocateFaction={(x, z) => sceneRef.current?.focusOn(x, z)}
@@ -682,7 +682,7 @@ export default function App() {
         onDemolishBuilding={(id) => {
           if (demolishBuilding(state, player.id, id)) {
             setSelectedBuildingId(null);
-            showToast('Struttura demolita (+50% materiali recuperati)', 'info');
+            showToast('Structure demolished (+50% materials recovered)', 'info');
             refreshHud();
           }
         }}
