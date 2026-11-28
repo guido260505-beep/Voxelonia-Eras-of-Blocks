@@ -2,9 +2,13 @@
 
 Flow's own download button ("Download > 1K original size") gives the full-quality file,
 but the browser saves it in the Windows Downloads folder. This script picks ONLY the
-newest image file there (jpg/jpeg/png/webp) that is younger than --max-age seconds,
-and moves it to art/downloads/<name><ext> without overwriting anything.
-No other file in Downloads is ever read, moved or deleted.
+newest image file there that is younger than --max-age seconds, and moves it to
+art/downloads/<name><ext> without overwriting anything.
+
+The built-in browser sometimes leaves a finished download under a temporary name
+(<uuid>.tmp). A recent .tmp is accepted only if it is a complete image (Pillow can read it)
+and its size has stopped changing; the extension comes from the real image format.
+Non-image files in Downloads are never read beyond that check, moved or deleted.
 
 Usage:
     python -I tools/collect_download.py building-hut-chief
@@ -18,8 +22,30 @@ import time
 from pathlib import Path
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+TEMP_EXTS = {".tmp", ".crdownload"}
+EXT_BY_FORMAT = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 PROJECT = Path(__file__).resolve().parent.parent
 OUT_DIR = PROJECT / "art" / "downloads"
+
+
+def image_ext(path: Path) -> str | None:
+    """Extension for a complete image file, or None if it is not one (yet)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            fmt = im.format
+            im.load()  # fails on a truncated file
+        return EXT_BY_FORMAT.get(fmt or "")
+    except Exception:
+        return None
+
+
+def is_stable(path: Path) -> bool:
+    """True when the file size does not change for one second (download finished)."""
+    size = path.stat().st_size
+    time.sleep(1)
+    return size > 0 and path.stat().st_size == size
 
 
 def main() -> int:
@@ -34,17 +60,29 @@ def main() -> int:
         return 2
 
     now = time.time()
-    candidates = [
-        p for p in args.downloads.iterdir()
-        if p.is_file() and p.suffix.lower() in IMAGE_EXTS and now - p.stat().st_mtime <= args.max_age
-    ]
-    if not candidates:
-        print(f"no image downloaded in the last {args.max_age} s", file=sys.stderr)
+    recent = sorted(
+        (
+            p for p in args.downloads.iterdir()
+            if p.is_file()
+            and p.suffix.lower() in IMAGE_EXTS | TEMP_EXTS
+            and now - p.stat().st_mtime <= args.max_age
+        ),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    src, ext = None, None
+    for p in recent:
+        if p.suffix.lower() in TEMP_EXTS and not is_stable(p):
+            continue  # still downloading
+        ext = image_ext(p)
+        if ext:
+            src = p
+            break
+    if not src or not ext:
+        print(f"no complete image downloaded in the last {args.max_age} s", file=sys.stderr)
         return 1
-    src = max(candidates, key=lambda p: p.stat().st_mtime)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    ext = ".jpg" if src.suffix.lower() == ".jpeg" else src.suffix.lower()
     dst = OUT_DIR / f"{args.name}{ext}"
     i = 1
     while dst.exists():

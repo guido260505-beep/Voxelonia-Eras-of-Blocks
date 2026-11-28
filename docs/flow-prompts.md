@@ -8,12 +8,17 @@ It exists to avoid regenerating the same thing twice and to keep the style consi
 1. **Images:** on the PRO plan they cost 0 credits (Nano Banana Pro and 2.1), so for important
    images you can ask for several variants (×2–×4) and pick one. Download: 1K original
    free, 2K upscaled, 4K only with a higher subscription.
-   **Always use Flow's download button** (open the image → ⋮ → Download → **1K original
+   **Always use Flow's own download** (open the image → ⋮ → Download → **1K original
    size**). Never take the `<img>` shown in the page or a screenshot: those are
    re-compressed previews (e.g. 212 KB instead of 535 KB, different pixels).
-   Right after the download run `python -I tools/collect_download.py <name>`: it moves
-   only that fresh image from Windows Downloads to `art/downloads/` (git-ignored, never
-   overwritten). Then copy the chosen one to `art/sheets/`.
+   **No dialog (preferred):** with `npm run dev` running, paste `tools/flowCapture.js` into
+   the Flow tab (javascript_tool), run `__vox.arm('<file-name>')`, then click Download → 1K.
+   The real file lands in `art/downloads/` (git-ignored, never overwritten), byte-identical
+   to a normal download; `__vox.results` confirms it. The built-in browser otherwise opens
+   a Windows "Save as" dialog that the user must click.
+   **Fallback:** after a normal download run `python -I tools/collect_download.py <name>`,
+   which moves only that fresh image from Windows Downloads to `art/downloads/`.
+   Then copy the chosen one to `art/sheets/`.
    **Cutout order:** `sheet_to_png.py` names parts by their left edge, so stacked or
    overlapping parts can swap names: always look at the PNGs and rename if needed.
 2. **Model:** Nano Banana Pro for final assets; 2.1 or 2 Lite for quick tests.
