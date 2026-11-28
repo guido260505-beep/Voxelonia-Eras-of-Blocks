@@ -1,0 +1,6 @@
+# Godot editor cache and imported-asset cache
+.godot/
+# Export output (Steam builds go here)
+build/
+# gdUnit4 test reports
+reports/

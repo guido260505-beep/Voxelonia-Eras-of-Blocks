@@ -30,11 +30,13 @@ framework:
 # The six knobs `modes.rigor` fronts are deliberately NOT set here.
 
 engine:
-  name: Web
-  code_root: src
-  # test_root takes ONE folder, not a glob. Our tests live in src/sim/__tests__ and
-  # src/world/__tests__ (pattern src/**/__tests__), which test_root cannot express,
-  # so it is left unset. The engine default (tests/) therefore does not match our layout.
+  # Migrating from Web (Vite + three.js, still in src/ as reference) to Godot 4.7.2.
+  # The Godot project lives in godot/ so it does not collide with the web src/.
+  name: Godot
+  version: "4.7.2"
+  code_root: godot/src
+  test_root: godot/tests
+  asset_root: godot/assets
 
 modes:
   rigor: standard
@@ -44,8 +46,9 @@ updates:
   check: false
 
 commands:
-  test: "npm test"
-  build: "npm run build"
-  run: "npm run dev"
-  # No `npm run smoke` exists. Left unset on purpose: with it unset, /smoke-check
-  # falls back to commands.build when tests are waived.
+  # `godot` must be on PATH (editor: %LOCALAPPDATA%\Programs\Godot\).
+  # Web checks (npm run lint / npm test / npm run build) still run before every
+  # commit while the web code exists.
+  run: "godot --path godot --windowed --resolution 1280x720"
+  smoke: "godot --headless --path godot --quit-after 5"
+  # test: set once GdUnit4 is installed (godot/addons/gdUnit4).

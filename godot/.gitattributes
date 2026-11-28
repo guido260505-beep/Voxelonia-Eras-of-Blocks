@@ -1,0 +1,5 @@
+# Normalize line endings for Godot text resources
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf

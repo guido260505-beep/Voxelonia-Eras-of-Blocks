@@ -55,7 +55,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
      step and /project-settings (engine.name) write
      @docs/engine-reference/<engine>/VERSION.md here for the chosen engine. Skills
      that need the pinned version read that file on demand either way. -->
-@docs/engine-reference/web/VERSION.md
+@docs/engine-reference/godot/VERSION.md
 
 
 ## Technical Preferences
