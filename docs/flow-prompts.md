@@ -8,6 +8,14 @@ It exists to avoid regenerating the same thing twice and to keep the style consi
 1. **Images:** on the PRO plan they cost 0 credits (Nano Banana Pro and 2.1), so for important
    images you can ask for several variants (×2–×4) and pick one. Download: 1K original
    free, 2K upscaled, 4K only with a higher subscription.
+   **Headless download (preferred):** with `npm run dev` running, send the chosen image
+   from the Flow tab straight into the project. In the Flow page:
+   `blob = await (await fetch(img.currentSrc)).blob()`, then POST it to
+   `http://localhost:3000/__flow-download?name=<file-name>` with `content-type: blob.type`.
+   It lands in `art/downloads/` (git-ignored, never overwritten); copy the chosen one to
+   `art/sheets/`. See `tools/flowDownloadPlugin.ts`.
+   **Cutout order:** `sheet_to_png.py` names parts by their left edge, so stacked or
+   overlapping parts can swap names: always look at the PNGs and rename if needed.
 2. **Model:** Nano Banana Pro for final assets; 2.1 or 2 Lite for quick tests.
 3. **Edit instead of regenerating**: if an image is 80% right, fix it with
    an edit instruction ("make the sky cloudier"), don't start from scratch.
@@ -319,6 +327,10 @@ no palisade; the most muted earthy palette, tribe colour only on one small dyed 
 | 7 | 2026-11-26 | Unit sheet: red tribe heavy infantry (swordsman) (archer sheet attached; front, side, back, sword, rectangular shield) | Nano Banana Pro (0 credits) | ×4, 16:9 | Rejected by the user: too similar to the rider | — |
 | 8 | 2026-11-26 | Heavy infantry, second version: full bronze armor with patina, closed helmet, pauldrons, plate skirt, tower shield; red only on the kilt and shield (archer sheet attached) | Nano Banana Pro (0 credits) | ×4, 16:9 | Chose bottom-left (the bulkiest) | `art/sheets/unit-heavy-red.jpg` → `src/assets/units/heavy-red/` |
 | 9 | 2026-11-26 | Village house sheet: house with a gabled thatched roof, plank walls and grey-blue plaster, stone base, red curtain over the door; front, side, back views (village frame attached) | Nano Banana Pro (0 credits) | ×4, 16:9 | Chose top-right (beams and grey-blue plaster, as in the frame) | `art/sheets/building-house.jpg` → `src/assets/buildings/house/` |
+| 10 | 2026-11-28 | S01 Villager, male (frame 01 attached) | Nano Banana Pro (0 credits) | x4, 16:9 | Chose the 2nd (top-right): arms slightly away from the body, tools stacked vertically and well separated (chosen by the user) | `art/sheets/unit-villager-male.jpg` (1376x768) -> `src/assets/units/villager-male/` (front, side, back, axe, basket, stick). Download: Flow button (1K original) |
+| 11 | 2026-11-28 | S02 Round hut (frame 01 + S01 sheet attached; "village image is a style reference only") | Nano Banana Pro (0 credits) | x4, 16:9 | Chose the 2nd: dome roof straight on a field-stone ring (no straight walls), door with red flap, clean 3 views + iso, no green on the asset | `art/sheets/building-hut-stone.jpg` -> `src/assets/buildings/hut-stone/` (front, side, back, iso). Download: Flow button. Note: very wide and low, probably less than twice a villager's height |
+| 12 | 2026-11-28 | S03 Villager, female (S01 sheet attached) | Nano Banana Pro (0 credits) | x4, 16:9 | Chose the 3rd: arms away, basket in hand, red hair band, tools exactly basket/stick/knife on flat #00B140 (the 1st variant had a teal background) | `art/sheets/unit-villager-female.jpg` -> `src/assets/units/villager-female/` (front, side, back, basket, stick, knife). Download: Flow button |
+| 13 | 2026-11-28 | S04 Chief's hut (frame 01 + S02 hut attached; "clearly different from the round hut") | Nano Banana Pro (0 credits) | x4, 16:9 | Chose the 4th: tall conical roof, antler-skull totem, tribe-colour banner, exactly 3 views + iso, clearly different from the round hut | `art/sheets/building-hut-chief.jpg` -> `src/assets/buildings/hut-chief/` (front, side, back, iso). Download: `/__flow-download` (art/downloads) |
 
 Video cost (Animate / Video mode), read on 2026-11-26: Omni 1.2 Flash, 720p, 8 s =
 24 credits per video (×4 = 96).
