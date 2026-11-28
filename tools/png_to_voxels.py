@@ -6,6 +6,8 @@ Usage:
 The .rig.json file gives the grid (columns/rows/depth) and where the parts
 (head, torso, arms, legs) are, in grid coordinates of the front view.
 "zRange": [min, max] limits the depth of a part (columns of the side view).
+"round": true makes each horizontal slice of the main body an ellipse (round huts).
+Only the visible shell is written: voxels hidden on all six sides are dropped.
 
 Method:
 - each view is resampled onto the grid (one color per cell, median of the inner pixels);
@@ -125,10 +127,32 @@ def build_character(rig: dict, src: Path):
 
     solid: dict[tuple[int, int, int], str] = {}  # (col, row, z) -> part name
 
+    def run_around(line, center):
+        """Contiguous run of filled cells containing (or nearest to) `center`, or None."""
+        filled = [i for i, v in enumerate(line) if v is not None]
+        if not filled:
+            return None
+        start = min(filled, key=lambda i: abs(i - center))
+        lo = hi = start
+        while lo - 1 >= 0 and line[lo - 1] is not None:
+            lo -= 1
+        while hi + 1 < len(line) and line[hi + 1] is not None:
+            hi += 1
+        return lo, hi
+
     for name, spec in rig["parts"].items():
         r0, r1 = spec["rows"]
         c0, c1 = spec.get("cols", [0, cols - 1])
         for row in range(r0, r1 + 1):
+            # "round": the horizontal slice of the main body is an ellipse inscribed in the
+            # front and side spans of this row (round huts, towers). Cells outside the main
+            # body's run (a totem, a pole) keep the plain front x side sculpting.
+            ellipse = None
+            if spec.get("round"):
+                fr = run_around(front[row], (c0 + c1) / 2)
+                sr = run_around(side[row], (depth - 1) / 2)
+                if fr and sr:
+                    ellipse = fr, sr
             for col in range(c0, c1 + 1):
                 if front[row][col] is None:
                     continue
@@ -144,13 +168,28 @@ def build_character(rig: dict, src: Path):
                     # (e.g. the quiver on the back, which is a separate object).
                     z0, z1 = spec["zRange"]
                     zs = [z for z in zs if z0 <= z <= z1]
+                if ellipse and ellipse[0][0] <= col <= ellipse[0][1]:
+                    (fa, fb), (sa, sb) = ellipse
+                    cx, rx = (fa + fb + 1) / 2, (fb - fa + 1) / 2
+                    cz, rz = (sa + sb + 1) / 2, (sb - sa + 1) / 2
+                    zs = [z for z in zs if ((col + 0.5 - cx) / rx) ** 2 + ((z + 0.5 - cz) / rz) ** 2 <= 1.0]
                 for z in zs:
                     solid.setdefault((col, row, z), name)
 
     palette = Palette()
     is_tribe = tribe_test(rig)
     parts: dict[str, list] = {name: [] for name in rig["parts"]}
+
+    def hidden(col, row, z):
+        """Interior voxel: all 6 neighbours are solid, so no face is ever visible."""
+        return all(
+            (col + dc, row + dr, z + dz) in solid
+            for dc, dr, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        )
+
     for (col, row, z), name in solid.items():
+        if hidden(col, row, z):
+            continue  # keeps model.json small: the renderer only draws the shell anyway
         column = [zz for zz in range(depth) if (col, row, zz) in solid]
         across = [cc for cc in range(cols) if (cc, row, z) in solid]
         if z == max(column):

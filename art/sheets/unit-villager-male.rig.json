@@ -1,0 +1,13 @@
+{
+  "source": "src/assets/units/villager-male",
+  "output": "src/assets/units/villager-male/model.json",
+  "grid": { "cols": 40, "rows": 56, "depth": 13 },
+  "parts": {
+    "head": { "rows": [0, 11] },
+    "torso": { "rows": [12, 39], "cols": [13, 28] },
+    "armR": { "rows": [14, 34], "cols": [0, 12], "thickness": 4 },
+    "armL": { "rows": [14, 34], "cols": [29, 39], "thickness": 4 },
+    "legR": { "rows": [40, 55], "cols": [0, 19] },
+    "legL": { "rows": [40, 55], "cols": [20, 39] }
+  }
+}

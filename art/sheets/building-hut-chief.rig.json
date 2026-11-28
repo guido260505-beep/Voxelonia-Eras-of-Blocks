@@ -1,0 +1,8 @@
+{
+  "source": "src/assets/buildings/hut-chief",
+  "output": "src/assets/buildings/hut-chief/model.json",
+  "grid": { "cols": 40, "rows": 27, "depth": 41 },
+  "parts": {
+    "hut": { "rows": [0, 26], "round": true }
+  }
+}

@@ -27,7 +27,7 @@ export const BUILDINGS: Record<BuildingType, BuildingSpec> = {
   chief_hut: {
     name: "Chief's Hut",
     description: 'Heart of the village. Houses 5 and stores goods.',
-    footprint: { w: 4, d: 5 },
+    footprint: { w: 5, d: 5 },
     cost: {},
     buildTicks: 1,
     housing: 5,
@@ -39,7 +39,7 @@ export const BUILDINGS: Record<BuildingType, BuildingSpec> = {
   hut: {
     name: 'Hut',
     description: 'Houses 3 villagers.',
-    footprint: { w: 3, d: 4 },
+    footprint: { w: 4, d: 4 },
     cost: { wood: 30 },
     buildTicks: 150,
     housing: 3,

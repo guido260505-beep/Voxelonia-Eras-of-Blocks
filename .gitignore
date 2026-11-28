@@ -14,3 +14,6 @@ coverage/
 art/raw/
 # Original downloads from Google Flow (tools/collect_download.py); chosen ones go to art/sheets/
 art/downloads/
+
+# Python bytecode
+__pycache__/

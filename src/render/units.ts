@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import spearmanModel from '../assets/units/spearman-red/model.json';
+import maleModel from '../assets/units/villager-male/model.json';
+import femaleModel from '../assets/units/villager-female/model.json';
 import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../game/voxel/VoxelCharacter';
 import { SUB, type Activity, type EntityId, type GameState } from '../sim/types';
 import type { WorldMap } from '../world/types';
@@ -25,7 +26,7 @@ interface View {
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /**
- * Draws every villager with the spearman model (spear and shield hidden).
+ * Draws every villager with the male or female villager model (odd id = female).
  * Positions are interpolated between the last two ticks.
  */
 export class UnitViews {
@@ -96,9 +97,8 @@ export class UnitViews {
   }
 
   private create(id: EntityId, x: number, z: number): View {
-    const char = new VoxelCharacter(spearmanModel as unknown as VoxelModelData, { tribeColor: null, cellSize: CELL });
-    // Equipment groups are the root children without a name (parts are named): hide spear and shield.
-    for (const child of char.root.children) if (child.name === '') child.visible = false;
+    const model = id % 2 === 1 ? femaleModel : maleModel;
+    const char = new VoxelCharacter(model as unknown as VoxelModelData, { tribeColor: null, cellSize: CELL });
     char.play('idle');
     this.group.add(char.root);
     this.byChar.set(char, id);
