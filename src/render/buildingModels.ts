@@ -1,5 +1,6 @@
 import hutChiefModel from '../assets/buildings/hut-chief/model.json';
 import hutStoneModel from '../assets/buildings/hut-stone/model.json';
+import type { FoundationShape } from '../game/voxel/VoxelBuilding';
 import type { VoxelModelData } from '../game/voxel/VoxelCharacter';
 import type { BuildingType } from '../sim/types';
 
@@ -16,6 +17,15 @@ export const BUILDING_MODELS: Record<BuildingType, VoxelModelData | null> = {
   chief_hut: hutChiefModel as unknown as VoxelModelData,
   stockpile: null,
   gatherers_camp: null,
+};
+
+/**
+ * Foundation under each building model (see VoxelBuilding): the round huts get a base that
+ * follows their round bottom layer, in the packed-earth color of the sheet's iso view.
+ */
+export const BUILDING_FOUNDATION: Partial<Record<BuildingType, { shape: FoundationShape; color?: string }>> = {
+  hut: { shape: 'footprint', color: '#7a5c3e' },
+  chief_hut: { shape: 'footprint', color: '#7a5c3e' },
 };
 
 /** How much of the footprint the model may fill (the rest is a walkable margin). */

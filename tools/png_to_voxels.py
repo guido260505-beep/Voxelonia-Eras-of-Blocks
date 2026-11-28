@@ -1,52 +1,110 @@
-"""Converts the PNG views of a character (front, side, back) into a voxel model made of parts.
+"""Converts the PNG views of a character or building (front, side, back) into a voxel model made of parts.
 
 Usage:
     python tools/png_to_voxels.py art/sheets/unit-spearman-red.rig.json
 
 The .rig.json file gives the grid (columns/rows/depth) and where the parts
-(head, torso, arms, legs) are, in grid coordinates of the front view.
-"zRange": [min, max] limits the depth of a part (columns of the side view).
-"round": true makes each horizontal slice of the main body an ellipse (round huts).
+(head, torso, arms, legs, ...) are, in grid coordinates of the front view.
+
+Rig options:
+- "sideFacing": "left" | "right" (default "right"): which way the model faces in the side view.
+  Flow sheets usually show the subject facing the LEFT of the image (we see its left side, +x).
+  The side view is flipped as needed so that a larger z is always nearer the front.
+Part options:
+- "rows": [r0, r1] and "cols": [c0, c1], or "rects": [[r0, r1, c0, c1], ...] (several boxes);
+- "zRange": [min, max] limits the depth (z index after the flip above, front = depth - 1);
+- "extrude": true fills the whole zRange instead of following the side silhouette
+  (for things the side view cannot see, e.g. a banner hidden behind the hut);
+- "thickness": n extrudes the front silhouette n voxels deep, centered on the body (arms);
+  "thick": [[r0, r1, n], ...] overrides the thickness for some rows (e.g. a basket in the hand);
+- "round": true makes each horizontal slice an ellipse (round huts). With "roundFrom": "back"
+  the ellipse is measured on the back view (which has no totem or banner in front) and the
+  part keeps only the cells inside the ellipse.
+Parts are filled in the rig order; a cell already taken stays with the first part.
 Only the visible shell is written: voxels hidden on all six sides are dropped.
 
 Method:
-- each view is resampled onto the grid (one color per cell, median of the inner pixels);
-- head, torso and legs: "sculpted" by intersecting the front silhouette with the side one;
+- each view is resampled onto the grid: a cell is filled when at least half of it is opaque, and
+  its color is the trimmed mean (15% darkest and lightest dropped) of the pixels well inside the
+  silhouette, so the cut-out edge never leaks in. A strong accent (e.g. the red tribe band) that
+  covers a good part of the cell wins over the mean;
+- head, torso, legs, bodies: "sculpted" by intersecting the front silhouette with the side one;
 - arms: front silhouette extruded with a fixed thickness, centered on the torso;
-- color of each voxel: from the front view if it is the frontmost voxel of its column,
-  from the back view if it is the rearmost, otherwise from the side view;
+- color of each surface voxel: from the view that sees it best. The outward normal is estimated
+  from the occupancy around the voxel, and among the views in which the voxel is not hidden
+  (front, back, left side, right side = mirrored left side) the one facing the normal most wins.
+  Voxels no view sees take the color of the nearest colored surface voxel;
 - shield and spear: silhouette extruded with the given thickness.
 
 Output (JSON): color palette + for each part a pivot and the list [x, y, z, color].
 Axes: x toward the character's left, y up (feet at 0), z forward.
 """
 
+import colorsys
 import json
 import sys
+from collections import deque
 from pathlib import Path
-from statistics import median
 
+import numpy as np
 from PIL import Image
 
+TRIM = 0.15          # fraction of darkest and lightest pixels dropped from each cell
+EDGE_INSET = 2       # pixels near the silhouette edge not used for colors
+ACCENT_SHARE = 0.3   # share of saturated pixels that makes a cell take the accent color
+MIRROR_WEIGHT = 0.85 # the right side is the mirrored left side: trusted a little less
+NORMAL_RADIUS = 2
 
-def sample_grid(path: Path, cols: int, rows: int):
+
+def _shrink(mask: np.ndarray, steps: int) -> np.ndarray:
+    m = mask.copy()
+    for _ in range(steps):
+        n = m.copy()
+        n[1:] &= m[:-1]
+        n[:-1] &= m[1:]
+        n[:, 1:] &= m[:, :-1]
+        n[:, :-1] &= m[:, 1:]
+        m = n
+    return m
+
+
+def sample_grid(path: Path, cols: int, rows: int, flip: bool = False):
     """Returns a rows x cols matrix of colors (r, g, b), or None if transparent."""
     im = Image.open(path).convert("RGBA")
-    w, h = im.size
-    px = im.load()
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    a = np.asarray(im).astype(np.float32)
+    h, w = a.shape[:2]
+    opaque = a[..., 3] > 128
+    inner = _shrink(a[..., 3] >= 250, EDGE_INSET)
+    rgb = a[..., :3]
+    lum = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0)
+    accent = (sat > 0.5) & (mx > 60) & (mx < 235)
     cw, ch = w / cols, h / rows
     grid = []
     for r in range(rows):
+        y0, y1 = int(round(r * ch)), max(int(round(r * ch)) + 1, int(round((r + 1) * ch)))
         line = []
         for c in range(cols):
-            x0, x1 = int(c * cw + cw * 0.25), int(c * cw + cw * 0.75) + 1
-            y0, y1 = int(r * ch + ch * 0.25), int(r * ch + ch * 0.75) + 1
-            samples = [px[min(x, w - 1), min(y, h - 1)] for x in range(x0, x1) for y in range(y0, y1)]
-            opaque = [s for s in samples if s[3] > 128]
-            if len(opaque) * 2 < len(samples):
+            x0, x1 = int(round(c * cw)), max(int(round(c * cw)) + 1, int(round((c + 1) * cw)))
+            cell = (slice(y0, y1), slice(x0, x1))
+            if opaque[cell].mean() < 0.5:
                 line.append(None)
-            else:
-                line.append(tuple(int(median(s[i] for s in opaque)) for i in range(3)))
+                continue
+            use = inner[cell]
+            if use.sum() < max(3, 0.15 * use.size):
+                use = opaque[cell]
+            px = rgb[cell][use]
+            order = np.argsort(lum[cell][use])
+            k = int(len(order) * TRIM)
+            kept = px[order[k:len(order) - k]] if len(order) - 2 * k >= 1 else px
+            color = kept.mean(0)
+            acc = accent[cell][use]
+            if acc.mean() >= ACCENT_SHARE:
+                color = px[acc].mean(0)
+            line.append(tuple(int(round(v)) for v in color))
         grid.append(line)
     return grid
 
@@ -83,8 +141,6 @@ def tribe_test(rig: dict):
     and limit the search to an area (e.g. the horse's saddle cloth):
     "tribe": {"hueMax": 16, "satMin": 0.4, "region": {"rows": [..], "cols": [..], "zRange": [..]}}
     """
-    import colorsys
-
     spec = rig.get("tribe", {})
     hue_max = spec.get("hueMax", 18)
     sat_min = spec.get("satMin", 0.35)
@@ -102,23 +158,30 @@ def tribe_test(rig: dict):
     return test
 
 
-def nearest_color(grid, r, c):
-    """Color of the nearest opaque cell (for inner cells with no information)."""
-    rows, cols = len(grid), len(grid[0])
-    for radius in range(0, max(rows, cols)):
-        for dr in range(-radius, radius + 1):
-            for dc in range(-radius, radius + 1):
-                rr, cc = r + dr, c + dc
-                if 0 <= rr < rows and 0 <= cc < cols and grid[rr][cc] is not None:
-                    return grid[rr][cc]
-    return (128, 128, 128)
+def part_cells(spec: dict, cols: int):
+    """(row, c0, c1) spans covered by a part."""
+    if "rects" in spec:
+        for r0, r1, c0, c1 in spec["rects"]:
+            for row in range(r0, r1 + 1):
+                yield row, c0, c1
+        return
+    r0, r1 = spec["rows"]
+    c0, c1 = spec.get("cols", [0, cols - 1])
+    for row in range(r0, r1 + 1):
+        yield row, c0, c1
+
+
+def extent(line, lo, hi):
+    """First and last filled cell of `line` between lo and hi, or None."""
+    filled = [i for i in range(lo, hi + 1) if line[i] is not None]
+    return (filled[0], filled[-1]) if filled else None
 
 
 def build_character(rig: dict, src: Path):
     cols, rows, depth = rig["grid"]["cols"], rig["grid"]["rows"], rig["grid"]["depth"]
     front = sample_grid(src / "front.png", cols, rows)
     back = sample_grid(src / "back.png", cols, rows)
-    side = sample_grid(src / "side.png", depth, rows)
+    side = sample_grid(src / "side.png", depth, rows, flip=rig.get("sideFacing", "right") == "left")
 
     # Torso depth at each row (from the side view), used to center the arms.
     def side_span(row):
@@ -127,48 +190,48 @@ def build_character(rig: dict, src: Path):
 
     solid: dict[tuple[int, int, int], str] = {}  # (col, row, z) -> part name
 
-    def run_around(line, center):
-        """Contiguous run of filled cells containing (or nearest to) `center`, or None."""
-        filled = [i for i, v in enumerate(line) if v is not None]
-        if not filled:
-            return None
-        start = min(filled, key=lambda i: abs(i - center))
-        lo = hi = start
-        while lo - 1 >= 0 and line[lo - 1] is not None:
-            lo -= 1
-        while hi + 1 < len(line) and line[hi + 1] is not None:
-            hi += 1
-        return lo, hi
-
     for name, spec in rig["parts"].items():
-        r0, r1 = spec["rows"]
-        c0, c1 = spec.get("cols", [0, cols - 1])
-        for row in range(r0, r1 + 1):
-            # "round": the horizontal slice of the main body is an ellipse inscribed in the
-            # front and side spans of this row (round huts, towers). Cells outside the main
-            # body's run (a totem, a pole) keep the plain front x side sculpting.
+        z_lo, z_hi = spec.get("zRange", [0, depth - 1])
+        thick_rows = {}
+        for r0, r1, t in spec.get("thick", []):
+            for row in range(r0, r1 + 1):
+                thick_rows[row] = t
+        for row, c0, c1 in part_cells(spec, cols):
+            # "round": the horizontal slice is an ellipse inscribed in the front (or back) and side
+            # spans of this row.
             ellipse = None
             if spec.get("round"):
-                fr = run_around(front[row], (c0 + c1) / 2)
-                sr = run_around(side[row], (depth - 1) / 2)
+                # Full extent of the row, not just the run around the center: a smoke hole or a
+                # gap between crest poles must not shrink the slice to one pole.
+                if spec.get("roundFrom") == "back":
+                    mirrored = [back[row][cols - 1 - c] for c in range(cols)]
+                    fr = extent(mirrored, c0, c1)
+                else:
+                    fr = extent(front[row], c0, c1)
+                sr = extent(side[row], z_lo, z_hi)
                 if fr and sr:
                     ellipse = fr, sr
+                elif spec.get("roundFrom"):
+                    continue
             for col in range(c0, c1 + 1):
                 if front[row][col] is None:
+                    continue
+                inside = ellipse and ellipse[0][0] <= col <= ellipse[0][1]
+                if spec.get("roundFrom") and not inside:
                     continue
                 if "thickness" in spec:
                     zmin, zmax = side_span(row)
                     center = (zmin + zmax) / 2
-                    half = spec["thickness"] / 2
-                    zs = [z for z in range(depth) if abs(z + 0.5 - (center + 0.5)) <= half]
+                    half = thick_rows.get(row, spec["thickness"]) / 2
+                    zs = [z for z in range(depth) if abs(z - center) <= half]
+                elif spec.get("extrude"):
+                    zs = list(range(depth))
                 else:
                     zs = [z for z in range(depth) if side[row][z] is not None]
-                if "zRange" in spec:
-                    # Excludes what in the side view lies in front of/behind the part
-                    # (e.g. the quiver on the back, which is a separate object).
-                    z0, z1 = spec["zRange"]
-                    zs = [z for z in zs if z0 <= z <= z1]
-                if ellipse and ellipse[0][0] <= col <= ellipse[0][1]:
+                # Excludes what in the side view lies in front of/behind the part
+                # (e.g. the quiver on the back, which is a separate object).
+                zs = [z for z in zs if z_lo <= z <= z_hi]
+                if inside:
                     (fa, fb), (sa, sb) = ellipse
                     cx, rx = (fa + fb + 1) / 2, (fb - fa + 1) / 2
                     cz, rz = (sa + sb + 1) / 2, (sb - sa + 1) / 2
@@ -176,37 +239,94 @@ def build_character(rig: dict, src: Path):
                 for z in zs:
                     solid.setdefault((col, row, z), name)
 
+    colors = color_surface(solid, front, back, side, cols, rows, depth)
+
     palette = Palette()
     is_tribe = tribe_test(rig)
     parts: dict[str, list] = {name: [] for name in rig["parts"]}
-
-    def hidden(col, row, z):
-        """Interior voxel: all 6 neighbours are solid, so no face is ever visible."""
-        return all(
-            (col + dc, row + dr, z + dz) in solid
-            for dc, dr, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
-        )
-
-    for (col, row, z), name in solid.items():
-        if hidden(col, row, z):
-            continue  # keeps model.json small: the renderer only draws the shell anyway
-        column = [zz for zz in range(depth) if (col, row, zz) in solid]
-        across = [cc for cc in range(cols) if (cc, row, z) in solid]
-        if z == max(column):
-            rgb = front[row][col]
-        elif z == min(column):
-            rgb = back[row][cols - 1 - col] or front[row][col]
-        elif col in (min(across), max(across)) and side[row][z] is not None:
-            rgb = side[row][z]
-        else:
-            rgb = front[row][col] or nearest_color(front, row, col)
+    for (col, row, z), rgb in colors.items():
+        name = solid[(col, row, z)]
         # Final coordinates: positive x = character's left (right in the front image).
         x = col - (cols - 1) / 2
         y = rows - 1 - row
         zz = z - (depth - 1) / 2
         parts[name].append([x, y, zz, palette.add(rgb, is_tribe(rgb, col, row, z))])
-
     return parts, palette, (cols, rows, depth)
+
+
+def color_surface(solid, front, back, side, cols, rows, depth):
+    """Color of every surface voxel, taken from the view that sees it best."""
+    occ = np.zeros((cols + 2, rows + 2, depth + 2), bool)  # padded by one empty cell
+    for col, row, z in solid:
+        occ[col + 1, row + 1, z + 1] = True
+
+    # Outward normal: sum of the offsets toward the empty cells within NORMAL_RADIUS.
+    R = NORMAL_RADIUS
+    pad = np.pad(occ, R)
+    empty = ~pad
+    normal = np.zeros(occ.shape + (3,), np.float32)
+    for dc in range(-R, R + 1):
+        for dr in range(-R, R + 1):
+            for dz in range(-R, R + 1):
+                if (dc, dr, dz) == (0, 0, 0) or dc * dc + dr * dr + dz * dz > R * R + 1:
+                    continue
+                shifted = empty[R + dc:R + dc + occ.shape[0], R + dr:R + dr + occ.shape[1], R + dz:R + dz + occ.shape[2]]
+                normal += shifted[..., None] * np.array([dc, dr, dz], np.float32)
+
+    # Visibility: first solid cell along each axis.
+    any_cz = occ.any(2)
+    zmax = np.where(any_cz, occ.shape[2] - 1 - np.argmax(occ[:, :, ::-1], 2), -1)
+    zmin = np.where(any_cz, np.argmax(occ, 2), -1)
+    any_cx = occ.any(0)
+    cmax = np.where(any_cx, occ.shape[0] - 1 - np.argmax(occ[::-1], 0), -1)
+    cmin = np.where(any_cx, np.argmax(occ, 0), -1)
+
+    def exposed(col, row, z):
+        return any(
+            (col + dc, row + dr, z + dz) not in solid
+            for dc, dr, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        )
+
+    colors = {}
+    pending = []
+    for col, row, z in solid:
+        if not exposed(col, row, z):
+            continue  # keeps model.json small: the renderer only draws the shell anyway
+        pc, pr, pz = col + 1, row + 1, z + 1
+        n = normal[pc, pr, pz]
+        length = float(np.linalg.norm(n)) or 1.0
+        nc, nz = n[0] / length, n[2] / length
+        cands = []
+        if zmax[pc, pr] == pz and front[row][col] is not None:
+            cands.append((nz, front[row][col]))
+        if zmin[pc, pr] == pz and back[row][cols - 1 - col] is not None:
+            cands.append((-nz, back[row][cols - 1 - col]))
+        if side[row][z] is not None:
+            if cmax[pr, pz] == pc:
+                cands.append((nc, side[row][z]))
+            if cmin[pr, pz] == pc:
+                cands.append((-nc * MIRROR_WEIGHT, side[row][z]))
+        if cands:
+            colors[(col, row, z)] = max(cands, key=lambda t: t[0])[1]
+        else:
+            pending.append((col, row, z))
+
+    # Surface voxels no view sees (under a totem, inside a smoke hole): nearest colored voxel.
+    queue = deque(colors.keys())
+    todo = set(pending)
+    while queue and todo:
+        col, row, z = queue.popleft()
+        for dc in (-1, 0, 1):
+            for dr in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    k = (col + dc, row + dr, z + dz)
+                    if k in todo:
+                        todo.discard(k)
+                        colors[k] = colors[(col, row, z)]
+                        queue.append(k)
+    for k in todo:
+        colors[k] = (128, 128, 128)
+    return colors
 
 
 def build_flat(path: Path, thickness: int, cell: float, palette: Palette, is_tribe=lambda rgb: False):
@@ -265,7 +385,8 @@ def main():
         "equipment": {},
     }
     for name, voxels in parts.items():
-        model["parts"][name] = {"pivot": pivot_for(name, voxels), "voxels": voxels}
+        if voxels:
+            model["parts"][name] = {"pivot": pivot_for(name, voxels), "voxels": voxels}
     for name, spec in rig.get("equipment", {}).items():
         voxels = build_flat(src / spec["file"], spec["thickness"], cell, palette, tribe_test({}))
         model["equipment"][name] = {"voxels": voxels}
@@ -277,9 +398,11 @@ def main():
         model.setdefault("anchors", {})[name] = [col - (cols - 1) / 2, rows - 1 - row, z - (depth - 1) / 2]
 
     out = Path(rig["output"])
-    out.write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
+    text = json.dumps(model, separators=(",", ":"))
+    out.write_text(text, encoding="utf-8")
     total = sum(len(p["voxels"]) for p in model["parts"].values())
-    print(f"{out}: {total} voxels in the body, {len(palette.colors)} colors ({len(palette.tribe)} tribe)")
+    print(f"{out}: {total} voxels in the body, {len(palette.colors)} colors ({len(palette.tribe)} tribe), "
+          f"{len(text) / 1024:.0f} KB")
     for name, p in model["parts"].items():
         print(f"  {name:6s} {len(p['voxels']):5d} voxels, pivot {p['pivot']}")
     for name, e in model["equipment"].items():

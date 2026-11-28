@@ -1,6 +1,7 @@
 {
   "source": "src/assets/units/villager-male",
   "output": "src/assets/units/villager-male/model.json",
+  "sideFacing": "left",
   "grid": { "cols": 40, "rows": 56, "depth": 13 },
   "parts": {
     "head": { "rows": [0, 11] },

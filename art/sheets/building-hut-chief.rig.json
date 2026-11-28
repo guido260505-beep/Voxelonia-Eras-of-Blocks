@@ -1,8 +1,11 @@
 {
   "source": "src/assets/buildings/hut-chief",
   "output": "src/assets/buildings/hut-chief/model.json",
-  "grid": { "cols": 40, "rows": 27, "depth": 41 },
+  "sideFacing": "left",
+  "grid": { "cols": 60, "rows": 40, "depth": 61 },
   "parts": {
-    "hut": { "rows": [0, 26], "round": true }
+    "totem": { "rects": [[4, 12, 39, 48], [13, 39, 39, 44]], "zRange": [55, 60] },
+    "banner": { "rects": [[13, 27, 12, 20], [28, 39, 12, 12]], "zRange": [57, 57], "extrude": true },
+    "hut": { "rows": [0, 39], "round": true, "roundFrom": "back", "zRange": [0, 54] }
   }
 }

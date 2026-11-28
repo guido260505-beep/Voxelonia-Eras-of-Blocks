@@ -11,6 +11,7 @@ import { ArrowSystem } from '../game/voxel/projectiles';
 import { VoxelBuilding } from '../game/voxel/VoxelBuilding';
 import { VoxelCavalry } from '../game/voxel/VoxelCavalry';
 import { VoxelCharacter, type CharacterAction, type VoxelModelData } from '../game/voxel/VoxelCharacter';
+import { BOUNCE_COLOR, FILL_INTENSITY, HEMI_INTENSITY, SKY_COLOR } from '../render/scene';
 import { createLabTerrain } from './terrain';
 
 /*
@@ -70,8 +71,8 @@ controls.maxPolarAngle = Math.PI * 0.45;
 controls.minDistance = 1.5;
 controls.maxDistance = 45;
 
-// Pale sky and olive ground: soft ambient light.
-scene.add(new THREE.HemisphereLight('#dfe6ec', '#5b5a3a', 1.1));
+// Pale sky and warm ground bounce: soft ambient light (same levels as the game, see render/scene.ts).
+scene.add(new THREE.HemisphereLight(SKY_COLOR, BOUNCE_COLOR, HEMI_INTENSITY));
 // Low, warm sun from behind-left: the backlight of the style frame.
 const sun = new THREE.DirectionalLight('#ffe3b8', 2.6);
 sun.position.set(-14, 11, -16);
@@ -90,7 +91,7 @@ sun.shadow.normalBias = 0.02;
 sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 // Cool fill light from the camera side, to avoid black faces.
-const fill = new THREE.DirectionalLight('#b8c8e0', 0.55);
+const fill = new THREE.DirectionalLight('#b8c8e0', FILL_INTENSITY);
 fill.position.set(10, 6, 14);
 scene.add(fill);
 

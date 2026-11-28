@@ -1,8 +1,9 @@
 {
   "source": "src/assets/buildings/hut-stone",
   "output": "src/assets/buildings/hut-stone/model.json",
-  "grid": { "cols": 44, "rows": 25, "depth": 42 },
+  "sideFacing": "left",
+  "grid": { "cols": 66, "rows": 38, "depth": 63 },
   "parts": {
-    "hut": { "rows": [0, 24], "round": true }
+    "hut": { "rows": [0, 37], "round": true }
   }
 }

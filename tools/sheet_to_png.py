@@ -17,6 +17,8 @@ from PIL import Image
 # Color distance from the background (read from the image borders).
 HARD_KEY = 42   # below this distance: fully transparent
 SOFT_KEY = 72   # between HARD and SOFT: semi-transparent edge
+ERODE = 1          # outer pixel rings dropped (pure green blend)
+DESPILL_RINGS = 3  # further rings where the green spill is clamped
 MIN_GAP = 12    # minimum empty columns between two parts
 MIN_PART_WIDTH = 8
 
@@ -32,23 +34,48 @@ def background_color(img: Image.Image) -> tuple[int, int, int]:
 
 def key_out_green(img: Image.Image) -> Image.Image:
     """Makes the background transparent. Uses the distance from the exact background color,
-    so greenish colors of the subject (bronze patina, leaves) are kept."""
+    so greenish colors of the subject (bronze patina, leaves) are kept.
+
+    The anti-aliased (and JPEG-smeared) border of the subject is a blend with the green:
+    measured on the Flow sheets, the first 2 pixels inside the key are almost all green-tinted
+    and the 3rd about half. So the outermost pixel ring is dropped (ERODE) and the green spill
+    is removed in the next DESPILL_RINGS rings (green clamped to max(red, blue)). Deeper
+    inside, the subject's own greens are untouched.
+    """
+    import numpy as np
+
     img = img.convert("RGBA")
     br, bg, bb = background_color(img)
-    px = img.load()
-    w, h = img.size
-    for y in range(h):
-        for x in range(w):
-            r, g, b, _ = px[x, y]
-            dist = ((r - br) ** 2 + (g - bg) ** 2 + (b - bb) ** 2) ** 0.5
-            if dist <= HARD_KEY:
-                px[x, y] = (0, 0, 0, 0)
-                continue
-            if dist < SOFT_KEY:
-                # Edge: semi-transparent and without the green spill.
-                alpha = int(255 * (dist - HARD_KEY) / (SOFT_KEY - HARD_KEY))
-                px[x, y] = (r, min(g, max(r, b) + 10), b, alpha)
-    return img
+    a = np.asarray(img).astype(np.float32)
+    rgb = a[..., :3]
+    dist = np.sqrt(((rgb - np.array([br, bg, bb], np.float32)) ** 2).sum(-1))
+    alpha = np.clip((dist - HARD_KEY) / (SOFT_KEY - HARD_KEY), 0, 1) * 255
+    opaque = alpha > 128
+
+    def grow(mask, steps):
+        """Mask dilated by `steps` pixels (4-neighbourhood)."""
+        m = mask.copy()
+        for _ in range(steps):
+            n = m.copy()
+            n[1:] |= m[:-1]
+            n[:-1] |= m[1:]
+            n[:, 1:] |= m[:, :-1]
+            n[:, :-1] |= m[:, 1:]
+            m = n
+        return m
+
+    outside = ~opaque
+    ring1 = grow(outside, ERODE) & opaque
+    alpha[ring1] = 0
+    band = grow(outside, ERODE + DESPILL_RINGS) & ~outside
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    g[band] = np.minimum(g[band], np.maximum(r[band], b[band]))
+    # Semi-transparent pixels further out (soft key) are despilled too.
+    soft = (alpha > 0) & (alpha < 255)
+    g[soft] = np.minimum(g[soft], np.maximum(r[soft], b[soft]))
+    out = np.dstack([rgb, alpha]).round().clip(0, 255).astype(np.uint8)
+    out[alpha == 0] = 0
+    return Image.fromarray(out, "RGBA")
 
 
 def column_spans(img: Image.Image, min_gap: int = MIN_GAP) -> list[tuple[int, int]]:

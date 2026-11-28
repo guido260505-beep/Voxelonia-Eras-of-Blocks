@@ -4,7 +4,7 @@ import { VoxelBuilding } from '../game/voxel/VoxelBuilding';
 import type { VoxelModelData } from '../game/voxel/VoxelCharacter';
 import type { Building, BuildingType, EntityId, GameState } from '../sim/types';
 import type { WorldMap } from '../world/types';
-import { BUILDING_MODELS, FOOTPRINT_FILL } from './buildingModels';
+import { BUILDING_FOUNDATION, BUILDING_MODELS, FOOTPRINT_FILL } from './buildingModels';
 
 const SITE_OPACITY = 0.4;
 
@@ -116,7 +116,12 @@ export class BuildingViews {
     let root: THREE.Object3D;
     const model = BUILDING_MODELS[b.type];
     if (model) {
-      const house = new VoxelBuilding(model, { cellSize: fitCellSize(model, rotatedFootprint(b.type, 0)) });
+      const foundation = BUILDING_FOUNDATION[b.type];
+      const house = new VoxelBuilding(model, {
+        cellSize: fitCellSize(model, rotatedFootprint(b.type, 0)),
+        foundation: foundation?.shape,
+        foundationColor: foundation?.color,
+      });
       house.placeOn((x, z) => this.world.heightAt(x, z), c.x, c.z, rotY);
       root = house.root;
     } else {
