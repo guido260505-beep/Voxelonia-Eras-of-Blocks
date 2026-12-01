@@ -1,0 +1,27 @@
+{
+ "id": "gc-review-r1",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/gathering-carrying.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Recompute every number with small scripts in the scratch folder (gather ticks 8/9/11 from the Terrain formula rate_to_ticks, load ticks 40/45/55, the 242-tick cycle: 40 work + 2 x 100 walk + 2 queue ticks, the 1,312-tick lower bound). Check especially the claims about Villager Jobs (Core Rules 1 to 10, the route queue, set_job, end_job, queue_route, the jobs slot after movement), Resources & Goods (Core Rules 2 to 5, take_unit, deposit, the same-tick deposit and AC 23, conservation), Terrain (gather_ticks, rate_pct, the band modifiers), Pathfinding and Movement (stand next to a target, units share tiles, results), Selection and Commands (the gather command and its refusals), Content Database (node kinds, is_store, villager tuning), World and Map Generation, Simulation Core (the gathering slot, entity removal at the end of the tick, AC 21), the prototype files src/sim/systems/gathering.ts and work.ts and src/content/villager.ts, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/gathering-carrying.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/sim/systems/gathering.ts",
+  "src/sim/systems/work.ts",
+  "src/content/villager.ts"
+ ],
+ "deliverables": [
+  "production/gemini/runs/gc-review-r1/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/gc-review-r1/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/gc-review-r1/review.md"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "gc-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 319,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/gathering-carrying.md",
+    "design/gdd/reviews/gathering-carrying-auto-decisions.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/gathering-carrying.md: True"
+    }
+  ]
+}
