@@ -1,7 +1,0 @@
-Wrote:
-- [save-load.md](/C:/Dev/voxelonia/design/gdd/save-load.md)
-- [save-load-auto-decisions.md](/C:/Dev/voxelonia/design/gdd/reviews/save-load-auto-decisions.md)
-
-Addressed 12 blocking and 3 recommended items; updated all 16 acceptance criteria and Coverage.
-
-Timing, size and storage durability remain unverified. No runtime tests or fresh independent review ran.

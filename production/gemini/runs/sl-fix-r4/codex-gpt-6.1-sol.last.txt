@@ -1,7 +1,0 @@
-Wrote:
-- `design/gdd/save-load.md`
-- `design/gdd/reviews/save-load-auto-decisions.md`
-
-Addressed 2 blocking items and 2 recommendations. Verified 11 targeted replacements and unchanged numbering for all 16 criteria.
-
-Hardware, reproducible performance fixture and measurements remain pending. No implementation tests or independent review were run.

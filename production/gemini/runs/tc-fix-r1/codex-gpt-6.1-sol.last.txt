@@ -1,5 +1,0 @@
-Updated `design/gdd/time-controls.md` and created `design/gdd/reviews/time-controls-auto-decisions.md`, plus two allowed scratch scripts.
-
-Addressed 8 blocking and 4 recommended items; now 20 acceptance rows. Numeric assertions and table checks passed.
-
-Proposed interfaces still need owner adoption. No game tests, playtests or independent review ran.

@@ -45,6 +45,11 @@ production/session-state/
 
 # === Local sandboxes and scratch work ===
 examples/
+# The task templates of tools/delegate.py live here and must be tracked
+!production/gemini/examples/
+!production/gemini/examples/**
+# Browser-tool session folder (screenshots and logs), never part of the repo
+.playwright-mcp/
 sandbox/
 sandboxes/
 tests/sandboxes/

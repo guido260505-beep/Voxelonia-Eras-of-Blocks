@@ -1,5 +1,0 @@
-Updated `design/gdd/camera-input.md` and appended the decision log; wrote 5 scratch files.
-
-Addressed 7 blockers and 3 recommendations; acceptance criteria increased from 20 to 23. Numeric projection and consistency checks passed.
-
-Uncertainty: the sibling GDD gives no villager width, so 0.6 m is explicitly a fixture assumption. Python, engine tests and independent review were not run successfully.

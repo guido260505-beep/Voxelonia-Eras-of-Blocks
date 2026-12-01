@@ -1,7 +1,0 @@
-Wrote:
-- `design/gdd/save-load.md`
-- Appended decisions to `design/gdd/reviews/save-load-auto-decisions.md`
-
-Addressed 3 blockers and 3 recommendations; retained 16 acceptance criteria. Document consistency checks passed; no implementation tests or benchmarks ran.
-
-Pending: performance hardware/measurements, camera contract adoption, and Construction’s exact placement rule.

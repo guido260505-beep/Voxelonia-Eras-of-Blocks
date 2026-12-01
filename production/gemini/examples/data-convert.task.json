@@ -1,0 +1,14 @@
+{
+  "id": "example-data-convert-001",
+  "type": "data-convert",
+  "instruction": "In design/gdd/terrain-biomes-modifiers.md, Core Rule 16 lists the pure functions this document owns. Copy that list into the deliverable as a JSON array with one object per function: {\"name\": the function name, \"signature\": the function name with its parameters exactly as written in the document, \"owner\": \"terrain\"}. Include every pure function (there are 15) and no internal helpers. Do not invent anything.",
+  "read": ["design/gdd/terrain-biomes-modifiers.md"],
+  "deliverables": ["production/gemini-trial/terrain-functions.json"],
+  "write": [],
+  "output_format": "A JSON array, valid JSON, 15 objects with the keys name, signature, owner.",
+  "checks": [
+    {"type": "exists", "path": "production/gemini-trial/terrain-functions.json"},
+    {"type": "json_valid", "path": "production/gemini-trial/terrain-functions.json"},
+    {"type": "cmd", "cmd": ["py", "production/gemini/examples/check_functions.py"]}
+  ]
+}

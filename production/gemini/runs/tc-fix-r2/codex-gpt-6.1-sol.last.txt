@@ -1,7 +1,0 @@
-Wrote:
-- `design/gdd/time-controls.md`
-- `design/gdd/reviews/time-controls-auto-decisions.md`
-
-Addressed 1 blocking and 3 recommended items; added 3 acceptance criteria. Four standalone arithmetic checks passed.
-
-No engine tests or independent review ran, so zero blocking items remains unverified.

@@ -1,7 +1,0 @@
-Wrote:
-- `design/gdd/time-controls.md`
-- Appended `design/gdd/reviews/time-controls-auto-decisions.md`
-
-Addressed 1 blocking item and 2 recommendations. Added 3 acceptance criteria, extended AC 22, and updated Coverage.
-
-No implementation tests or independent review ran; zero blocking items remains unverified.
