@@ -39,7 +39,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 8 | Villager Jobs | Gameplay | MVP | Approved | design/gdd/villager-jobs.md | Pathfinding & Movement, Selection & Commands, Resources & Goods, Content Database |
 | 9 | Gathering & Carrying | Gameplay | MVP | Approved | design/gdd/gathering-carrying.md | World & Map Generation, Terrain, Biomes & Modifiers, Villager Jobs, Resources & Goods, Content Database |
 | 10 | Construction | Gameplay | MVP | Not Started | — | Villager Jobs, Storage & Stockpiles, Resources & Goods, World & Map Generation, Terrain, Biomes & Modifiers, Content Database |
-| 11 | Storage & Stockpiles | Gameplay | MVP | Not Started | — | Resources & Goods, Content Database |
+| 11 | Storage & Stockpiles | Gameplay | MVP | Approved | design/gdd/storage-stockpiles.md | Resources & Goods, Content Database |
 | 12 | Housing & Population Growth | Gameplay | MVP | Not Started | — | Construction, Storage & Stockpiles, Resources & Goods, Content Database |
 | 13 | Workplaces & Assigned Workers | Gameplay | MVP | Not Started | — | Villager Jobs, Construction, Resources & Goods, Content Database |
 | 14 | Resources & Goods (inferred) | Economy | MVP | Approved | design/gdd/resources-goods.md | Simulation Core, Content Database |
@@ -199,10 +199,10 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 13 |
-| Design docs reviewed | 13 |
-| Design docs approved | 13 |
-| MVP systems designed | 13/20 |
+| Design docs started | 14 |
+| Design docs reviewed | 14 |
+| Design docs approved | 14 |
+| MVP systems designed | 14/20 |
 | Vertical Slice systems designed | 0/5 |
 
 ---

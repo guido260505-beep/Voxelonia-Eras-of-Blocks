@@ -1,0 +1,26 @@
+{
+  "id": "ss-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 96,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/storage-stockpiles-auto-decisions.md",
+    "design/gdd/storage-stockpiles.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/storage-stockpiles.md: True"
+    }
+  ]
+}

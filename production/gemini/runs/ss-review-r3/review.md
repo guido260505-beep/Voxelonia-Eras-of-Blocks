@@ -1,0 +1,38 @@
+Verdict: APPROVED
+Blocking: 0   Recommended: 5
+
+## Blocking
+
+None.
+
+## Recommended
+
+1. **Edge Cases (line 124) — `"storage full"` event when `capacity = 0`**: Edge Cases line 120 states that with no built store *"no deposit is possible (`capacity` 0)"* (and Gathering & Carrying Core Rule 7(c) ends the job with `no store` without calling `deposit`), whereas line 124 states *"If the capacity is 0 for a faction while its stock is not: ... the 'storage full' event is added at the first refused deposit."* Clarify that when no built store exists, no deposit is attempted so `"storage full"` is not emitted; a refused deposit at `capacity = 0` can occur only if Content Database permits a built store with `store_capacity = 0` (currently left open in Open Questions line 209).
+2. **Formulas (line 90) and Edge Cases (line 123) — `fill_percent` over-capacity wording**: Both lines state that when `stock > capacity ≥ 1`, `fill_percent` *"exceeds 100 %"*, whereas the Variables table (line 104) says *"may exceed `100`"*. Because `fill_percent = stock × 100 // capacity` uses integer floor division, a slight over-capacity such as `stock = 151, capacity = 150` yields `15100 // 150 = 100 %`, not `> 100 %`. Align lines 90 and 123 to *"is uncapped and may exceed 100 %"* to match line 104.
+3. **Core Rules 4 and 6 (lines 35, 39) — `"storage full"` at the integer ceiling in modded games**: Core Rule 4 bounds `free_space` by `min(capacity(faction, k), 2,147,483,647) − stock(faction, k)`, while Core Rule 6 triggers `"storage full"` *"because of the capacity, or when a deposit brings a stock to its capacity exactly."* In a modded game where `capacity(f, k) > 2,147,483,647`, clarify whether a deposit capped or refused by the integer ceiling `2,147,483,647` also emits `"storage full"` (i.e., whether the check uses effective capacity `min(capacity, 2,147,483,647)`).
+4. **Open Questions (line 209) — Content Database Stone Age wood balance follow-up**: Requiring at least one Stockpile (20 wood) to hold the 200 wood and 200 food Stone Age exit thresholds increases the Stone Age wood budget in `design/gdd/content-database.md` (Formulas, Balance reasoning, lines 133–143) from 400 gross / 350 net (`ceil(350 / 40) = 9` firs) to 420 gross / 370 net (`ceil(370 / 40) = 10` firs). World & Map Generation's `AREA_MIN = 27` (default 30 firs within 32 tiles) easily covers 10 firs, so gameplay is unaffected, but noting this follow-up in Open Questions keeps Content Database's balance table in sync at its next revision.
+5. **Dependencies (line 141) and Acceptance Criteria (AC 1, line 187) — minor tracking and coverage polish**: (a) Dependencies line 141 groups `Voxel Rendering & Models` (existing GDD) with `HUD & Era Panel` (`Not Started` in `design/gdd/systems-index.md`) without marking `HUD & Era Panel` as *(not yet designed)*; (b) AC 1 tests `stores_of` with one built Chief's Hut and one under-construction Stockpile, but no automated AC explicitly asserts ascending building-id ordering of `stores_of` with two built stores (which Core Rule 10 relies on to pick the single stack store).
+
+## Checked and correct
+
+1. **Completeness (`lean` mode, `standard` workflow)**: All 6 required sections (`Overview`, `Detailed Design`, `Formulas`, `Edge Cases`, `Dependencies`, `Acceptance Criteria`) and both advisory sections (`Player Fantasy`, `Tuning Knobs`), plus `Summary`, `Visual/Audio Requirements`, `Game Feel`, `UI Requirements`, `Cross-References`, and `Open Questions`, are present and substantive.
+2. **All formulas and examples recomputed (via `production/gemini/runs/ss-review-r3/scratch/verify_math.py`)**:
+   - Capacities: Chief's Hut 150, Hut + 1 Stockpile = 250, Hut + 2 Stockpiles = 350.
+   - Partial deposit (cap 150, stock 148, load 5): `free_space = 2`, `put_down = 2`, stock 150, carrier keeps 3.
+   - Exact-fit deposit (cap 150, stock 145, load 5): `free_space = 5`, `put_down = 5`, stock 150, carrier keeps 0.
+   - Shared-room deposit (cap 150, stock 144, two carriers of 5): carrier 1 puts down 5 (stock 149, rem 0), carrier 2 puts down 1 (stock 150, rem 4).
+   - Stack level (`min(8, max(1, (stock * 8 + cap - 1) // cap))`) and `fill_percent` (`stock * 100 // cap`) for `cap = 150`: stock 0 → level 0; stock 1 → level 1; stock 18 → level 1 (`ceil(144/150) = 1`); stock 19 → level 2 (`ceil(152/150) = 2`); stock 20 → level 2; stock 42 → level 3 (`ceil(336/150) = 3`) and `fill_percent = 28 %`; stock 150 → level 8 and `fill_percent = 100 %`.
+   - Capacity 0: `stack_level = 0` for any stock, `fill_percent = 0 %` (`stock = 0`) and `100 %` (`stock > 0`), with no division by zero.
+   - Stone Age balance: Chief's Hut alone (150) is below `need_stock` 200 wood and 200 food (while 100 stone fits); Hut + 1 Stockpile (250) covers all three.
+   - Build time conversion: 80 build ticks at `tick_hz = 10` = 8 s (Game Feel line 160).
+3. **Resources & Goods alignment (`design/gdd/resources-goods.md`)**: Accurately cites Core Rules 2(c), 4, 5, 8, 9, 11, 13, conservation (Core Rule 3 & Formulas), States and Transitions, and AC 23. Clearly and consistently marks store capacity and partial/refused `deposit` behaviour as a **proposed revision** of approved Resources & Goods (Core Rule 4, Interactions, Dependencies, Cross-References, Open Questions), not as existing rules.
+4. **Gathering & Carrying and Villager Jobs alignment (`design/gdd/gathering-carrying.md`, `design/gdd/villager-jobs.md`)**: Accurately cites Gathering & Carrying Core Rules 1 (id order in gathering slot), 7 (phase 2 & phase 4 `finishing`), 8 (nearest store / "next to"), and 10 (same-tick deposit / ceiling refusal), and Villager Jobs Core Rule 5 (`end_job` reasons and `"villager idle"`) and Open Questions (*"Automatic jobs for idle villagers"*). Clearly marks ending on partial/refused deposit with `no store` (including from phase 4 `finishing`) and extending `no store` to storage full as **proposed revisions**.
+5. **Content Database alignment (`design/gdd/content-database.md`)**: Building table (`is_store`), footprints (Chief's Hut 5×5, Stockpile 2×2), Stockpile cost (20 wood) and build time (80 build ticks), Stone Age exit `need_stock` (200 wood, 200 food, 100 stone, plus 15 villagers and 2 Gatherers' Camps), and the distinction from net gather totals (350/120/350) are all verified and accurate; `store_capacity` is clearly marked as a proposed field.
+6. **Pathfinding & Movement, Save/Load, Voxel Rendering & Models, Simulation Core, Game Concept, Systems Index & Registry**:
+   - Pathfinding & Movement Core Rules 2 and 5 ("next to" = orthogonal neighbours inside the map, walkable and unoccupied) match exactly.
+   - Save/Load Core Rule 7 steps 4 and 7 (stocks validated 0 to `2,147,483,647`, capacity derived and not saved, content-version warning) match exactly.
+   - Voxel Rendering & Models & Resources & Goods Core Rule 9 (stack drawn at first built store in id order; drawing is a proposed contract) match.
+   - Simulation Core Core Rules 3 (no tick slot / no state here), 8 (faction symmetry), 11 (`"storage full"` proposed addition), and the stale `Storage` mention in Simulation Core Dependencies line 197 (flagged in Open Questions line 215) all match.
+   - Game Concept (`design/gdd/game-concept.md` line 69: *"a full stockpile, a long carry"*; Pillars 2 and 3) matches.
+   - Systems index row 11 (`design/gdd/systems-index.md` line 42) and registry (`design/registry/entities.yaml`, `tick_hz = 10` needing `referenced_by` append) are accurately reported in Dependencies and Open Questions.
+   - All 15 Acceptance Criteria are concrete and independently testable (with provisional `N` tags accurately scoped to pending owner adoptions).
