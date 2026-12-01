@@ -1,0 +1,27 @@
+{
+ "id": "ssc-review-r3",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/selection-commands.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Check especially the claims about Simulation Core (Core Rules 4, 5, 8, 9, 11, Edge Cases on commands and ownership, AC 5), Camera & Input (Core Rules 10, 11, 13 to 17: pick_entities, pick_box, pick_ground_hit, consume_right_drag, focus, the input map and its actions), Pathfinding & Movement (Core Rules 2 and 10: move and its refusals; the idea of a stop command), Time Controls (commands while paused), Save/Load (Core Rule 8), the art bible, the prototype files src/input/select.ts and src/input/commands.ts, the numeric fixtures, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/selection-commands.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/input/select.ts",
+  "src/input/commands.ts",
+  "design/art/art-bible.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/ssc-review-r3/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/ssc-review-r3/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/ssc-review-r3/review.md"
+  }
+ ]
+}

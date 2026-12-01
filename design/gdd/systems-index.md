@@ -35,7 +35,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 4 | Camera & Input | Core | MVP | Approved | design/gdd/camera-input.md | Voxel Rendering & Models |
 | 5 | Voxel Rendering & Models (inferred) | Core | MVP | Approved | design/gdd/voxel-rendering-models.md | Simulation Core, Content Database, Resources & Goods, World & Map Generation, Terrain, Biomes & Modifiers |
 | 6 | Time Controls | Core | MVP | Approved | design/gdd/time-controls.md | Simulation Core |
-| 7 | Selection & Commands | Gameplay | MVP | Not Started | — | Simulation Core, Camera & Input |
+| 7 | Selection & Commands | Gameplay | MVP | Approved | design/gdd/selection-commands.md | Simulation Core, Camera & Input |
 | 8 | Villager Jobs | Gameplay | MVP | Not Started | — | Pathfinding & Movement, Selection & Commands, Resources & Goods, Content Database |
 | 9 | Gathering & Carrying | Gameplay | MVP | Not Started | — | World & Map Generation, Terrain, Biomes & Modifiers, Villager Jobs, Resources & Goods, Content Database |
 | 10 | Construction | Gameplay | MVP | Not Started | — | Villager Jobs, Storage & Stockpiles, Resources & Goods, World & Map Generation, Terrain, Biomes & Modifiers, Content Database |
@@ -199,10 +199,10 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 10 |
-| Design docs reviewed | 10 |
-| Design docs approved | 10 |
-| MVP systems designed | 10/20 |
+| Design docs started | 11 |
+| Design docs reviewed | 11 |
+| Design docs approved | 11 |
+| MVP systems designed | 11/20 |
 | Vertical Slice systems designed | 0/5 |
 
 ---

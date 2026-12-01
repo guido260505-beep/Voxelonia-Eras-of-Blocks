@@ -1,0 +1,26 @@
+{
+  "id": "ssc-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 294,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/selection-commands-auto-decisions.md",
+    "design/gdd/selection-commands.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/selection-commands.md: True"
+    }
+  ]
+}

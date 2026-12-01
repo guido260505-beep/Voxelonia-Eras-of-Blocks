@@ -1,0 +1,26 @@
+{
+  "id": "ssc-review-r3",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 243,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "production/gemini/runs/ssc-review-r3/review.md",
+    "production/gemini/runs/ssc-review-r3/scratch/verify_fixtures.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/ssc-review-r3/review.md: True"
+    }
+  ]
+}

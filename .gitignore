@@ -191,3 +191,9 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# Delegate runs: keep RESULT.json and review.md, not the working folders
+production/gemini/runs/*/PROMPT.md
+production/gemini/runs/*/scratch/
+production/gemini/runs/*/*.last.txt
+production/gemini-trial/scratch*/
