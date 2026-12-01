@@ -61,9 +61,9 @@ the creative director to decide. It is never quietly allowed into the art.
 
 ### Open items raised while drafting
 
-- Pillar 1 and the Eras section of `docs/art-direction.md` still say villagers are
-  "about 8×8×16" cubes. The built standard is 18 cubes = 1.8 m (see Section 8).
-  The pillar's owner needs to update it.
+- ~~Pillar 1 and the Eras section of `docs/art-direction.md` said villagers are
+  "about 8×8×16" cubes.~~ Fixed 2026-11-29: they now say about 6×4×18 cubes, 1.8 m
+  tall (the built standard, Section 8).
 - The first Godot models drift from the approved style frame 01 (bright yellow
   thatch, flat lime ground, saturated yellow helmet and shield). Principle 2 asks
   to tone them down; tracked for the correction pass after this bible.
@@ -297,6 +297,12 @@ diplomacy portraits).
   saturated shield, the saturated ochre horse, the bright green heavy infantry with
   red and gold specks and the saturated yellow thatch contradict "quiet ground, loud
   intent". Tracked for the model correction pass.
+  *Correction pass done 2026-11-29:* metal is now dark slate (`SHADOW`) on spearman,
+  heavy infantry and rider; horse coat is earth brown; archer bowstring is bone; the
+  thatch is a mix of dark dry straw, dark olive and grey, with no saturated yellow.
+  Every unit now uses only the red tribe colour. Evidence:
+  `production/qa/evidence/colorfix4*.png`. Still open: a colour-blind simulator check,
+  and whether dark slate steel reads too close to the cornflower tribe.
 - **Red + green on one unit:** heavy infantry and cavalry combine green armour with a
   red shield or saddle, the exact colour-blind failure pair, and break "one tribe
   colour per unit".

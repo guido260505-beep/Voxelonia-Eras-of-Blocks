@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-11-30"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -123,7 +123,77 @@ items: []
 #   output_range[min, max], added
 # Optional: expression (the actual formula), notes
 
-formulas: []
+formulas:
+  - name: tile_centre
+    status: active
+    source: design/gdd/simulation-core.md
+    referenced_by:
+      - design/gdd/simulation-core.md
+    variables:
+      - tile
+      - SUB
+    output_range: [128, 32640]
+    expression: "tile * SUB + SUB / 2"
+    notes: "Range is for the 128x128 Milestone 1 map. Position-to-tile uses floor division, never truncating division."
+    added: 2026-11-29
+    revised: ""
+
+  - name: random_next_int
+    status: active
+    source: design/gdd/simulation-core.md
+    referenced_by:
+      - design/gdd/simulation-core.md
+    variables:
+      - output
+      - max
+    output_range: [0, 2147483646]
+    expression: "(output * max) >> 32"
+    notes: "Integer only. Result is 0 to max-1. max must be 1 to 2^31-1. Reproduces the web prototype's mulberry32 stream."
+    added: 2026-11-29
+    revised: ""
+
+  - name: ground_column_height
+    status: active
+    source: design/gdd/world-map-generation.md
+    referenced_by:
+      - design/gdd/world-map-generation.md
+    variables:
+      - h_tile
+      - fx
+      - fz
+    output_range: [4, 96]
+    expression: "(h00*(32-fx)*(32-fz) + h10*fx*(32-fz) + h01*(32-fx)*fz + h11*fx*fz + 512) // 1024"
+    notes: "Integer only. Drawn height in cubes of one ground column, interpolated from the four nearest tile heights; fx and fz are 0 to 31 half-cube offsets from the tile centres. Water fills columns below water_level_cubes. Range 4 to HEIGHT_MAX (96 by default) since the mountain revision (was 4 to 32)."
+    added: 2026-11-30
+    revised: ""
+
+  - name: effective_speed
+    status: active
+    source: design/gdd/terrain-biomes-modifiers.md
+    referenced_by:
+      - design/gdd/terrain-biomes-modifiers.md
+    variables:
+      - speed
+      - move_cost_pct
+    output_range: [1, 255]
+    expression: "clamp((speed * 100) // move_cost_pct, 1, 255)"
+    notes: "Integer only. Speed in sub-tile units per tick; move_cost_pct is 50 to 400 (100 = normal). Slope adds 15 points per cube climbed and subtracts 5 per cube descended (max 30); terrain of the tile entered adds its own points."
+    added: 2026-11-30
+    revised: ""
+
+  - name: move_cost_pct
+    status: active
+    source: design/gdd/terrain-biomes-modifiers.md
+    referenced_by:
+      - design/gdd/terrain-biomes-modifiers.md
+    variables:
+      - terrain_move_mod
+      - slope_mod
+    output_range: [50, 400]
+    expression: "clamp(100 + terrain_move_mod(terrain(B)) + slope_mod(height(B) - height(A)), 50, 400)"
+    notes: "Integer only. Cost of a step from tile A to the neighbouring tile B, in percent of the normal time. Range 50 to 400 holds for the default limits."
+    added: 2026-11-30
+    revised: ""
 
 # Example:
 #
@@ -156,7 +226,71 @@ formulas: []
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+constants:
+  - name: tick_hz
+    status: active
+    source: design/gdd/simulation-core.md
+    referenced_by:
+      - design/gdd/simulation-core.md
+      - design/gdd/content-database.md
+      - design/gdd/voxel-rendering-models.md
+      - design/gdd/resources-goods.md
+    value: 10
+    unit: ticks per second at 1x
+    added: 2026-11-29
+    revised: ""
+
+  - name: sub_tile_units
+    status: active
+    source: design/gdd/simulation-core.md
+    referenced_by:
+      - design/gdd/simulation-core.md
+      - design/gdd/content-database.md
+      - design/gdd/voxel-rendering-models.md
+    value: 256
+    unit: sub-tile units per tile
+    added: 2026-11-29
+    revised: ""
+
+  - name: tile_cubes
+    status: active
+    source: design/gdd/voxel-rendering-models.md
+    referenced_by:
+      - design/gdd/voxel-rendering-models.md
+    value: 16
+    unit: cubes per tile side
+    added: 2026-11-29
+    revised: ""
+
+  - name: cube_size_m
+    status: active
+    source: design/gdd/voxel-rendering-models.md
+    referenced_by:
+      - design/gdd/voxel-rendering-models.md
+    value: 0.1
+    unit: metres per cube edge
+    added: 2026-11-29
+    revised: ""
+
+  - name: map_size_tiles
+    status: active
+    source: design/gdd/world-map-generation.md
+    referenced_by:
+      - design/gdd/world-map-generation.md
+    value: 128
+    unit: tiles per map side (Milestone 1)
+    added: 2026-11-30
+    revised: ""
+
+  - name: water_level_cubes
+    status: active
+    source: design/gdd/world-map-generation.md
+    referenced_by:
+      - design/gdd/world-map-generation.md
+    value: 8
+    unit: cubes above the bottom of the world
+    added: 2026-11-30
+    revised: ""
 
 # Example:
 #

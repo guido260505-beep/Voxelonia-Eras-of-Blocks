@@ -1,11 +1,12 @@
 class_name Rider
 extends Humanoid
-## Mounted rider (art/sheets/unit-rider-red.jpg): gold helmet with a red crest, brown
+## Mounted rider (art/sheets/unit-rider-red.jpg): slate metal helmet with a red crest, brown
 ## cuirass, cream tunic, red cape, boots, spear and a round brown shield with a red rim.
 ## It starts seated: add it to a Horse with Horse.mount().
 
-const GOLD: int = VoxelPalette.Base.OCHRE
-const GOLD_SHADE: int = 5
+## Metal is dark slate grey, never a tribe colour (art bible, Section 5: one tribe colour per unit).
+const METAL: int = VoxelPalette.Base.SHADOW
+const METAL_SHADE: int = 5
 const CREAM: int = VoxelPalette.Base.BONE
 const CREAM_SHADE: int = 5
 const LEATHER: int = VoxelPalette.Base.WOOD
@@ -34,13 +35,13 @@ func _torso_grid() -> VoxelGrid:
 	g.box(Vector3i(0, 0, 3), Vector3i(5, 2, 6), CREAM, CREAM_SHADE, 1)
 	g.box(Vector3i(0, 0, 7), Vector3i(5, 2, 11), CREAM, CREAM_SHADE, 1)
 	g.box(Vector3i(0, -1, 7), Vector3i(5, 3, 7), LEATHER, 3, 0)
-	# Brown cuirass made of plates, with gold shoulder studs.
+	# Brown cuirass made of plates, with metal shoulder studs.
 	g.box(Vector3i(0, -1, 8), Vector3i(5, 3, 11), CUIRASS, 4, 1)
 	for z in [9, 10]:
 		for x in range(0, 6, 2):
 			g.set_voxel(Vector3i(x, -2, z), CUIRASS, 5, 0)
-	g.set_voxel(Vector3i(0, -2, 11), GOLD, GOLD_SHADE, 0)
-	g.set_voxel(Vector3i(5, -2, 11), GOLD, GOLD_SHADE, 0)
+	g.set_voxel(Vector3i(0, -2, 11), METAL, METAL_SHADE, 0)
+	g.set_voxel(Vector3i(5, -2, 11), METAL, METAL_SHADE, 0)
 	g.box(Vector3i(2, 1, 12), Vector3i(3, 1, 12), skin_base, skin_shade - 1, 0)
 	# Red cape hanging from the shoulders down the back.
 	g.box(Vector3i(0, 3, 4), Vector3i(5, 3, 12), CAPE, 3, 1)
@@ -57,11 +58,11 @@ func _head_grid() -> VoxelGrid:
 	g.box(Vector3i(2, -1, 14), Vector3i(3, -1, 14), skin_base, skin_shade - 1, 0)
 	g.set_voxel(Vector3i(2, 0, 14), VoxelPalette.Base.SHADOW, 2, 0)
 	g.set_voxel(Vector3i(3, 0, 14), VoxelPalette.Base.SHADOW, 2, 0)
-	# Gold helmet: dome, cheek plates, brow, then a tall red crest.
-	g.box(Vector3i(0, -1, 16), Vector3i(5, 4, 17), GOLD, GOLD_SHADE, 1)
-	g.box(Vector3i(0, 0, 13), Vector3i(0, 3, 15), GOLD, GOLD_SHADE - 1, 1)
-	g.box(Vector3i(5, 0, 13), Vector3i(5, 3, 15), GOLD, GOLD_SHADE - 1, 1)
-	g.box(Vector3i(0, -1, 15), Vector3i(5, -1, 15), GOLD, GOLD_SHADE, 0)
+	# Metal helmet: dome, cheek plates, brow, then a tall red crest.
+	g.box(Vector3i(0, -1, 16), Vector3i(5, 4, 17), METAL, METAL_SHADE, 1)
+	g.box(Vector3i(0, 0, 13), Vector3i(0, 3, 15), METAL, METAL_SHADE - 1, 1)
+	g.box(Vector3i(5, 0, 13), Vector3i(5, 3, 15), METAL, METAL_SHADE - 1, 1)
+	g.box(Vector3i(0, -1, 15), Vector3i(5, -1, 15), METAL, METAL_SHADE, 0)
 	g.box(Vector3i(2, 0, 18), Vector3i(3, 3, 19), CAPE, 3, 0)
 	g.box(Vector3i(2, 1, 20), Vector3i(3, 2, 21), CAPE, 4, 0)
 	return g
@@ -75,7 +76,7 @@ func _arm_grid(x0: int) -> VoxelGrid:
 	g.box(Vector3i(x0 - 1, -1, 7), Vector3i(x0 + 2, 2, 8), LEATHER, 4, 1)
 	if x0 > 0:
 		g.box(Vector3i(x0 + 1, -1, 4), Vector3i(x0 + 1, -1, SPEAR_TOP_Z - 2), LEATHER, 4, 1)
-		g.box(Vector3i(x0 + 1, -1, SPEAR_TOP_Z - 1), Vector3i(x0 + 1, -1, SPEAR_TOP_Z), GOLD, 5, 0)
+		g.box(Vector3i(x0 + 1, -1, SPEAR_TOP_Z - 1), Vector3i(x0 + 1, -1, SPEAR_TOP_Z), METAL, METAL_SHADE, 0)
 	else:
 		for x in range(int(SHIELD_CENTER.x - SHIELD_RADIUS) - 1, int(SHIELD_CENTER.x + SHIELD_RADIUS) + 2):
 			for z in range(int(SHIELD_CENTER.y - SHIELD_RADIUS) - 1, int(SHIELD_CENTER.y + SHIELD_RADIUS) + 2):
@@ -83,8 +84,8 @@ func _arm_grid(x0: int) -> VoxelGrid:
 				if d <= SHIELD_RADIUS:
 					var rim: bool = d > SHIELD_RADIUS - 1.0
 					g.set_voxel(Vector3i(x, -2, z), CAPE if rim else LEATHER, 3 if rim else 4, 1)
-		g.set_voxel(Vector3i(-2, -3, 8), GOLD, GOLD_SHADE, 0)
-		g.set_voxel(Vector3i(-3, -3, 8), GOLD, GOLD_SHADE, 0)
+		g.set_voxel(Vector3i(-2, -3, 8), METAL, METAL_SHADE, 0)
+		g.set_voxel(Vector3i(-3, -3, 8), METAL, METAL_SHADE, 0)
 	return g
 
 

@@ -69,7 +69,7 @@ pose and direction, which with AI would never stay consistent with each other.
 
 ## Visual pillars
 
-1. **Small voxels, big world.** Units are made of many small cubes (about 8×8×16),
+1. **Small voxels, big world.** Units are made of many small cubes (about 6×4×18, 1.8 m tall),
    not 3 blocks. The terrain has real elevation changes: hills, cliffs, valleys, rivers.
 2. **Realistic light.** Low warm sun, soft shadows, ambient occlusion in the
    corners, atmospheric fog in the distance, day/night cycle.
@@ -101,7 +101,7 @@ plum purple `#6A3E6E`, bone white `#D8CFC0`.
 
 The look above is the **Bronze Age** reading of the world (frame 01 is a Bronze Age
 village). The other five eras are variations of the same diorama, not new styles: same
-voxel scale (villagers about 8×8×16), same one-voxel terrain steps, same low warm
+voxel scale (villagers about 6×4×18), same one-voxel terrain steps, same low warm
 backlight, same matte materials. What changes is what people build with, what they wear
 and how much they have altered the land. Order: Stone → Bronze → Iron/Classical →
 Medieval → Industrial → Modern.
@@ -251,7 +251,7 @@ before a series of generations, and log each one in the registry.
 
 Notes:
 
-- Villagers 1 and 2 share the same body scale and proportions (about 8×8×16), so they can
+- Villagers 1 and 2 share the same body scale and proportions (about 6×4×18, 1.8 m tall), so they can
   share one rig; the second sheet attaches the first as a reference.
 - Hut 3 is the base for chief's hut 6 (attach it, ask for "larger, more important").
 - Frame 01 is Bronze Age: for the Stone Age the prompt must **subtract** (no plaster, no

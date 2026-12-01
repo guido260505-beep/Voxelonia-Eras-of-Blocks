@@ -1,0 +1,11 @@
+﻿const fs=require('fs');const p='design/gdd/camera-input.md';let s=fs.readFileSync(p,'utf8');
+s=s.replace('Q and E to turn),','Q and E to turn, Page Up and Page Down to tilt),');
+s=s.replace('THEN the first ground point along the ray is returned (a hill hides the ground behind it)','THEN `pick_ground_hit` returns the first ground point and `pick_ground` returns its tile (a hill hides the ground behind it)');
+s=s.replace('Panning, rotating and zooming are not states','Panning, rotating, tilting and zooming are not states');
+s=s.replace('**Ground following:** `y\'','**Ground following (outside a focus glide):** `y\'');
+s=s.replace('A click must land on what the cursor is over, on a filled cube','A click must land on a filled cube');
+s=s.replace(/\r\n/g,'\n');fs.writeFileSync(p,s);
+const ac=[...s.matchAll(/^\| (\d+) \|/gm)].map(x=>+x[1]);if(ac.length!==23||ac.some((n,i)=>n!==i+1))throw Error('AC numbering');
+for(const bad of ['one press of the zoom','single key tap','then refine on the last step','same state, camera and pixel','steps no longer than one column'])if(s.includes(bad))throw Error(bad);
+for(const term of ['camera_tilt_up','camera_tilt_down','KEY_TILT_SPEED','DRAW SNAPSHOT','FILLED cubes','pick_ground_hit','0.0075','0.1 s tap'])if(!s.includes(term))throw Error(term);
+console.log('PASS: 23 sequential ACs; obsolete conflicting rules absent; required contracts present.');

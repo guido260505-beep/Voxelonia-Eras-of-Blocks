@@ -29,6 +29,9 @@ framework:
 # --- Voxelonia settings (adoption of CCGS 1.3.0) ---
 # The six knobs `modes.rigor` fronts are deliberately NOT set here.
 
+project:
+  stage: Technical Setup
+
 engine:
   # Migrating from Web (Vite + three.js, still in src/ as reference) to Godot 4.7.2.
   # The Godot project lives in godot/ so it does not collide with the web src/.
@@ -40,7 +43,7 @@ engine:
 
 modes:
   rigor: standard
-  automation: collaborative
+  automation: autonomous
 
 updates:
   check: false

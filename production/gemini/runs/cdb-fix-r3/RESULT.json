@@ -1,0 +1,26 @@
+{
+  "id": "cdb-fix-r3",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 400,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/content-database.md",
+    "design/gdd/reviews/content-database-auto-decisions.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/content-database.md: True"
+    }
+  ]
+}

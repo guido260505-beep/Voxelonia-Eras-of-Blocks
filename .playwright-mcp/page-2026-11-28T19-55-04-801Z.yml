@@ -1,0 +1,457 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - link "Hugging Face's logo Hugging Face" [ref=e7] [cursor=pointer]:
+          - /url: /
+          - img "Hugging Face's logo" [ref=e8]
+          - generic [ref=e9]: Hugging Face
+        - button "Search models, datasets, users..." [ref=e11]:
+          - generic [aria-hidden] [ref=e15]: Ctrl K
+      - navigation "Main" [ref=e16]:
+        - list [ref=e17]:
+          - listitem [ref=e18]:
+            - link "Models" [ref=e19] [cursor=pointer]:
+              - /url: /models
+          - listitem [ref=e24]:
+            - link "Datasets" [ref=e25] [cursor=pointer]:
+              - /url: /datasets
+          - listitem [ref=e31]:
+            - link "Spaces" [ref=e32] [cursor=pointer]:
+              - /url: /spaces
+          - listitem [ref=e37]:
+            - link "Docs" [ref=e38] [cursor=pointer]:
+              - /url: /docs
+          - listitem [ref=e43]:
+            - link "Pricing" [ref=e44] [cursor=pointer]:
+              - /url: /pricing
+          - listitem [ref=e45]:
+            - generic [ref=e46]:
+              - button "More" [ref=e47] [cursor=pointer]
+              - navigation [ref=e54]:
+                - list [ref=e55]:
+                  - listitem [ref=e56]:
+                    - generic [ref=e57]: Website
+                    - list [ref=e58]:
+                      - listitem [ref=e59]:
+                        - link "Tasks" [ref=e60] [cursor=pointer]:
+                          - /url: /tasks
+                      - listitem [ref=e64]:
+                        - link "HuggingChat" [ref=e65] [cursor=pointer]:
+                          - /url: /chat
+                      - listitem [ref=e69]:
+                        - link "Collections" [ref=e70] [cursor=pointer]:
+                          - /url: /collections
+                      - listitem [ref=e75]:
+                        - link "Languages" [ref=e76] [cursor=pointer]:
+                          - /url: /languages
+                      - listitem [ref=e79]:
+                        - link "Organizations" [ref=e80] [cursor=pointer]:
+                          - /url: /organizations
+                  - listitem [ref=e86]:
+                    - generic [ref=e87]: Community
+                    - list [ref=e88]:
+                      - listitem [ref=e89]:
+                        - link "Blog" [ref=e90] [cursor=pointer]:
+                          - /url: /blog
+                      - listitem [ref=e93]:
+                        - link "Posts" [ref=e94] [cursor=pointer]:
+                          - /url: /posts
+                      - listitem [ref=e97]:
+                        - link "Daily Papers" [ref=e98] [cursor=pointer]:
+                          - /url: /papers
+                      - listitem [ref=e102]:
+                        - link "Hardware" [ref=e103] [cursor=pointer]:
+                          - /url: /hardware
+                      - listitem [ref=e107]:
+                        - link "Learn" [ref=e108] [cursor=pointer]:
+                          - /url: /learn
+                      - listitem [ref=e115]:
+                        - link "Discord" [ref=e116] [cursor=pointer]:
+                          - /url: /join/discord
+                      - listitem [ref=e119]:
+                        - link "Forum" [ref=e120] [cursor=pointer]:
+                          - /url: https://discuss.huggingface.co/
+                      - listitem [ref=e123]:
+                        - link "GitHub" [ref=e124] [cursor=pointer]:
+                          - /url: https://github.com/huggingface
+                  - listitem [ref=e127]:
+                    - generic [ref=e128]: Solutions
+                    - list [ref=e129]:
+                      - listitem [ref=e130]:
+                        - link "Team & Enterprise" [ref=e131] [cursor=pointer]:
+                          - /url: /enterprise
+                      - listitem [ref=e134]:
+                        - link "Hugging Face PRO" [ref=e135] [cursor=pointer]:
+                          - /url: /pro
+                      - listitem [ref=e138]:
+                        - link "Enterprise Support" [ref=e139] [cursor=pointer]:
+                          - /url: /support
+                      - listitem [ref=e143]:
+                        - link "Inference Providers" [ref=e144] [cursor=pointer]:
+                          - /url: /inference/models
+                      - listitem [ref=e148]:
+                        - link "Inference Endpoints" [ref=e149] [cursor=pointer]:
+                          - /url: /inference-endpoints
+                      - listitem [ref=e153]:
+                        - link "Storage Buckets" [ref=e154] [cursor=pointer]:
+                          - /url: /storage
+          - listitem [ref=e159]:
+            - separator [ref=e160]
+          - listitem [ref=e161]:
+            - link "Log In" [ref=e162] [cursor=pointer]:
+              - /url: /login
+          - listitem [ref=e163]:
+            - link "Sign Up" [ref=e164] [cursor=pointer]:
+              - /url: /join
+  - main [ref=e165]:
+    - generic [ref=e168]:
+      - heading "microsoft / TRELLIS.2-4B Like 1.59k Follow Microsoft 23.4k" [level=1] [ref=e169]:
+        - generic [ref=e170]:
+          - link [ref=e174] [cursor=pointer]:
+            - /url: /microsoft
+          - link "microsoft" [ref=e178] [cursor=pointer]:
+            - /url: /microsoft
+          - generic [ref=e179]: /
+        - generic [ref=e180]:
+          - link "TRELLIS.2-4B" [ref=e181] [cursor=pointer]:
+            - /url: /microsoft/TRELLIS.2-4B
+          - button "Copy model name to clipboard" [ref=e182] [cursor=pointer]
+        - generic [ref=e187]:
+          - button "Like" [ref=e190] [cursor=pointer]
+          - button "1.59k" [ref=e194] [cursor=pointer]
+        - generic [ref=e196]:
+          - button "Follow Microsoft" [ref=e197] [cursor=pointer]:
+            - generic [ref=e198]: Follow
+            - generic [ref=e199]: Microsoft
+          - button "23.4k" [ref=e200] [cursor=pointer]
+      - generic [ref=e201]:
+        - link "Image-to-3D" [ref=e202] [cursor=pointer]:
+          - /url: /models?pipeline_tag=image-to-3d
+        - link "TRELLIS.2" [ref=e212] [cursor=pointer]:
+          - /url: /models?library=trellis2
+        - link "English" [ref=e215] [cursor=pointer]:
+          - /url: /models?language=en
+        - 'button "arxiv: 2512.14692" [ref=e221] [cursor=pointer]':
+          - generic [ref=e223]:
+            - generic [ref=e227]: "arxiv:"
+            - generic [ref=e228]: "2512.14692"
+        - 'button "License: mit" [ref=e231] [cursor=pointer]':
+          - generic [ref=e233]:
+            - generic [ref=e236]: "License:"
+            - generic [ref=e237]: mit
+      - generic [ref=e239]:
+        - generic [ref=e240]:
+          - link "Model card" [ref=e241] [cursor=pointer]:
+            - /url: /microsoft/TRELLIS.2-4B
+          - link "Files xet" [ref=e246] [cursor=pointer]:
+            - /url: /microsoft/TRELLIS.2-4B/tree/main
+            - generic [ref=e250]: Files
+            - generic [ref=e251]: xet
+          - link "Community 22" [ref=e258] [cursor=pointer]:
+            - /url: /microsoft/TRELLIS.2-4B/discussions
+            - text: Community
+            - generic [ref=e262]: "22"
+        - generic [ref=e263]:
+          - button "More actions" [ref=e266] [cursor=pointer]
+          - generic [ref=e272]:
+            - button "Deploy" [ref=e274] [cursor=pointer]
+            - dialog
+          - button "Copy to bucket" [ref=e280] [cursor=pointer]
+          - generic [ref=e283]:
+            - button "Use this model" [ref=e284] [cursor=pointer]
+            - navigation [ref=e289]:
+              - heading "Instructions to use microsoft/TRELLIS.2-4B with libraries, inference providers, notebooks, and local apps. Follow these links to get started." [level=3] [ref=e290]
+              - list [ref=e291]:
+                - listitem [ref=e292]: Libraries
+                - listitem [ref=e293]:
+                  - link "TRELLIS.2" [ref=e294] [cursor=pointer]:
+                    - /url: /microsoft/TRELLIS.2-4B?library=trellis2
+                  - paragraph [ref=e295]: "How to use microsoft/TRELLIS.2-4B with TRELLIS.2:"
+                  - generic [ref=e296]: "# No code snippets available yet for this library. # To use this model, check the repository files and the library's documentation. # Want to help? PRs adding snippets are welcome at: # https://github.com/huggingface/huggingface.js"
+                - listitem [ref=e297]: Notebooks
+                - listitem [ref=e298]:
+                  - link "Google Colab" [ref=e299] [cursor=pointer]:
+                    - /url: /microsoft/TRELLIS.2-4B/colab
+                - listitem [ref=e306]:
+                  - link "Kaggle" [ref=e307] [cursor=pointer]:
+                    - /url: /microsoft/TRELLIS.2-4B/kaggle
+    - generic [ref=e311]:
+      - generic [ref=e313]:
+        - button [ref=e319] [cursor=pointer]
+        - generic [ref=e322]:
+          - 'heading "TRELLIS.2: Native and Compact Structured Latents for 3D Generation" [level=1] [ref=e323]':
+            - link [ref=e324] [cursor=pointer]:
+              - /url: "#trellis2-native-and-compact-structured-latents-for-3d-generation"
+          - paragraph [ref=e329]:
+            - strong [ref=e330]: "Model Name:"
+            - text: TRELLIS.2-4B
+          - paragraph [ref=e331]:
+            - strong [ref=e332]: "Paper:"
+            - link "https://arxiv.org/abs/2512.14692" [ref=e333] [cursor=pointer]:
+              - /url: https://arxiv.org/abs/2512.14692
+          - paragraph [ref=e334]:
+            - strong [ref=e335]: "Repository:"
+            - link "https://github.com/microsoft/TRELLIS.2" [ref=e336] [cursor=pointer]:
+              - /url: https://github.com/microsoft/TRELLIS.2
+          - paragraph [ref=e337]:
+            - strong [ref=e338]: "Project Page:"
+            - link "https://microsoft.github.io/trellis.2" [ref=e339] [cursor=pointer]:
+              - /url: https://microsoft.github.io/TRELLIS.2
+          - heading "Introduction" [level=2] [ref=e340]:
+            - link [ref=e341] [cursor=pointer]:
+              - /url: "#introduction"
+          - paragraph [ref=e346]:
+            - strong [ref=e347]: TRELLIS.2
+            - text: is a state-of-the-art large 3D generative model designed for high-fidelity
+            - strong [ref=e348]: image-to-3D
+            - text: generation. It leverages a novel "field-free" sparse voxel structure termed
+            - strong [ref=e349]: O-Voxel
+            - text: and a large-scale flow-matching transformer (4 Billion parameters).
+          - paragraph [ref=e350]:
+            - text: Unlike previous methods that rely on iso-surface fields (e.g., SDF, Flexicubes) which struggle with open surfaces or non-manifold geometry, TRELLIS can reconstruct and generate
+            - strong [ref=e351]: arbitrary 3D assets
+            - text: with complex topologies, sharp features, and full Physical-Based Rendering (PBR) materials—including transparency/translucency.
+          - heading "Model Details" [level=2] [ref=e352]:
+            - link [ref=e353] [cursor=pointer]:
+              - /url: "#model-details"
+          - list [ref=e358]:
+            - listitem [ref=e359]:
+              - strong [ref=e360]: "Developed by:"
+              - text: Jianfeng Xiang, Xiaoxue Chen, Sicheng Xu, Ruicheng Wang, Zelong Lv, Yu Deng, Hongyuan Zhu, Yue Dong, Hao Zhao, Nicholas Jing Yuan, Jiaolong Yang
+            - listitem [ref=e361]:
+              - strong [ref=e362]: "Model Type:"
+              - text: Flow-Matching Transformers with Sparse Voxel based 3D VAE
+            - listitem [ref=e363]:
+              - strong [ref=e364]: "Parameters:"
+              - text: 4 Billion
+            - listitem [ref=e365]:
+              - strong [ref=e366]: "Input:"
+              - text: Single Image
+            - listitem [ref=e367]:
+              - strong [ref=e368]: "Output:"
+              - text: 3D Asset (Mesh with PBR Materials)
+            - listitem [ref=e369]:
+              - strong [ref=e370]: "Resolution:"
+              - text: Varies from 512³ to 1536³ (Voxel Grid Resolution)
+          - heading "Key Features" [level=2] [ref=e371]:
+            - link [ref=e372] [cursor=pointer]:
+              - /url: "#key-features"
+          - list [ref=e377]:
+            - listitem [ref=e378]:
+              - strong [ref=e379]: "O-Voxel Representation:"
+              - text: "An omni-voxel structure that encodes both geometry and appearance. It supports:"
+              - list [ref=e380]:
+                - listitem [ref=e381]:
+                  - strong [ref=e382]: "Arbitrary Topology:"
+                  - text: Handles open surfaces, non-manifold geometry, and fully-enclosed structures without lossy conversion.
+                - listitem [ref=e383]:
+                  - strong [ref=e384]: "Rich Appearance:"
+                  - text: Captures PBR attributes (including opacity for translucent surfaces) aligned with geometry.
+                - listitem [ref=e385]:
+                  - strong [ref=e386]: "Efficiency:"
+                  - text: Instant optimization-free bidirectional conversion between meshes and O-Voxels (ms to seconds).
+            - listitem [ref=e387]:
+              - strong [ref=e388]: "High-Resolution Generation:"
+              - text: The model is trained to generate fully textured assets at
+              - strong [ref=e389]: up to 1536³ resolution
+              - text: .
+            - listitem [ref=e390]:
+              - strong [ref=e391]: "High-Fidelity while Compact Latent Space:"
+              - text: Utilizes a Sparse 3D VAE with
+              - strong [ref=e392]: 16× spatial downsampling
+              - text: ", encoding a 1024³ asset into only ~9.6K latent tokens with negligible perceptual degradation."
+            - listitem [ref=e393]:
+              - strong [ref=e394]: "Shape-conditioned Texture Generation:"
+              - text: Generates textures for input 3D meshes and reference images.
+            - listitem [ref=e395]:
+              - strong [ref=e396]: "State-of-the-Art Speed:"
+              - text: Inference is highly efficient; see table below.
+          - heading "Inference Speed (NVIDIA H100 GPU)" [level=2] [ref=e397]:
+            - link [ref=e398] [cursor=pointer]:
+              - /url: "#inference-speed-nvidia-h100-gpu"
+          - table [ref=e404]:
+            - rowgroup [ref=e405]:
+              - row [ref=e406]:
+                - columnheader "Resolution" [ref=e407]
+                - columnheader "Time" [ref=e408]
+            - rowgroup [ref=e409]:
+              - row [ref=e410]:
+                - cell "512³" [ref=e411]
+                - cell "~3 seconds" [ref=e412]
+              - row [ref=e413]:
+                - cell "1024³" [ref=e414]
+                - cell "~17 seconds" [ref=e415]
+              - row [ref=e416]:
+                - cell "1536³" [ref=e417]
+                - cell "~60 seconds" [ref=e418]
+          - heading "Requirements" [level=2] [ref=e419]:
+            - link [ref=e420] [cursor=pointer]:
+              - /url: "#requirements"
+          - list [ref=e425]:
+            - listitem [ref=e426]:
+              - strong [ref=e427]: System
+              - text: ": The model is currently tested only on"
+              - strong [ref=e428]: Linux
+              - text: .
+            - listitem [ref=e429]:
+              - strong [ref=e430]: Hardware
+              - text: ": An NVIDIA GPU with at least 24GB of memory is necessary. The code has been verified on NVIDIA A100 and H100 GPUs."
+            - listitem [ref=e431]:
+              - strong [ref=e432]: Software
+              - text: ":"
+              - list [ref=e433]:
+                - listitem [ref=e434]:
+                  - text: The
+                  - link "CUDA Toolkit" [ref=e435] [cursor=pointer]:
+                    - /url: https://developer.nvidia.com/cuda-toolkit-archive
+                  - text: is needed to compile certain packages. Recommended version is 12.4.
+                - listitem [ref=e436]:
+                  - link "Conda" [ref=e437] [cursor=pointer]:
+                    - /url: https://docs.anaconda.com/miniconda/install/#quick-command-line-install
+                  - text: is recommended for managing dependencies.
+                - listitem [ref=e438]: Python version 3.8 or higher is required.
+          - heading "Known Limitations" [level=2] [ref=e439]:
+            - link [ref=e440] [cursor=pointer]:
+              - /url: "#known-limitations"
+          - list [ref=e445]:
+            - listitem [ref=e446]:
+              - strong [ref=e447]: "Geometric Artifacts (Small Holes):"
+              - text: While O-Voxels handle complex topology well, the generated raw meshes may occasionally contain small holes or minor topological discontinuities. For applications requiring strictly watertight geometry (e.g., 3D printing), we provide accompanying mesh post-processing scripts, such as hole-filling algorithms.
+            - listitem [ref=e448]:
+              - strong [ref=e449]: "Base Model w/o Alignment:"
+              - text: TRELLIS.2-4B is a pre-trained foundation model. It has
+              - strong [ref=e450]: not
+              - text: been aligned with human preferences (e.g., via RLHF) or fine-tuned for specific aesthetic standards. Consequently, the outputs reflect the distribution of the training data and may vary in style; users may need to experiment with inputs to achieve the desired artistic result.
+          - paragraph [ref=e451]: We are actively working on improving the model and addressing these limitations.
+          - heading "Usage" [level=2] [ref=e452]:
+            - link [ref=e453] [cursor=pointer]:
+              - /url: "#usage"
+          - paragraph [ref=e458]:
+            - emphasis [ref=e459]:
+              - text: "Note: Please refer to the official"
+              - link "GitHub Repository" [ref=e460] [cursor=pointer]:
+                - /url: https://github.com/microsoft/TRELLIS.2
+              - text: for installation instructions and dependencies.
+          - code [ref=e462]: "import os os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1' os.environ[\"PYTORCH_CUDA_ALLOC_CONF\"] = \"expandable_segments:True\" # Can save GPU memory import cv2 import imageio from PIL import Image import torch from trellis2.pipelines import Trellis2ImageTo3DPipeline from trellis2.utils import render_utils from trellis2.renderers import EnvMap import o_voxel # 1. Setup Environment Map envmap = EnvMap(torch.tensor( cv2.cvtColor(cv2.imread('assets/hdri/forest.exr', cv2.IMREAD_UNCHANGED), cv2.COLOR_BGR2RGB), dtype=torch.float32, device='cuda' )) # 2. Load Pipeline pipeline = Trellis2ImageTo3DPipeline.from_pretrained(\"microsoft/TRELLIS.2-4B\") pipeline.cuda() # 3. Load Image & Run image = Image.open(\"assets/example_image/T.png\") mesh = pipeline.run(image)[0] mesh.simplify(16777216) # nvdiffrast limit # 4. Render Video video = render_utils.make_pbr_vis_frames(render_utils.render_video(mesh, envmap=envmap)) imageio.mimsave(\"sample.mp4\", video, fps=15) # 5. Export to GLB glb = o_voxel.postprocess.to_glb( vertices = mesh.vertices, faces = mesh.faces, attr_volume = mesh.attrs, coords = mesh.coords, attr_layout = mesh.layout, voxel_size = mesh.voxel_size, aabb = [[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]], decimation_target = 1000000, texture_size = 4096, remesh = True, remesh_band = 1, remesh_project = 0, verbose = True ) glb.export(\"sample.glb\", extension_webp=True)"
+          - heading "Citation" [level=2] [ref=e463]:
+            - link [ref=e464] [cursor=pointer]:
+              - /url: "#citation"
+          - paragraph [ref=e469]: "If you find this model useful for your research, please cite our work:"
+          - code [ref=e471]: "@article{ xiang2025trellis2, title={Native and Compact Structured Latents for 3D Generation}, author={Xiang, Jianfeng and Chen, Xiaoxue and Xu, Sicheng and Wang, Ruicheng and Lv, Zelong and Deng, Yu and Zhu, Hongyuan and Dong, Yue and Zhao, Hao and Yuan, Nicholas Jing and Yang, Jiaolong}, journal={Tech report}, year={2025} }"
+          - heading "License" [level=2] [ref=e472]:
+            - link [ref=e473] [cursor=pointer]:
+              - /url: "#license"
+          - paragraph [ref=e478]: This model is released under the MIT License. The code and dataset are publicly released to facilitate reproduction and further research.
+      - generic [ref=e479]:
+        - generic [ref=e481]:
+          - term [ref=e482]: Downloads last month
+          - definition [ref=e483]: 2,440,402
+        - generic [ref=e491]:
+          - generic [ref=e492]:
+            - generic [ref=e495]: Inference Providers
+            - link "NEW" [ref=e496] [cursor=pointer]:
+              - /url: https://huggingface.co/docs/inference-providers
+          - link "Image-to-3D" [ref=e498] [cursor=pointer]:
+            - /url: /tasks/image-to-3d
+          - generic [ref=e507]:
+            - generic [ref=e508]: This model isn't deployed by any Inference Provider.
+            - link "🙋 44 Ask for provider support" [ref=e509] [cursor=pointer]:
+              - /url: /spaces/huggingface/InferenceSupport/discussions/6893
+              - generic [ref=e510]:
+                - generic [ref=e511]: 🙋
+                - generic [ref=e512]: "44"
+              - generic [ref=e513]: Ask for provider support
+        - heading "Model tree for microsoft/TRELLIS.2-4B" [level=2] [ref=e515]:
+          - text: Model tree for
+          - generic [ref=e519]: microsoft/TRELLIS.2-4B
+        - generic [ref=e521]:
+          - generic [ref=e522]:
+            - generic [ref=e527]: Adapters
+            - link "8 models" [ref=e529] [cursor=pointer]:
+              - /url: /models?other=base_model:adapter:microsoft/TRELLIS.2-4B
+          - generic [ref=e530]:
+            - generic [ref=e535]: Finetunes
+            - link "12 models" [ref=e537] [cursor=pointer]:
+              - /url: /models?other=base_model:finetune:microsoft/TRELLIS.2-4B
+          - generic [ref=e538]:
+            - generic [ref=e543]: Quantizations
+            - link "5 models" [ref=e545] [cursor=pointer]:
+              - /url: /models?other=base_model:quantized:microsoft/TRELLIS.2-4B
+        - heading "Spaces using microsoft/TRELLIS.2-4B 100" [level=2] [ref=e547]:
+          - text: Spaces using
+          - generic [ref=e554]: microsoft/TRELLIS.2-4B
+          - generic [ref=e555]: "100"
+        - navigation [ref=e557]:
+          - link "microsoft/TRELLIS.2" [ref=e558] [cursor=pointer]:
+            - /url: /spaces/microsoft/TRELLIS.2
+          - link "🔥 prithivMLmods/TRELLIS.2-Text-to-3D" [ref=e564] [cursor=pointer]:
+            - /url: /spaces/prithivMLmods/TRELLIS.2-Text-to-3D
+            - generic [ref=e565]: 🔥
+            - generic [ref=e566]: prithivMLmods/TRELLIS.2-Text-to-3D
+          - link "🏆 TencentARC/Pixal3D" [ref=e567] [cursor=pointer]:
+            - /url: /spaces/TencentARC/Pixal3D
+            - generic [ref=e568]: 🏆
+            - generic [ref=e569]: TencentARC/Pixal3D
+          - link "🏆 TencentARC/Pixal3D-Server" [ref=e574] [cursor=pointer]:
+            - /url: /spaces/TencentARC/Pixal3D-Server
+            - generic [ref=e575]: 🏆
+            - generic [ref=e576]: TencentARC/Pixal3D-Server
+          - link "🦴 kirikir13/image-to-rigged-3d" [ref=e577] [cursor=pointer]:
+            - /url: /spaces/kirikir13/image-to-rigged-3d
+            - generic [ref=e578]: 🦴
+            - generic [ref=e579]: kirikir13/image-to-rigged-3d
+          - link "🏢 cpuai/TRELLIS-2" [ref=e580] [cursor=pointer]:
+            - /url: /spaces/cpuai/TRELLIS-2
+            - generic [ref=e581]: 🏢
+            - generic [ref=e582]: cpuai/TRELLIS-2
+          - link "🧊 suvadityamuk/trellis2-cuda" [ref=e583] [cursor=pointer]:
+            - /url: /spaces/suvadityamuk/trellis2-cuda
+            - generic [ref=e584]: 🧊
+            - generic [ref=e585]: suvadityamuk/trellis2-cuda
+          - link "🟩 embedl/hfviewer" [ref=e586] [cursor=pointer]:
+            - /url: /spaces/embedl/hfviewer
+            - generic [ref=e587]: 🟩
+            - generic [ref=e588]: embedl/hfviewer
+          - button "+ 92 Spaces" [ref=e589] [cursor=pointer]
+        - heading "Paper for microsoft/TRELLIS.2-4B" [level=2] [ref=e591]:
+          - text: Paper for
+          - generic [ref=e595]: microsoft/TRELLIS.2-4B
+        - article [ref=e597]:
+          - link "Native and Compact Structured Latents for 3D Generation Paper • 2512.14692 • Published Dec 16, 2025 • 11" [ref=e598] [cursor=pointer]:
+            - /url: /papers/2512.14692
+            - generic "arxiv:2512.14692" [ref=e599]:
+              - heading "Native and Compact Structured Latents for 3D Generation" [level=4] [ref=e600]
+            - generic [ref=e601]:
+              - text: Paper
+              - generic [ref=e605]: •
+              - text: "2512.14692"
+              - generic [ref=e606]: •
+              - generic [ref=e607]:
+                - text: Published
+                - time [ref=e608]: Dec 16, 2025
+              - generic [ref=e609]: •
+              - text: "11"
+  - contentinfo [ref=e612]:
+    - navigation [ref=e613]:
+      - button "System theme" [ref=e616] [cursor=pointer]
+      - link "TOS" [ref=e622] [cursor=pointer]:
+        - /url: /terms-of-service
+      - link "Privacy" [ref=e623] [cursor=pointer]:
+        - /url: /privacy
+      - link "About" [ref=e624] [cursor=pointer]:
+        - /url: /huggingface
+      - link "Careers" [ref=e625] [cursor=pointer]:
+        - /url: https://apply.workable.com/huggingface/
+      - link "Hugging Face" [ref=e626] [cursor=pointer]:
+        - /url: /
+      - link "Models" [ref=e641] [cursor=pointer]:
+        - /url: /models
+      - link "Datasets" [ref=e642] [cursor=pointer]:
+        - /url: /datasets
+      - link "Spaces" [ref=e643] [cursor=pointer]:
+        - /url: /spaces
+      - link "Pricing" [ref=e644] [cursor=pointer]:
+        - /url: /pricing
+      - link "Docs" [ref=e645] [cursor=pointer]:
+        - /url: /docs

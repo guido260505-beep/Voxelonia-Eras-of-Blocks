@@ -1,0 +1,26 @@
+{
+  "id": "pal-review-tbm",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 262,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "production/gemini/runs/pal-review-tbm/review.md",
+    "production/gemini/runs/pal-review-tbm/scratch/verify.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/pal-review-tbm/review.md: True"
+    }
+  ]
+}

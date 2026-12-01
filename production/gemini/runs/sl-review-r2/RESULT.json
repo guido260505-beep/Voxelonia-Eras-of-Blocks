@@ -1,0 +1,27 @@
+{
+  "id": "sl-review-r2",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 178,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "production/gemini/runs/sl-review-r2/codex-gpt-6.1-sol.last.txt",
+    "production/gemini/runs/sl-review-r2/review.md",
+    "production/gemini/runs/sl-review-r2/scratch/check_numbers.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/sl-review-r2/review.md: True"
+    }
+  ]
+}

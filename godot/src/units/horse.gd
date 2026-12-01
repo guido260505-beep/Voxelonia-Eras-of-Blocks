@@ -36,7 +36,8 @@ const BLEND_RATE: float = 5.0
 const BREATH_RATE: float = 1.8
 const BREATH_HEIGHT: float = 0.006
 
-const COAT: int = VoxelPalette.Base.OCHRE
+## Bay coat in earth brown: ochre is a tribe colour, so a horse must not wear it (art bible, Section 4).
+const COAT: int = VoxelPalette.Base.EARTH
 const COAT_SHADE: int = 2
 const DARK: int = VoxelPalette.Base.SHADOW
 

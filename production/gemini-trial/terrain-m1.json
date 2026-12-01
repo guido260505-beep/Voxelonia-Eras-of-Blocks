@@ -1,0 +1,28 @@
+{
+  "terrain_types": [
+    { "id": "grass", "walkable": true, "buildable": true, "move_cost_mod": 0, "gather_rate_mod": 0, "palette_base": 2 },
+    { "id": "steppe", "walkable": true, "buildable": true, "move_cost_mod": 0, "gather_rate_mod": 0, "palette_base": 1 },
+    { "id": "sand", "walkable": true, "buildable": true, "move_cost_mod": 25, "gather_rate_mod": 0, "palette_base": 0 },
+    { "id": "earth", "walkable": true, "buildable": true, "move_cost_mod": -10, "gather_rate_mod": 0, "palette_base": 3 },
+    { "id": "rock", "walkable": true, "buildable": false, "move_cost_mod": 30, "gather_rate_mod": 0, "palette_base": 4 },
+    { "id": "snow", "walkable": true, "buildable": false, "move_cost_mod": 70, "gather_rate_mod": 0, "palette_base": 9 },
+    { "id": "shallow_water", "walkable": true, "buildable": false, "move_cost_mod": 40, "gather_rate_mod": 0, "palette_base": 12 },
+    { "id": "deep_water", "walkable": false, "buildable": false, "move_cost_mod": null, "gather_rate_mod": 0, "palette_base": 17 }
+  ],
+  "altitude_bands": [
+    { "id": "lowland", "min_height": 0, "walkable": true, "gather_rate_mod": 0, "defence_mod": 0 },
+    { "id": "hills", "min_height": 16, "walkable": true, "gather_rate_mod": 0, "defence_mod": 10 },
+    { "id": "highland", "min_height": 32, "walkable": true, "gather_rate_mod": -10, "defence_mod": 20 },
+    { "id": "mountain", "min_height": 48, "walkable": true, "gather_rate_mod": -25, "defence_mod": 30 },
+    { "id": "peak", "min_height": 72, "walkable": false, "gather_rate_mod": null, "defence_mod": null }
+  ],
+  "biomes": [
+    { "id": "temperate", "ordinary_ground": "grass", "growth_pct": { "tree": 100, "bush": 100, "rock": 100 } },
+    { "id": "steppe", "ordinary_ground": "steppe", "growth_pct": { "tree": 25, "bush": 100, "rock": 100 } },
+    { "id": "desert", "ordinary_ground": "sand", "growth_pct": { "tree": 0, "bush": 20, "rock": 150 } },
+    { "id": "mountain", "ordinary_ground": "rock", "growth_pct": { "tree": 15, "bush": 10, "rock": 250 } }
+  ],
+  "notes": [
+    "deep_water uses palette_base 17 per Content Database; design/gdd/terrain-biomes-modifiers.md still says \"12, shade 0\"."
+  ]
+}

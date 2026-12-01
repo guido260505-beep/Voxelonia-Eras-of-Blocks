@@ -1,0 +1,77 @@
+[
+  {
+    "name": "temperature_at",
+    "signature": "temperature_at(tz, height, noise_t)",
+    "owner": "terrain"
+  },
+  {
+    "name": "humidity_at",
+    "signature": "humidity_at(noise_h, water_distance)",
+    "owner": "terrain"
+  },
+  {
+    "name": "band_for_height",
+    "signature": "band_for_height(height)",
+    "owner": "terrain"
+  },
+  {
+    "name": "biome_for_climate",
+    "signature": "biome_for_climate(temperature, humidity, band)",
+    "owner": "terrain"
+  },
+  {
+    "name": "start_area_biome",
+    "signature": "start_area_biome(dist, r, climate_biome)",
+    "owner": "terrain"
+  },
+  {
+    "name": "ground_type_for",
+    "signature": "ground_type_for(biome, band, temperature)",
+    "owner": "terrain"
+  },
+  {
+    "name": "terrain_flags",
+    "signature": "terrain_flags(terrain_id)",
+    "owner": "terrain"
+  },
+  {
+    "name": "band_flags",
+    "signature": "band_flags(band_id)",
+    "owner": "terrain"
+  },
+  {
+    "name": "move_cost_pct_from",
+    "signature": "move_cost_pct_from(terrain_id_entered, delta)",
+    "owner": "terrain"
+  },
+  {
+    "name": "effective_speed",
+    "signature": "effective_speed(speed, move_cost_pct)",
+    "owner": "terrain"
+  },
+  {
+    "name": "rate_pct",
+    "signature": "rate_pct(stat, terrain_id, band_id)",
+    "owner": "terrain"
+  },
+  {
+    "name": "gather_ticks",
+    "signature": "gather_ticks(base_ticks, terrain_id, band_id)",
+    "owner": "terrain"
+  },
+  {
+    "name": "rate_to_ticks",
+    "signature": "rate_to_ticks(base_ticks, rate)",
+    "owner": "terrain"
+  },
+  {
+    "name": "growth_pct",
+    "signature": "growth_pct(biome, node_kind)",
+    "owner": "terrain"
+  },
+  {
+    "name": "palette_base",
+    "signature": "palette_base(terrain_id)",
+    "owner": "terrain"
+  }
+]

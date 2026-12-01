@@ -1,0 +1,35 @@
+- generic [ref=f3e2]:
+  - banner [ref=f3e4]:
+    - generic [ref=f3e6]:
+      - heading "Spaces Hugging Face's logo microsoft / TRELLIS.2 Like 2.5k Agents Running on Zero Get PRO" [level=1] [ref=f3e7]:
+        - generic [ref=f3e8]:
+          - link "Spaces" [ref=f3e9] [cursor=pointer]:
+            - /url: /spaces
+          - link [ref=f3e10] [cursor=pointer]:
+            - /url: /
+            - img "Hugging Face's logo" [ref=f3e11]
+        - separator [ref=f3e12]
+        - generic [ref=f3e13]:
+          - link [ref=f3e17] [cursor=pointer]:
+            - /url: /microsoft
+          - link "microsoft" [ref=f3e21] [cursor=pointer]:
+            - /url: /microsoft
+          - generic [ref=f3e22]: /
+        - generic [ref=f3e23]:
+          - link "TRELLIS.2" [ref=f3e24] [cursor=pointer]:
+            - /url: /spaces/microsoft/TRELLIS.2
+          - button "Copy space name to clipboard" [ref=f3e25] [cursor=pointer]
+        - generic [ref=f3e30]:
+          - button "Like" [ref=f3e33] [cursor=pointer]
+          - button "2.5k" [ref=f3e37] [cursor=pointer]
+        - generic [ref=f3e38]: Agents
+        - generic [ref=f3e49] [cursor=pointer]:
+          - text: Running
+          - generic [ref=f3e50]: "on"
+          - generic [ref=f3e51]: Zero
+        - link "Get PRO" [ref=f3e52] [cursor=pointer]:
+          - /url: /pro
+        - button [ref=f3e57] [cursor=pointer]
+      - button [ref=f3e65] [cursor=pointer]
+  - main [ref=f3e68]:
+    - iframe [ref=f3e70]

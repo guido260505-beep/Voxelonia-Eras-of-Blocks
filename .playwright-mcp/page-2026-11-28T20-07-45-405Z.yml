@@ -1,0 +1,20 @@
+- generic [ref=f1e5]:
+  - img "Immagine di sfondo dell'organizzazione" [ref=f1e6]
+  - generic [ref=f1e7]:
+    - generic [ref=f1e13]:
+      - img "Microsoft" [ref=f1e16]
+      - main [ref=f1e17]:
+        - generic [ref=f1e20]:
+          - heading "Tentativo di accesso per conto dell'utente" [level=1] [ref=f1e21]
+          - progressbar "Attendere" [ref=f1e22]
+          - link "Annulla" [active] [ref=f1e28] [cursor=pointer]:
+            - /url: "#"
+    - contentinfo [ref=f1e29]:
+      - generic [ref=f1e30]:
+        - link "Condizioni per l'utilizzo" [ref=f1e31] [cursor=pointer]:
+          - /url: https://www.microsoft.com/it-IT/servicesagreement/
+        - link "Privacy e cookie" [ref=f1e32] [cursor=pointer]:
+          - /url: https://privacy.microsoft.com/it-IT/privacystatement
+        - link "Accessibilità" [ref=f1e33] [cursor=pointer]:
+          - /url: https://www.microsoft.com/it-it/accessibility/accessibilite/accessibility-statement
+        - button "Per informazioni sulla risoluzione dei problemi fare clic qui" [ref=f1e34] [cursor=pointer]: ...

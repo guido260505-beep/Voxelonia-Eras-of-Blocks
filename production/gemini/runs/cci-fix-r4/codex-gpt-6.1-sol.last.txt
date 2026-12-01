@@ -1,0 +1,7 @@
+Wrote:
+- `design/gdd/camera-input.md`
+- `design/gdd/reviews/camera-input-auto-decisions.md`
+
+Addressed 1 blocking and 3 recommended items. Structure/content checks passed: 23 criteria, with ACs 13 and 22 marked N.
+
+Renderer adoption remains pending. No engine tests or independent review were run.

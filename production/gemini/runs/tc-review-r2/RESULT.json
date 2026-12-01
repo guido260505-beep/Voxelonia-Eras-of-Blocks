@@ -1,0 +1,27 @@
+{
+  "id": "tc-review-r2",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 161,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "production/gemini/runs/tc-review-r2/codex-gpt-6.1-sol.last.txt",
+    "production/gemini/runs/tc-review-r2/review.md",
+    "production/gemini/runs/tc-review-r2/scratch/check_fixtures.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/tc-review-r2/review.md: True"
+    }
+  ]
+}

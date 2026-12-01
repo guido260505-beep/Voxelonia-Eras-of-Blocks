@@ -1,8 +1,9 @@
 # Instructions for Claude — Voxelonia
 
-> Two layers live in this file. **Voxelonia project rules** come first and win on any
-> conflict with the **Claude Code Game Studios (CCGS 1.3.0)** template below it
-> (the template's own docs are in `docs/studio/`).
+> Two layers live in this file. The **Claude Code Game Studios (CCGS 1.3.0)** template
+> (its own docs are in `docs/studio/`) wins on any conflict with the **Voxelonia project
+> notes** below (decided by the project owner on 2026-11-29). Where a note here
+> contradicts the template, the template is right and the note gets corrected.
 
 ## Language
 - Reply in the language the person is writing in.
@@ -14,7 +15,9 @@
 - Vision and style: `docs/art-direction.md`. Image prompts and image registry: `docs/flow-prompts.md`.
 - The project is at an early stage: propose, show the result and let the user choose
   before making big decisions.
-- Before every commit: `npm run lint`, `npm test` and `npm run build` must pass.
+- Before every commit the automated tests must pass: the Godot suite (gdUnit4) per
+  `.claude/docs/coding-standards.md`, command in `.claude/engines/engines.tsv`. Run the
+  web checks (`npm run lint`, `npm test`, `npm run build`) only when web code in `src/` changed.
 ## Images (Google Flow, in the built-in browser)
 - Images cost 0 credits on the PRO plan (×2–×4 variants are fine for important assets).
 - Edit instead of regenerating, use the approved style frame as a reference,
@@ -26,6 +29,33 @@
   and ask before continuing.
 - UI: text and layout in CSS; from Flow only frames, icons, portraits, illustrations.
 
+## Delegating work to Gemini (Antigravity CLI, `agy`) — decided 2026-12-01
+Goal: spend less of the Claude plan. Claude is the editor and orchestrator; Gemini models do the
+heavy and repetitive work and the independent checks, in separate sessions that talk to Claude only
+through files. Full rules, measured results and the routing table are in `production/gemini/`.
+- **How:** write a task file (examples in `production/gemini/examples/`) and run
+  `py tools/delegate.py run <task file>`. The task type in `production/gemini/task-types.json`
+  decides the model, the fallback models, the forbidden models and how the result is checked.
+- **Always verify.** Never accept a Gemini result on its own word: run the checks of the task type,
+  read `STATUS`, and look at `UNEXPECTED_CHANGES`. A design document is approved only by an
+  independent `doc-review` with zero blocking items (a Hydrogen model never reviews).
+- **Claude only:** design decisions, authoring a new GDD, final approval, architecture, the save
+  system, the grid logic, hard bugs, images from Flow, and any change to project rules.
+- **Fallback:** if the Gemini quota is exhausted or `agy` fails, is blocked or is missing, Claude does
+  the task alone. Never stop the work to wait for Gemini. There is no usage-prudence rule for Gemini.
+- **Orchestrator switch:** when the owner says the Claude plan is at about 80 percent, the orchestrator
+  becomes a Gemini session (`production/gemini/ORCHESTRATOR.md`); Claude then only does the short
+  final check in `production/gemini/FINAL-CHECK.md`. Switch only on the owner's word and record it in
+  `production/session-state/active.md`. Claude itself stops at about 80 percent of its plan.
+- **Subagent briefs** (reviewers, fixers, authors) must carry the clause in
+  `production/gemini/SUBAGENT-CLAUSE.md`.
+- **During a delegate run** do not edit any repository file and do not start a second run: the tool
+  compares the whole repository before and after.
+
+## Keeping the PC awake
+PowerToys Awake is switched on while Claude works and released at the end (`tools/awake.ps1`, hooks in
+the user-level Claude Code settings, always with an expiry). Details and removal: `production/AWAKE.md`.
+
 ---
 
 # Claude Code Game Studios (template layer)
@@ -35,11 +65,14 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Technology Stack
 
-- **Engine**: Web (three.js for rendering, React for UI)
-- **Language**: TypeScript
+- **Engine**: Godot 4.7.2
+- **Language**: GDScript
 - **Version Control**: Git with trunk-based development
-- **Build System**: Vite (`npm run build`); tests with Vitest (`npm test`); type check `npm run lint` (`tsc --noEmit`)
-- **Asset Pipeline**: `tools/` (Python) and Google Flow images; see `docs/art-direction.md`
+- **Build System**: SCons (engine), Godot Export Templates
+- **Asset Pipeline**: Godot Import System + custom resource pipeline (world models are built
+  in code from voxel grids, see `design/art/art-bible.md`)
+- **Web prototype (reference only)**: Vite + three.js + React in `src/`, kept until the Godot
+  version reaches feature parity.
 
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
 > dedicated sub-specialists. Use the set matching your engine.

@@ -1,0 +1,26 @@
+{
+  "id": "sl-fix-r5",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 133,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/save-load-auto-decisions.md",
+    "design/gdd/save-load.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/save-load.md: True"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "pfm-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 320,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/pathfinding-movement.md",
+    "design/gdd/reviews/pathfinding-movement-auto-decisions.md",
+    "production/gemini/runs/pfm-fix-r1/scratch/verify_fixes.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/pathfinding-movement.md: True"
+    }
+  ]
+}

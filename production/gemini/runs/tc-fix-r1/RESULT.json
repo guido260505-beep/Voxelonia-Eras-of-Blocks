@@ -1,0 +1,29 @@
+{
+  "id": "tc-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 212,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/reviews/time-controls-auto-decisions.md",
+    "design/gdd/time-controls.md",
+    "production/gemini/runs/tc-fix-r1/codex-gpt-6.1-sol.last.txt",
+    "production/gemini/runs/tc-fix-r1/scratch/fix.cjs",
+    "production/gemini/runs/tc-fix-r1/scratch/verify.cjs"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/time-controls.md: True"
+    }
+  ]
+}

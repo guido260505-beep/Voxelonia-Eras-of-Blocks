@@ -1,0 +1,26 @@
+{
+  "id": "wmg-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 246,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/world-map-generation-auto-decisions.md",
+    "design/gdd/world-map-generation.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/world-map-generation.md: True"
+    }
+  ]
+}

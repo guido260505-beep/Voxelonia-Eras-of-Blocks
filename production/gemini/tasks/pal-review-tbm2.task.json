@@ -1,0 +1,25 @@
+{
+ "id": "pal-review-tbm2",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/terrain-biomes-modifiers.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. Focus: this document was just aligned to the approved 18-base palette (deep water = base 17 shade 4, bases 0 to 17); check that change and any stale 16-base or base 12 text, then the usual checks. Do NOT read design/gdd/reviews/ or production/gemini/runs/.",
+ "read": [
+  "design/gdd/terrain-biomes-modifiers.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml"
+ ],
+ "deliverables": [
+  "production/gemini/runs/pal-review-tbm2/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/pal-review-tbm2/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/pal-review-tbm2/review.md"
+  }
+ ],
+ "model": "gemini-4-neon-medium"
+}

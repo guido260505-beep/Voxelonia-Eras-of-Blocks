@@ -1,0 +1,26 @@
+{
+  "id": "tbm-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 317,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/terrain-biomes-modifiers-auto-decisions.md",
+    "design/gdd/terrain-biomes-modifiers.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/terrain-biomes-modifiers.md: True"
+    }
+  ]
+}

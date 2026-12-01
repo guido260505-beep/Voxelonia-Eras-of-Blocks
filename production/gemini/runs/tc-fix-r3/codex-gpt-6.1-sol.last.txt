@@ -1,0 +1,5 @@
+Wrote `design/gdd/time-controls.md` and appended decisions to `design/gdd/reviews/time-controls-auto-decisions.md`.
+
+Addressed 2 blockers and 3 recommendations; added AC 23. PowerShell arithmetic checks passed.
+
+No independent review or runtime tests ran. Camera & Input routing remains provisional pending adoption.

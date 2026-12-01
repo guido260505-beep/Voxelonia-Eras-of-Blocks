@@ -81,7 +81,7 @@ func _bow(g: VoxelGrid, x: int) -> void:
 		var t: float = (z - mid) / half
 		var y: int = -1 - roundi(BOW_BULGE * (1.0 - t * t))
 		g.set_voxel(Vector3i(x, y, z), LEATHER, 5, 0)
-		g.set_voxel(Vector3i(x, -1, z), VoxelPalette.Base.STRAW, 6, 0)
+		g.set_voxel(Vector3i(x, -1, z), VoxelPalette.Base.BONE, 5, 0)
 	g.set_voxel(Vector3i(x, -1, BOW_Z0), LEATHER, 5, 0)
 	g.set_voxel(Vector3i(x, -1, BOW_Z1), LEATHER, 5, 0)
 

@@ -1,0 +1,29 @@
+{
+  "id": "cdb-review-r1",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "gemini-4-carbon-high",
+      "exit": 0,
+      "seconds": 1190,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-carbon-high",
+  "changed_files": [
+    "production/gemini/runs/cdb-review-r1/review.md",
+    "production/gemini/runs/cdb-review-r1/scratch/check_all_acs_and_registry.py",
+    "production/gemini/runs/cdb-review-r1/scratch/check_citations.py",
+    "production/gemini/runs/cdb-review-r1/scratch/deep_scan.py",
+    "production/gemini/runs/cdb-review-r1/scratch/verify_cdb.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/cdb-review-r1/review.md: True"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "sl-fix-r3",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 160,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/reviews/save-load-auto-decisions.md",
+    "design/gdd/save-load.md",
+    "production/gemini/runs/sl-fix-r3/codex-gpt-6.1-sol.last.txt"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/save-load.md: True"
+    }
+  ]
+}

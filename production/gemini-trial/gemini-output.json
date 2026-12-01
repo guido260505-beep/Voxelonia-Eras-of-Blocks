@@ -1,0 +1,70 @@
+[
+  {
+    "seed": 1,
+    "start": [
+      64,
+      56
+    ],
+    "ford_x": 87,
+    "pad_level": 16,
+    "sha256": {
+      "rc_rw": "b935672c11270d55d435a664ac92aba8473dfd33d5d2ffb4a7a6b7085a15f672",
+      "kind": "6c484d606a77280bbcca8121b9bee866462a16eea866a9c4c35fb4aef08aa73f",
+      "height": "365c36608b4feac159f6e3d5147fe9245d222a5cf79dbcb76dfadc4a579106da",
+      "terrain": "2fcf76654ec0a6138402f73fd15e35efedbfecf35c7b79d3e365d12f4c0ff7bd",
+      "biome": "888941b09ee2f8dc616d8c2c44aaf045dbc7d3d230252f0ec92c5543102145c8",
+      "band": "8e61c243198ae9cf2728cbaecaa4a481db76e84597d99fd21ea7353d0e2b8182"
+    }
+  },
+  {
+    "seed": 2,
+    "start": [
+      64,
+      43
+    ],
+    "ford_x": 53,
+    "pad_level": 16,
+    "sha256": {
+      "rc_rw": "d3cb6f6b697fff3e987e136429dbd420e107be407868b82cd6f24f096cca1d1f",
+      "kind": "7f7d06aec9c9953c381b51e5b63edf4372b810bdb28bae3467514da7df6d3687",
+      "height": "ffc8ed07d234f085fa8e6935acdf459e20cecd14a6f86b598e972fd09747ddf5",
+      "terrain": "688f6de0c29f2ea302befc251fa575e069bc861b0a9c4dcc3408455d7742e11b",
+      "biome": "22f26ac51942c65d30d5c33521208f533e88e83c6605cfe8506e0174b77dfeab",
+      "band": "280ad265dfd0e17ecc1e2fa3ed92c587b8c95a393894c2b2964fa1af1b420ff7"
+    }
+  },
+  {
+    "seed": 12345,
+    "start": [
+      64,
+      53
+    ],
+    "ford_x": 51,
+    "pad_level": 13,
+    "sha256": {
+      "rc_rw": "58a58e39ec13c96f9127eba5a2b4d4b7f0136605394031e215629949b5a8743c",
+      "kind": "6ef2441e4c8d6ef2485d050386f72b3c0327edfed0b671743a64dcb203ede37b",
+      "height": "dcd78ed242dd55ef045914c4f1736e4618592d7fb029c334ead9fc66ec32796d",
+      "terrain": "e298d1c0ff1ea9f6af81a6b78c263d10a41c80c8ab8e03d5c48b126922696099",
+      "biome": "af8571a9fd627d37c2c2db68c8b88f09798864aa42d3a8a9b9a2d35d618df65e",
+      "band": "6588e4f46159a45f3fdd969db271ba051fb011a80634e582a55a108d5a8ac448"
+    }
+  },
+  {
+    "seed": 4294967295,
+    "start": [
+      64,
+      54
+    ],
+    "ford_x": 66,
+    "pad_level": 16,
+    "sha256": {
+      "rc_rw": "c64e0bc5db64373d3550d835db1f10a01d23f021695589a9800734804a262423",
+      "kind": "6c3e6fa6dcf9013882334ecbb437a01eaa3b88ec9709558e2989279dd2f6c1e5",
+      "height": "89d4482973f507a741ef206b5f775f6670e64275386fc92685f19de86e650244",
+      "terrain": "cc8522a121a4947d6347b418f5935731f08f1cdb342c898d2da31509af9d6bcc",
+      "biome": "22a3f0b143d3f549f47ce9f82d2fcd2edc15ad407935b882c24b599c704289b1",
+      "band": "f6826259e3d88f0cdc2bd517fd9eef8475c35879f9881029232d7dac6d447695"
+    }
+  }
+]

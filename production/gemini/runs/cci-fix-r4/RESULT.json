@@ -1,0 +1,27 @@
+{
+  "id": "cci-fix-r4",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 149,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/camera-input.md",
+    "design/gdd/reviews/camera-input-auto-decisions.md",
+    "production/gemini/runs/cci-fix-r4/codex-gpt-6.1-sol.last.txt"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/camera-input.md: True"
+    }
+  ]
+}

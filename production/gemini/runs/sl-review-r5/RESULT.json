@@ -1,0 +1,21 @@
+{
+  "id": "sl-review-r5",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 1,
+      "seconds": 186,
+      "quota_error": true,
+      "ok": false
+    }
+  ],
+  "status": "FALLBACK_TO_CLAUDE",
+  "changed_files": [
+    "production/gemini/runs/sl-review-r5/codex-gpt-6.1-sol.last.txt",
+    "production/gemini/runs/sl-review-r5/review.md",
+    "production/gemini/runs/sl-review-r5/scratch/check_numbers.py"
+  ],
+  "unexpected_changes": [],
+  "checks": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cci-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 321,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/camera-input.md",
+    "design/gdd/reviews/camera-input-auto-decisions.md",
+    "production/gemini/runs/cci-fix-r1/scratch/verify_camera.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/camera-input.md: True"
+    }
+  ]
+}

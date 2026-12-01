@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "written": "2026-12-01",
+  "purpose": "Machine-readable routing table for delegating work to Antigravity CLI (agy). Read by tools/delegate.py. Edit the data here, not the tool.",
+  "sources": {
+    "google_model_guide": "https://aistudio.google.com/docs/choosing-a-model (read 2026-11-30): Hydrogen = fast and cheap, routine coding and parallel subagents; Neon = deeper reasoning, complex software engineering, multi-file refactoring, repo-wide debugging; Carbon = deliberate, long-horizon background runs, deep research, formal proofs, security audits; pick the lowest thinking level that passes the quality bar and raise it before switching to a bigger model; escalate to Carbon when Neon at high or xhigh is stuck; pairing pattern: Carbon or Neon plan a hard problem, Hydrogen implements.",
+    "own_trials": "production/gemini-trial/ (trial 1 data JSON ok; trial 2 terrain generator matched the reference 36 of 36; trial 3 document review: hydrogen-low = false APPROVED, default medium = 5 blocking, carbon-high = 8 blocking including all known ones). Own measurements override the guide where they disagree.",
+    "argon": "gemini-4-argon-* appears in `agy models` but is not documented by Google: not used."
+  },
+  "model_slugs_note": "The slug already contains the effort (for example gemini-4-carbon-high). Effort names: low, medium, high, xhigh (xhigh exists only for Neon and Hydrogen). Orchestrator slugs: gemini-pro-orchestrator (Carbon), gemini-pro-orchestrator-neon, gemini-pro-orchestrator-argon.",
+  "defaults": {
+    "forbidden_read_for_reviews": [
+      "design/gdd/reviews/",
+      "production/gemini/runs/"
+    ],
+    "timeout_minutes": 30,
+    "quota_error_markers": [
+      "quota",
+      "exhausted",
+      "resource_exhausted",
+      "rate limit",
+      "429"
+    ],
+    "on_all_models_failed": "FALLBACK_TO_CLAUDE"
+  },
+  "orchestrator": {
+    "modes": {
+      "claude": {
+        "orchestrator": "Claude (this session)",
+        "when": "Default. Claude plans, writes task files, launches tools/delegate.py, verifies results with scripts and short checks.",
+        "gemini_does": "Every task type in task_types below.",
+        "claude_final_check": "Not needed beyond the normal verification of each run."
+      },
+      "gemini": {
+        "orchestrator_models": [
+          "gemini-pro-orchestrator",
+          "gemini-pro-orchestrator-neon"
+        ],
+        "when": "The owner says the Claude plan usage reached about 80 percent (or sends the usage screenshot).",
+        "gemini_does": "Orchestrates in a separate long session following production/gemini/ORCHESTRATOR.md, delegating to the task types with tools/delegate.py. Normal Gemini models do the work.",
+        "claude_final_check": "A short final check by Claude following production/gemini/FINAL-CHECK.md (scripts and spot checks, no full reads)."
+      },
+      "claude_only": {
+        "when": "The Gemini quota is exhausted, agy is missing, blocked or failing, or the owner says so.",
+        "behaviour": "Claude does the task alone (or with Claude subagents). Never stop the work or wait for Gemini. The 80 percent stop rule of the Claude plan still applies."
+      }
+    },
+    "switch_rule": "Mode changes only on the owner's word (usage is read from the owner's screen) or on a reported agy failure. Record every switch in production/session-state/active.md."
+  },
+  "claude_only_tasks": [
+    "Design decisions and choosing between options for the owner",
+    "Authoring a new design document (GDD) from scratch",
+    "Final approval of a design document (the verdict line of the last independent review is read and spot-checked, never replaced)",
+    "Architecture, the save system, the grid logic, hard bugs and reading images from Google Flow",
+    "Changing project rules (CLAUDE.md, hooks, settings) or anything the owner has reserved"
+  ],
+  "claude_only_exception": "When the orchestrator mode is gemini and the Claude plan is exhausted, a claude_only task waits for the owner unless the owner explicitly allows a Gemini model to do it.",
+  "task_types": {
+    "data-convert": {
+      "description": "Turn tables or lists from a document into a data file (JSON, CSV), or reformat data. No judgement.",
+      "google_basis": "Hydrogen: routine edits and structured extraction.",
+      "model_chain": [
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium"
+      ],
+      "timeout_minutes": 10,
+      "never_models": [],
+      "verify": [
+        "exists",
+        "json_valid",
+        "cmd: a script comparing every value with the source table"
+      ],
+      "claude_check": "Run the comparison script; read nothing else.",
+      "evidence": "Trial 1: 8 terrain types, 5 bands, 4 biomes, all values equal to the document."
+    },
+    "text-bulk": {
+      "description": "Repetitive texts: UI strings, building descriptions, translations, changelog lines.",
+      "google_basis": "Hydrogen: everyday, parallel, cheap.",
+      "model_chain": [
+        "gemini-4-hydrogen-medium",
+        "gemini-4-neon-medium"
+      ],
+      "timeout_minutes": 15,
+      "verify": [
+        "exists",
+        "cmd: format and length check"
+      ],
+      "claude_check": "Read three random items and the format check result.",
+      "evidence": "Not yet trialled."
+    },
+    "variant-copy": {
+      "description": "Create variants of an existing working example (another building or unit model script, another data row set) following the same schema.",
+      "google_basis": "Hydrogen for routine edits; Neon when the variants touch several files.",
+      "model_chain": [
+        "gemini-4-hydrogen-medium",
+        "gemini-4-neon-high"
+      ],
+      "timeout_minutes": 20,
+      "verify": [
+        "exists",
+        "cmd: the project tests or a structural diff against the example"
+      ],
+      "claude_check": "Run the tests; for models, one retained screenshot check by the owner or the lead.",
+      "evidence": "Not yet trialled."
+    },
+    "implement-module": {
+      "description": "Implement a module from a precise written specification with a checkable result (the specification includes worked examples or reference values).",
+      "google_basis": "Neon: complex software engineering and multi-file work.",
+      "model_chain": [
+        "gemini-4-neon-high",
+        "gemini-4-carbon-high"
+      ],
+      "timeout_minutes": 40,
+      "verify": [
+        "exists",
+        "cmd: run the module and compare its output with the reference values or tests"
+      ],
+      "claude_check": "Compare hashes or test results by script; run git status through the tool.",
+      "evidence": "Trial 2: independent terrain generator, 36 of 36 hash checks equal to the reference, about 3 minutes (default model, medium)."
+    },
+    "write-tests": {
+      "description": "Write automated tests from the acceptance criteria of a design document.",
+      "google_basis": "Neon: complex software engineering.",
+      "model_chain": [
+        "gemini-4-neon-high",
+        "gemini-4-carbon-high"
+      ],
+      "timeout_minutes": 40,
+      "verify": [
+        "exists",
+        "cmd: the tests run and pass on the reference implementation, and fail on a deliberately broken one"
+      ],
+      "claude_check": "Run the tests; check that each acceptance criterion number appears in a test name.",
+      "evidence": "Not yet trialled."
+    },
+    "scene-check": {
+      "description": "Check consistency of scene files and scripts (missing references, wrong paths, naming) and report.",
+      "google_basis": "Neon: repo-wide analysis.",
+      "model_chain": [
+        "gemini-4-neon-medium",
+        "gemini-4-neon-high"
+      ],
+      "timeout_minutes": 25,
+      "verify": [
+        "exists",
+        "cmd: each reported path exists"
+      ],
+      "claude_check": "Verify three reported problems by opening the files.",
+      "evidence": "Not yet trialled."
+    },
+    "doc-review": {
+      "description": "Independent review of one design document against its sibling documents (blocking and recommended findings).",
+      "google_basis": "Carbon: deep research and audits; own trial 3 measured it.",
+      "model_chain": [
+        "gemini-4-neon-medium",
+        "gemini-4-carbon-high",
+        "codex:gpt-6.1-sol:low"
+      ],
+      "never_models": [
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-high"
+      ],
+      "timeout_minutes": 40,
+      "forbidden_read": [
+        "design/gdd/reviews/",
+        "production/gemini/runs/"
+      ],
+      "verify": [
+        "exists",
+        "cmd: the verdict line is present and the counts match the lists"
+      ],
+      "claude_check": "Verify every item it calls blocking with one grep or one recomputation; do not re-review the document.",
+      "evidence": "Trial 3: hydrogen-low returned APPROVED with 0 blocking on a document with 3 known blocking items. carbon-high found all 3 plus 2 real new ones (8 blocking). Carbon needs about 20 minutes."
+    },
+    "doc-review-quick": {
+      "description": "Fast first-pass review to catch the obvious blocking problems before a full review.",
+      "google_basis": "Neon at high effort as the middle choice.",
+      "model_chain": [
+        "gemini-4-neon-high"
+      ],
+      "never_models": [
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-high"
+      ],
+      "timeout_minutes": 15,
+      "forbidden_read": [
+        "design/gdd/reviews/",
+        "production/gemini/runs/"
+      ],
+      "verify": [
+        "exists",
+        "cmd: the verdict line is present"
+      ],
+      "claude_check": "A quick review is never the final word: follow it with doc-review before approval.",
+      "evidence": "Trial 3 with the default model at medium: 5 blocking in about 5 minutes, missed 1 of 3 known."
+    },
+    "doc-fix": {
+      "description": "Fix a design document according to a written list of findings (review output). Edits only the named document and its decisions file.",
+      "google_basis": "Neon: multi-section edits that must stay consistent.",
+      "model_chain": [
+        "gemini-4-neon-medium",
+        "gemini-4-neon-high",
+        "codex:gpt-6.1-sol:low"
+      ],
+      "timeout_minutes": 40,
+      "verify": [
+        "exists",
+        "cmd: no placeholder text left, cross-references resolve (grep script)",
+        "then a doc-review by a different run"
+      ],
+      "claude_check": "Read the decisions file only; the next doc-review is the real check.",
+      "evidence": "Not yet trialled (fixers so far were Claude Sonnet agents)."
+    },
+    "deep-audit": {
+      "description": "Long audit across many files: consistency of all design documents, security, dead references.",
+      "google_basis": "Carbon: long-horizon runs, deep research, security audits.",
+      "model_chain": [
+        "gemini-4-carbon-high",
+        "gemini-4-carbon-medium"
+      ],
+      "timeout_minutes": 60,
+      "forbidden_read": [
+        "production/gemini/runs/"
+      ],
+      "verify": [
+        "exists",
+        "cmd: every reported path exists"
+      ],
+      "claude_check": "Verify three reported problems; ignore any claim you cannot verify.",
+      "evidence": "Not yet trialled."
+    },
+    "plan-then-implement": {
+      "description": "Two steps for a hard problem: a planning run, then an implementing run that follows the written plan.",
+      "google_basis": "Pairing pattern from the guide: Carbon or Neon plan, Hydrogen implements.",
+      "steps": [
+        {
+          "type": "plan",
+          "model_chain": [
+            "gemini-4-carbon-high",
+            "gemini-4-neon-xhigh"
+          ],
+          "deliverable": "a written plan file"
+        },
+        {
+          "type": "implement",
+          "model_chain": [
+            "gemini-4-hydrogen-high",
+            "gemini-4-neon-high"
+          ],
+          "deliverable": "the files named in the plan"
+        }
+      ],
+      "timeout_minutes": 60,
+      "verify": [
+        "exists",
+        "cmd: tests"
+      ],
+      "claude_check": "Read the plan (short) and run the tests; hard bugs stay claude_only unless the owner allows.",
+      "evidence": "Not yet trialled."
+    }
+  },
+  "codex_note": "2026-12-01 owner decision: order of use is Gemini (light models first), then Codex (slug codex:<model>:<effort>, effort low or medium to save credits), Claude last and only for hard work. Codex CLI 0.170.0 logged in with ChatGPT, default model gpt-6.1-sol. Codex reliability is declared equal to Gemini by the owner; still verify every result. Credit saving: routine rounds use neon-medium, high only when a round keeps failing."
+}

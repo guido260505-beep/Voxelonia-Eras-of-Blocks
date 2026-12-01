@@ -1,0 +1,33 @@
+{
+  "id": "example-data-convert-001",
+  "type": "data-convert",
+  "attempts": [
+    {
+      "model": "gemini-4-hydrogen-low",
+      "exit": 0,
+      "seconds": 27,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-hydrogen-low",
+  "changed_files": [
+    "production/gemini-trial/terrain-functions.json"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini-trial/terrain-functions.json: True"
+    },
+    {
+      "ok": true,
+      "message": "json_valid production/gemini-trial/terrain-functions.json: True"
+    },
+    {
+      "ok": true,
+      "message": "cmd py production/gemini/examples/check_functions.py: exit 0 ok 15"
+    }
+  ]
+}

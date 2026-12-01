@@ -40,7 +40,13 @@ const STRAW_NOISE_CHANCE: float = 0.2
 const TAIL_START: float = 2.5
 const TAIL_MAX: int = 2
 const TAIL_SKIP_CHANCE: float = 0.3
-const DRY_STRAW_CHANCE: float = 0.5
+## Weathered thatch (art bible, Section 4: the ground is quiet, so the roof must not be a
+## saturated yellow). Rolls below DRY go to dry straw, then GRASS, then the rest is grey.
+const THATCH_DRY_CHANCE: float = 0.5
+const THATCH_GRASS_CHANCE: float = 0.35
+const THATCH_DRY_SHADE: int = 2
+const THATCH_GRASS_SHADE: int = 1
+const THATCH_GREY_SHADE: int = 3
 const GRASS_TUFT_CHANCE: float = 0.03
 const RING_RADII: PackedFloat32Array = [7.0, 11.5, 15.5]
 const RADIAL_START: float = 5.0
@@ -81,6 +87,9 @@ const BANNER_Z0: int = 13
 
 var grid: VoxelGrid
 var _seed: int
+## Cells of the thatch roof. Kept apart from the palette base because the weathered
+## thatch mixes several bases (dry straw, grass, grey), so the base cannot identify it.
+var _thatch: Dictionary = {}
 
 
 ## Builds the hut voxels deterministically for `hut_seed`.
@@ -187,17 +196,23 @@ func _thatch_texture() -> void:
 		# Strands run down the slope: colour varies by angle (strip), not by height,
 		# so the cone reads smooth instead of stepped like a dome.
 		var streak: int = int(_h01("streak", _strip_of(d.angle())) * 3.0) - 1
-		var sh: int = THATCH_SHADE + streak
+		var noise: int = 0
 		if grid.rng.randf() < STRAW_NOISE_CHANCE:
-			sh += grid.rng.randi_range(-1, 1)
-		var base: int = VoxelPalette.Base.STRAW
+			noise = grid.rng.randi_range(-1, 1)
+		var base: int = VoxelPalette.Base.STONE
+		var sh: int = THATCH_GREY_SHADE + streak + noise
 		var roll: float = grid.rng.randf()
-		if roll < DRY_STRAW_CHANCE:
+		if roll < THATCH_DRY_CHANCE:
 			base = VoxelPalette.Base.STRAW_DRY
+			sh = THATCH_DRY_SHADE + streak + noise
+		elif roll < THATCH_DRY_CHANCE + THATCH_GRASS_CHANCE:
+			base = VoxelPalette.Base.GRASS
+			sh = THATCH_GRASS_SHADE + streak + noise
 		elif roll > 1.0 - GRASS_TUFT_CHANCE:
 			base = VoxelPalette.Base.GRASS
 			sh = VoxelPalette.SHADE_BASE - 1
 		grid.set_voxel(p, base, sh, 0)
+		_thatch[p] = true
 
 
 func _wall() -> void:
@@ -234,7 +249,7 @@ func _wall() -> void:
 func _put_stone(x: int, y: int, z: int, bucket: int) -> void:
 	var row: int = (z - 1 + (bucket % 2)) / 2
 	if _h01("moss", bucket, row) > MOSS_CHANCE:
-		_put(x, y, z, VoxelPalette.Base.GREEN, 2)
+		_put(x, y, z, VoxelPalette.Base.GRASS, 2)
 	else:
 		_put(x, y, z, VoxelPalette.Base.STONE, 1 + int(_h01("stone", bucket, row) * 4.0))
 
@@ -256,7 +271,7 @@ func _posts() -> void:
 func _door() -> void:
 	for p: Vector3i in grid.cells.keys():
 		var d: Vector2 = _offset(p.x, p.y)
-		var is_straw: bool = VoxelPalette.base_of(grid.cells[p]) == VoxelPalette.Base.STRAW
+		var is_straw: bool = _thatch.has(p)
 		if d.y < DOOR_FRONT_Y and absf(d.x) < DOOR_HALF_WIDTH and p.z >= 1 \
 				and p.z < DOOR_HEIGHT + 1 and not is_straw:
 			grid.erase(p)

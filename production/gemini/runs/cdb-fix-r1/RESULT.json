@@ -1,0 +1,31 @@
+{
+  "id": "cdb-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-high",
+      "exit": 0,
+      "seconds": 659,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-high",
+  "changed_files": [
+    "design/gdd/content-database.md",
+    "design/gdd/reviews/content-database-auto-decisions.md",
+    "production/gemini/runs/cdb-fix-r1/scratch/verify_fixtures.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/content-database.md: True"
+    },
+    {
+      "ok": true,
+      "message": "cmd py production/gemini/tasks/check_cdb_fix.py: exit 0 sanity ok"
+    }
+  ]
+}

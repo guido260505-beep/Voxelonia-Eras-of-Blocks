@@ -1,0 +1,28 @@
+{
+  "id": "cci-review-r3b",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 226,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "production/gemini/runs/cci-review-r3b/codex-gpt-6.1-sol.last.txt",
+    "production/gemini/runs/cci-review-r3b/review.md",
+    "production/gemini/runs/cci-review-r3b/scratch/camera_ref.py",
+    "production/gemini/runs/cci-review-r3b/scratch/check.py"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/cci-review-r3b/review.md: True"
+    }
+  ]
+}
