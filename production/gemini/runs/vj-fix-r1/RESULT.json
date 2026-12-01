@@ -1,0 +1,26 @@
+{
+  "id": "vj-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 257,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/villager-jobs-auto-decisions.md",
+    "design/gdd/villager-jobs.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/villager-jobs.md: True"
+    }
+  ]
+}

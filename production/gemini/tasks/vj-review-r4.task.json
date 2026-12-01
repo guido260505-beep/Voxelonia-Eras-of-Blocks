@@ -1,0 +1,27 @@
+{
+ "id": "vj-review-r4",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/villager-jobs.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Check especially the claims about Simulation Core (Core Rules 1, 3, 4, 5, 7, 8, 11), Pathfinding and Movement (Core Rules 2, 5, 6, 9, 10, the movement record and the route request), Selection and Commands (Core Rules 7, 11, 12, the command catalog, the idle notion, select_idle), Resources and Goods (Core Rule 5 and its Interactions row for Villager Jobs), Save/Load (Core Rule 7 validation), Time Controls, Content Database villager tuning, the prototype files src/sim/types.ts and src/sim/systems/gathering.ts and work.ts, the numeric examples (the route service wait, 1000 villagers and 64 per tick), the tick-order slot indices and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/villager-jobs.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/sim/types.ts",
+  "src/sim/systems/gathering.ts",
+  "src/sim/systems/work.ts"
+ ],
+ "deliverables": [
+  "production/gemini/runs/vj-review-r4/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/vj-review-r4/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/vj-review-r4/review.md"
+  }
+ ]
+}
