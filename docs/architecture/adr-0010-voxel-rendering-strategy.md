@@ -13,7 +13,7 @@ Accepted
 Claude (author, autonomous mode); accepted by the owner on 2026-12-02. Measurement gate passed (spike 2026-12-02).
 
 ## Summary
-The world is built from 0.1 m cubes (16 per tile) and the game must show about 1,000 units at 60 fps; the index flags 8 to 19 draw calls per unit as a high risk. We decide: static chunked `ArrayMesh` for the ground, one cached merged mesh per building model and rotation, units drawn as batched `MultiMesh` per model once the count nears 1,000 (the 2026-12-02 spike found both modes fit 16.6 ms on a stress machine, MultiMesh with the larger margin) and from shared part meshes below that, one shared 144-colour material set and vertex-colour ambient occlusion. (Architecture document: ADR-A10.)
+The world is built from 0.1 m cubes (16 per tile) and the game must show about 1,000 units at 60 fps; the index flags 8 to 19 draw calls per unit as a high risk. We decide: static chunked `ArrayMesh` for the ground, one cached merged mesh per building model and rotation, units drawn as batched `MultiMesh` per part kind once the count nears 1,000 (the 2026-12-02 spike found both modes fit 16.6 ms on a stress machine, MultiMesh with the larger margin) and from shared part meshes below that, one shared 144-colour material set and vertex-colour ambient occlusion. (Architecture document: ADR-A10.)
 
 ## Engine Compatibility
 
