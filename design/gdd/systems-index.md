@@ -45,7 +45,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 14 | Resources & Goods (inferred) | Economy | MVP | Approved | design/gdd/resources-goods.md | Simulation Core, Content Database |
 | 15 | Production & Recipes | Economy | Vertical Slice | Not Started | — | Workplaces & Assigned Workers, Resources & Goods, Content Database |
 | 16 | Transport & Automation | Economy | Alpha | Not Started | — | Pathfinding & Movement, Resources & Goods, Production & Recipes |
-| 17 | Era Progression | Progression | MVP | Not Started | — | Construction, Resources & Goods, Content Database |
+| 17 | Era Progression | Progression | MVP | Approved | design/gdd/era-progression.md | Construction, Resources & Goods, Content Database |
 | 18 | Content Database (inferred) | Progression | MVP | Approved | design/gdd/content-database.md | — |
 | 19 | Rival Village AI | Gameplay | Vertical Slice | Not Started | — | Simulation Core, Selection & Commands, Era Progression |
 | 20 | Combat | Gameplay | Vertical Slice | Not Started | — | Villager Jobs, Rival Village AI, Terrain, Biomes & Modifiers |
@@ -199,10 +199,10 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 17 |
-| Design docs reviewed | 17 |
-| Design docs approved | 17 |
-| MVP systems designed | 17/20 |
+| Design docs started | 18 |
+| Design docs reviewed | 18 |
+| Design docs approved | 18 |
+| MVP systems designed | 18/20 |
 | Vertical Slice systems designed | 0/5 |
 
 ---
