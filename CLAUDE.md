@@ -52,6 +52,25 @@ through files. Full rules, measured results and the routing table are in `produc
 - **During a delegate run** do not edit any repository file and do not start a second run: the tool
   compares the whole repository before and after.
 
+## Review loop: a feature is finished only when its review says APPROVED — decided 2026-12-02
+Every deliverable that has a check made for it by a skill (`/ux-review`, `/design-review`,
+`/review-all-gdds`, `/architecture-review`, the ADR and test-setup checks, and any similar one) follows
+this loop, in the CCGS flow, before the next feature starts:
+1. Write the feature, then run its review.
+2. Fix every **blocking** finding (anything that is not optional) and review again. Repeat until the
+   verdict is **APPROVED with zero blocking items**. Advisory items are listed, never silently dropped,
+   but they do not hold the loop.
+3. Do not move to the next feature, step or gate while the latest verdict is NEEDS REVISION, NOT ASSESSED
+   or MAJOR REVISION NEEDED. A verdict is judged on the file as it is after the fixes, not on the fixes made.
+4. **Independent reviewers:** wherever possible, the review is also run by another model (Gemini, Codex /
+   ChatGPT) through `py tools/delegate.py run <task file>` (task type `doc-review`, with the skill's file as
+   the standard), and the Claude review is checked against it. A different model never sees the author's
+   reasoning, only the files. The loop ends when the skill's own review and the independent review are both
+   APPROVED with no blocking items. Verify every blocking item an external model reports with one grep or
+   recomputation before acting on it (`production/gemini/` rules).
+5. Cap: if one review loop passes 5 rounds without APPROVED, stop and tell the owner what keeps failing.
+6. Record each round (verdict and counts) in `production/session-state/active.md`.
+
 ## Keeping the PC awake
 PowerToys Awake is switched on while Claude works and released at the end (`tools/awake.ps1`, hooks in
 the user-level Claude Code settings, always with an expiry). Details and removal: `production/AWAKE.md`.
