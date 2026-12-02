@@ -1,0 +1,1 @@
+# Shared test helpers: make_sim(fixture), run_ticks(sim, n), assert_same_hash(a, b) (ADR-0016)
