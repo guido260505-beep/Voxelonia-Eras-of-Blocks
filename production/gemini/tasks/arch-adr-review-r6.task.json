@@ -1,0 +1,25 @@
+{
+ "id": "arch-adr-review-r6",
+ "type": "doc-review",
+ "instruction": "Act as an independent reviewer of architecture documents after a performance spike and a design amendment. Read docs/architecture/architecture-review-2026-12-02-r2.md (a previous review that found 5 blocking issues: B1 pending search records and occupancy_version missing from the export order and hash stream; B2 scratch arrays of suspended searches unbounded; B3 ten stale TRs and no TRs for the new rules; B4 ADR-0012 vs design/gdd/save-load.md conflicts on the .bak lifecycle and hash encoding, spike findings only in a note; B5 owner laptop wrongly called the reference machine). They were just fixed. Verify each is really fixed and look for NEW problems: (1) ADR-0003 Decision 6 to 8 export order, ADR-0006 hash stream, ADR-0012 state shape, design/gdd/save-load.md Rules 1, 2, 5, 7, 12 and AC 6 and 18, the control manifest and docs/architecture/tr-registry.yaml must agree exactly (field order, counts before tables, encodings: hash as 16 lowercase hex digits, route_goal coding tile_index / MAP_SIZE^2 + id / -1); (2) ADR-0015 Decision 5 to 5d and 6, design/gdd/pathfinding-movement.md Core Rule 13 and design/gdd/villager-jobs.md must agree on MAX_PARTIAL_SEARCHES = 4, the skip-start rule and the pool; (3) ADR-0017 Hardware Tiers and every spike note/evidence file must call the laptop a stress check below Minimum, never the reference machine; (4) the Spike Results of ADRs 0003, 0010, 0012 and the evidence file production/qa/evidence/perf-spike-m1-2026-12-02.md: numbers consistent with each other (0.96/1.90 ms records, 12.05/14.70 ms parts, 3.85/6.82 ms MultiMesh, 65.7 ms worst A*); (5) docs/architecture/tr-registry.yaml is valid YAML-like with unique ids and the matrix docs/architecture/requirements-traceability.md covers every id; (6) no Status line of 0003, 0010, 0012, 0017 was changed from Proposed. Blocking = contradiction, wrong number, missing item that makes a test unwritable, a stale old rule shown as current. Advisory otherwise; do not inflate. Quote lines with file and section.",
+ "read": [
+  "docs/architecture/",
+  "design/gdd/save-load.md",
+  "design/gdd/pathfinding-movement.md",
+  "design/gdd/villager-jobs.md",
+  "production/qa/evidence/perf-spike-m1-2026-12-02.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/arch-adr-review-r6/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/arch-adr-review-r6/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/arch-adr-review-r6/review.md"
+  }
+ ]
+}

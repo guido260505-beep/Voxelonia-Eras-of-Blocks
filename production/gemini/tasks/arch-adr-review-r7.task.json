@@ -1,0 +1,25 @@
+{
+ "id": "arch-adr-review-r7",
+ "type": "doc-review",
+ "instruction": "ROUND 7. Round 6 found 3 blocking issues (see production/gemini/runs/arch-adr-review-r6/review.md): same-tick repeat pass versus skip for this tick for MAX_PARTIAL_SEARCHES (ADR-0015 Decision 5d vs the GDDs), stale scratch-array ownership in pathfinding Core Rule 13, stale 20,000 row in requirements-traceability.md; plus 5 advisories. Confirm they are fixed. Recompute the AC 23 example of design/gdd/pathfinding-movement.md (records A to D of 50 expansions each, E of 300, budget 400, 4 slots). Check that every row of docs/architecture/requirements-traceability.md equals its TR text in docs/architecture/tr-registry.yaml for all revised or new TRs and that counts add up to 248. Then repeat the full review: ADR-0003 Decisions 6 to 8, ADR-0006, ADR-0012, ADR-0015 Decisions 5 to 6, ADR-0017, design/gdd/save-load.md, pathfinding-movement.md, villager-jobs.md, the control manifest and the registry must agree exactly; the owner laptop is a stress check below Minimum, never the reference machine; Status of ADR 0003, 0010, 0012, 0017 still Proposed. Blocking = contradiction, wrong number, stale old rule shown as current, missing item that makes a test unwritable. Advisory otherwise; do not inflate. Quote lines with file and section.",
+ "read": [
+  "docs/architecture/",
+  "design/gdd/save-load.md",
+  "design/gdd/pathfinding-movement.md",
+  "design/gdd/villager-jobs.md",
+  "production/qa/evidence/perf-spike-m1-2026-12-02.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/arch-adr-review-r7/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/arch-adr-review-r7/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/arch-adr-review-r7/review.md"
+  }
+ ]
+}

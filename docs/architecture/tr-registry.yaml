@@ -44,9 +44,9 @@ requirements:
 - id: TR-simulation-core-001
   system: simulation-core
   gdd: design/gdd/simulation-core.md
-  requirement: "Simulation Core shall own the complete plain-data state, including seed, tick, generator state, next entity id, factions, villagers, nodes, buildings and command queue, while other systems own logic over slices of that state."
+  requirement: "Simulation Core shall own the complete plain-data state, including seed, tick, generator state, next entity id, factions, villagers (with their movement records), nodes, buildings, the command queue, the pending route-search records and the occupancy version, while other systems own logic over slices of that state."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-simulation-core-002
   system: simulation-core
@@ -121,7 +121,14 @@ requirements:
 - id: TR-simulation-core-012
   system: simulation-core
   gdd: design/gdd/simulation-core.md
-  requirement: "Headless tests shall compare hashes across batching and replay, and profiling shall record mean and p99 tick cost for 1,000 villagers against the provisional 4 ms ceiling; GAP: reference hardware is unresolved."
+  requirement: "Headless tests shall compare hashes across batching and replay, and profiling shall record mean and p99 tick cost for 1,000 villagers against the provisional 4 ms ceiling, checked on the Recommended tier of ADR-0017 (the owner laptop is a stress check)."
+  created: 2026-12-02
+  revised: "2026-12-02"
+  status: active
+- id: TR-simulation-core-013
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "The export and hash order shall place `occupancy_version` right after `next_id` in the scalar header and the pending search records, ascending by villager id, after the villager table and before the command queue; the search heap and scratch arrays shall never be saved or hashed."
   created: 2026-12-02
   revised: ""
   status: active
@@ -590,9 +597,9 @@ requirements:
 - id: TR-pathfinding-movement-007
   system: pathfinding-movement
   gdd: design/gdd/pathfinding-movement.md
-  requirement: "Every movement tick shall check only `path[0]` for blocking and synchronously replan once, continuing that tick on success or setting `blocked`/`unreachable` on failure."
+  requirement: "Every movement tick shall check only `path[0]` for blocking and request one replan as a class-1 search record; the unit stands still while the search is pending and walks the new route from the next tick, or is stopped with `blocked` or `unreachable` when the search ends."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-pathfinding-movement-008
   system: pathfinding-movement
@@ -604,9 +611,9 @@ requirements:
 - id: TR-pathfinding-movement-009
   system: pathfinding-movement
   gdd: design/gdd/pathfinding-movement.md
-  requirement: "`move` validation shall preserve the stated refusal order `target gone`, `not owner`, `not walkable`, `blocked`, `unreachable` and leave state unchanged on refusal."
+  requirement: "`move` validation shall run the immediate checks `target gone`, `not owner`, `not walkable`, `blocked` in that order and change nothing on refusal; `unreachable` is not answered at the command but arrives as `result = unreachable` when the sliced search ends (an empty stand-next-to goal set is `unreachable` at once)."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-pathfinding-movement-010
   system: pathfinding-movement
@@ -625,7 +632,35 @@ requirements:
 - id: TR-pathfinding-movement-012
   system: pathfinding-movement
   gdd: design/gdd/pathfinding-movement.md
-  requirement: "A search shall expand at most 16,384 tiles on the M1 map and target provisional p99 5 ms; GAP: reconcile this with the 4 ms whole-tick budget and identify reference hardware."
+  requirement: "A search shall expand at most 16,384 tiles on the M1 map, and the per-tick search service (400 expansions, about 1.5 ms, provisional) shall fit inside the 4 ms whole-tick budget, measured on the Recommended tier; the old 5 ms single-search ceiling no longer applies."
+  created: 2026-12-02
+  revised: "2026-12-02"
+  status: active
+- id: TR-pathfinding-movement-013
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Route requests shall be served by one search service per tick in the `jobs` slot that spends at most `ROUTE_BUDGET_EXPANSIONS` (400, provisional) expansions counted in expansions never milliseconds, in class order (replan, command, automatic) then `(requested_at, villager_id)`, with a 16,384-expansion cap per search and at most 41 ticks to answer `unreachable`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-014
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "A partly done search whose `started_version` differs from `occupancy_version` at its next service visit shall restart from zero, in an uninterrupted and in a loaded game alike, and `occupancy_version` shall rise by exactly 1 on every walkability or occupancy change."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-015
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "A unit with a pending search record shall keep its tile and not walk (activity `idle`), and a command or automatic route request shall clear its movement record before the wait while a replan leaves the old `path` untouched."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-016
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "At most `MAX_PARTIAL_SEARCHES` (4, provisional, 1 to 16) search records shall be partly done at once, using a pool of that many scratch slots allocated once; the service shall skip starting a record while the pool is full and a restart shall keep its slot (ADR-0015 Decision 5d)."
   created: 2026-12-02
   revised: ""
   status: active
@@ -856,9 +891,9 @@ requirements:
 - id: TR-save-load-009
   system: save-load
   gdd: design/gdd/save-load.md
-  requirement: "A successful load shall restore saved jobs and routes, clear events and reset interpolation while a refused load preserves the previous game and adds `player` pause."
+  requirement: "A successful load shall restore saved jobs, movement records, `occupancy_version` and pending search records (replaying the first `expansions_done` expansions of each record whose `started_version` equals `occupancy_version`), clear events and reset interpolation, while a refused load preserves the previous game and adds `player` pause."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-save-load-010
   system: save-load
@@ -877,7 +912,21 @@ requirements:
 - id: TR-save-load-012
   system: save-load
   gdd: design/gdd/save-load.md
-  requirement: "Snapshot export plus hashing shall target provisional p99 50 ms over 20 samples of the bounded 1,000-villager fixture, excluding background work; GAP: reference hardware and sub-frame target profiling remain pending."
+  requirement: "Snapshot export plus hashing shall target provisional p99 50 ms over 20 samples of the bounded 1,000-villager fixture, excluding background work, checked on the Recommended tier of ADR-0017; sub-frame target profiling remains pending."
+  created: 2026-12-02
+  revised: "2026-12-02"
+  status: active
+- id: TR-save-load-013
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "The save shall hold `occupancy_version` and the pending search records as `(villager, route_goal, class, requested_at, expansions_done, started_version)` in the fixed export order, and a loaded game with the same commands shall hash equal to an uninterrupted game at every tick."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-014
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "A load shall be refused for any invalid pending record or version (unknown villager, `class` outside 1 to 3, bad `requested_at`, `expansions_done` or `started_version`, invalid `route_goal`, duplicate record, replay ending early, more than `MAX_PARTIAL_SEARCHES` partly done records) with the running state unchanged."
   created: 2026-12-02
   revised: ""
   status: active
@@ -1024,28 +1073,35 @@ requirements:
 - id: TR-villager-jobs-009
   system: villager-jobs
   gdd: design/gdd/villager-jobs.md
-  requirement: "Command routes and blocked-path replans shall remain synchronous outside the automatic-route budget, while owner-loop trips call `queue_route(villager, route_goal)`."
+  requirement: "Command routes, blocked-path replans and queued automatic trips shall all be sliced search records served by one service per tick in the `jobs` slot in class order (replan, command, automatic); owner-loop trips call `queue_route(villager, route_goal)` and `unreachable` or `blocked` arrive when the search ends."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-villager-jobs-010
   system: villager-jobs
   gdd: design/gdd/villager-jobs.md
-  requirement: "Automatic route service shall reconstruct its queue from saved fields ordered by `(requested_at, villager_id)` and clear stale movement immediately when a request is queued."
+  requirement: "Automatic route requests shall be saved as pending search records `(villager, route_goal, class, requested_at, expansions_done, started_version)`, served by class and then by `(requested_at, villager_id)`, and `queue_route` shall clear stale movement immediately when a request is queued."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-villager-jobs-011
   system: villager-jobs
   gdd: design/gdd/villager-jobs.md
-  requirement: "`ROUTE_BUDGET_EXPANSIONS` shall default to 20,000, start searches only below the used budget and finish each started search, allowing at most 36,383 M1 expansions in a service tick."
+  requirement: "`ROUTE_BUDGET_EXPANSIONS` shall default to 400 expansions per tick, spent by one sliced search service that suspends and resumes searches (revised 2026-12-02 from 20,000 after the spike)."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-villager-jobs-012
   system: villager-jobs
   gdd: design/gdd/villager-jobs.md
-  requirement: "Stub-owner tests shall verify route ordering, save continuation and derived activities, with 1,000-villager profiling measured against the whole-tick ceiling; GAP: route wall-clock budgets require reconciliation."
+  requirement: "Stub-owner tests shall verify route ordering, save continuation and derived activities, with the 1,000-villager burst (1,000 requests of 300 expansions take 750 ticks at 400 per tick) profiled against the 4 ms whole-tick ceiling on the Recommended tier."
+  created: 2026-12-02
+  revised: "2026-12-02"
+  status: active
+- id: TR-villager-jobs-013
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "A villager's job `route_goal` and `requested_at` shall be non-none, with equal values, exactly when a class-3 pending search record exists for it; a disagreement refuses the load."
   created: 2026-12-02
   revised: ""
   status: active
@@ -1066,9 +1122,9 @@ requirements:
 - id: TR-gathering-carrying-003
   system: gathering-carrying
   gdd: design/gdd/gathering-carrying.md
-  requirement: "`gather` `{units, node}` shall preserve refusal ordering and repeated-job no-ops, compute initial routes synchronously and avoid restarting existing work."
+  requirement: "`gather` `{units, node}` shall preserve refusal ordering and repeated-job no-ops, request the first route as a command-class search record served in the `jobs` slot (the path is set that tick if the first slice finishes it; `unreachable` arrives when the search ends and ends the job) and avoid restarting existing work."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-gathering-carrying-004
   system: gathering-carrying
@@ -1255,9 +1311,9 @@ requirements:
 - id: TR-construction-006
   system: construction
   gdd: design/gdd/construction.md
-  requirement: "The `build` job shall use target site and phases `to_site`/`building`, preserve repeated-order no-ops and acquire the first route synchronously through the effect owner."
+  requirement: "The `build` job shall use target site and phases `to_site`/`building`, preserve repeated-order no-ops and request the first route as a command-class search record served in the `jobs` slot, with `unreachable` ending the job when the search ends."
   created: 2026-12-02
-  revised: ""
+  revised: "2026-12-02"
   status: active
 - id: TR-construction-007
   system: construction

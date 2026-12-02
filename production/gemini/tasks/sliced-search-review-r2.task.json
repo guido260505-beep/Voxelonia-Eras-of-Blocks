@@ -1,0 +1,25 @@
+{
+ "id": "sliced-search-review-r2",
+ "type": "doc-review",
+ "instruction": "Act as an independent reviewer of two GDDs that were just amended to match docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md (read its Decision items 4, 5, 5a, 5b, 5c and the Implementation Guidelines). The decision: route searches are time-sliced; one service per tick in the jobs slot spends at most ROUTE_BUDGET_EXPANSIONS = 400 expansions (counted in expansions, never milliseconds), serving records by class (blocked-path replan, command, automatic) then (requested_at, villager_id); unfinished searches continue next tick; the per-search cap of 16,384 stays; pending units stand still; pending searches are saved as (villager, route_goal, class, requested_at, expansions_done) and replayed on load. Review design/gdd/pathfinding-movement.md and design/gdd/villager-jobs.md for: (1) any leftover statement of the old rules or numbers (20,000 budget, 36,383 bound, 5 ms per-search ceiling, 'a started search always finishes', synchronous command routes finishing in step (b)) that is not an explicit note that it was removed; (2) internal contradictions between the two GDDs and with the ADR (names, numbers, slot order, who owns which field); (3) recompute every worked example and formula that involves the budget (400 per tick, searches of 300 expansions: finishing tick T+ceil(300k/400); burst of 1,000 villagers = 750 ticks; 16,384/400 = 41 ticks; 400 x 3.85 microseconds = 1.54 ms) and report any arithmetic error; (4) acceptance criteria that cannot be tested as written or no longer match the rules; (5) missing edge cases (pending search plus new order, target removed, save/load, group move, determinism). Blocking = a contradiction, a wrong number, an untestable or wrong acceptance criterion, a leftover old rule presented as current, or a rule that breaks determinism. Everything else is advisory; do not inflate. Be concrete: quote the lines and give the file and section. ROUND 2 additions: the amended design adds an integer occupancy_version (saved, hashed, +1 on every tile walkability/occupancy change) and a started_version per search record; a partly done search whose started_version differs restarts from zero at its next service visit in every run; the record is saved as (villager, route_goal, class, requested_at, expansions_done, started_version) and replayed on load only when versions match. Any refused search ends in step 2 of the jobs slot, where the service sets result and calls end_job. Check these new rules for determinism holes, contradictions with each other and with ADR-0015 (Decision 5 to 5c), and untestable ACs. The previous round found 5 blocking issues (replay under changed occupancy, a leftover result != none save rule, impossible movement-slot unreachable fixture and step order, AC 23 workplace release, a Villager Jobs dependency stated two ways); confirm they are really fixed.",
+ "read": [
+  "design/gdd/pathfinding-movement.md",
+  "design/gdd/villager-jobs.md",
+  "docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md",
+  "docs/architecture/adr-0008-simulation-tick-and-time.md",
+  "docs/architecture/adr-0017-performance-envelope.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/sliced-search-review-r2/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/sliced-search-review-r2/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/sliced-search-review-r2/review.md"
+  }
+ ]
+}

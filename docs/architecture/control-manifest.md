@@ -4,7 +4,7 @@
 > **Last Updated**: 2026-12-02
 > **Manifest Version**: 2026-12-02
 > **ADRs Covered**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0013, ADR-0014, ADR-0015, ADR-0016, ADR-0018
-> **ADRs Left Out (not Accepted)**: ADR-0003 entity and state storage (Proposed, needs the performance spike), ADR-0010 voxel rendering strategy (Proposed, spike), ADR-0012 save format, IO and threading (Proposed, rename test), ADR-0017 performance envelope (Proposed, needs the reference machine). Rules from these four ADRs are NOT in this manifest; regenerate it when each is Accepted.
+> **ADRs Left Out (not Accepted)**: ADR-0003 entity and state storage (Proposed, spike done, waits for the owner), ADR-0010 voxel rendering strategy (Proposed, spike done, waits for the owner), ADR-0012 save format, IO and threading (Proposed, rename test done; waits for ADR-0003 and the owner), ADR-0017 performance envelope (Proposed, rows still to be measured on the Recommended tier). Rules from these four ADRs are NOT in this manifest; regenerate it when each is Accepted.
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` is the date this manifest was generated. Stories embed it when they are written, and `/story-readiness` compares a story's version with this one to find stories written against old rules. It always equals `Last Updated`.
@@ -53,11 +53,11 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **`clear_events()` is called by the frame driver once per frame before ticks. Rival AI and later network peers call the same `submit`.** — source: ADR-0005
 
 **State hash (ADR-0006)**
-- **State hash is FNV-1a 64-bit (offset basis `0xcbf29ce484222325`, prime `0x100000001b3`) over a canonical stream: each integer field as 8 bytes little-endian in export order (header, factions, nodes, buildings, villagers, queue); strings as UTF-8 bytes preceded by their length.** — source: ADR-0006
+- **State hash is FNV-1a 64-bit (offset basis `0xcbf29ce484222325`, prime `0x100000001b3`) over a canonical stream: each integer as 8 bytes little-endian in this fixed order: the five header integers `seed`, `tick`, `rng_state`, `next_id`, `occupancy_version`; then the tables factions, nodes, buildings, villagers (each row ends with its movement record `dest`, `path` length and tiles, `result`), pending search records (ascending by villager id, six integers `(villager, route_goal, class, requested_at, expansions_done, started_version)` each) and the command queue; every table is preceded by its row count; `none` is -1; strings as UTF-8 bytes preceded by their length.** — source: ADR-0006
 - **The state hash is a signed 64-bit `int`; tests print it as unsigned hex. `hash32(x, y, z, seed)` is exactly as World & Map Generation defines it (32-bit masked), pinned by golden values.** — source: ADR-0006
 - **Verify in a unit test that GDScript 64-bit signed int multiplication wraps modulo 2^64 and gives the published FNV-1a test vectors; if it does not, use two 32-bit halves.** — source: ADR-0006 (Engine Compatibility)
-- **World hash is the same stream without `tick` and the command queue. `content_version` is FNV-1a 64 over the canonical ordered JSON-normalised content tables, computed at load.** — source: ADR-0006
-- **Use the same canonical writer for hashing and for save export field order; hash only fields the GDDs mark as saved and hashed.** — source: ADR-0006
+- **World hash is the same stream without `tick` and the command queue (the pending search records and `occupancy_version` are included). `content_version` is FNV-1a 64 over the canonical ordered JSON-normalised content tables, computed at load.** — source: ADR-0006
+- **Use the same canonical writer for hashing and for save export field order; hash only fields the GDDs mark as saved and hashed. The search heap, scratch arrays and generation stamps are never hashed or saved. A golden-hash test pins a state with at least two pending records.** — source: ADR-0006
 
 **Content data (ADR-0007)**
 - **Content is JSON, one file per table, in `data/content/` (`resources`, `nodes`, `buildings`, `eras`, `villager`, `start`, `terrain_types`, `biomes`, `altitude_bands`, `climate_bands`, `terrain_rules`, `map_params`). Each file is `{ "rows": [...] }`, or a single object for single-row tables.** — source: ADR-0007
@@ -111,7 +111,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Ticks per frame**: at most `MAX_TICKS_PER_FRAME` = 8 (3x speed); the backlog is discarded beyond it — source: ADR-0008
 - **Command queue**: at most 4,096 queued commands — source: ADR-0005
 - **State hash and save export**: linear in state size; inside the 50 ms save snapshot budget with the export (provisional, ADR-0017 not yet Accepted) — source: ADR-0006
-- **Profiling tests** record mean and p99 and are advisory until the reference machine is named — source: ADR-0016
+- **Profiling tests** record mean and p99 and are advisory until ADR-0017 is Accepted; budgets are checked on the Recommended tier (ADR-0017 Hardware Tiers), the owner laptop is only a stress check — source: ADR-0016
 
 ---
 
@@ -137,9 +137,10 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 **Pathfinding (ADR-0015)**
 - **A* on integer arrays (`PackedInt32Array` for `g`, parent, open flag); Manhattan heuristic; entering cost from `move_cost_pct_from`; expansion order N, W, E, S; parent replaced only on strictly lower cost.** — source: ADR-0015
 - **The open list is a binary heap with the key `(f, h, tile_index)` packed into one integer.** — source: ADR-0015
-- **A single search expands at most 16,384 tiles, then returns `unreachable`. `queue_route` requests are served in the `jobs` slot ordered by `(requested_at, villager_id)` until `ROUTE_BUDGET_EXPANSIONS` (20,000) is used; a started search always finishes.** — source: ADR-0015
+- **A single search expands at most 16,384 tiles, then returns `unreachable`. Searches are sliced: one service per tick in the `jobs` slot spends at most `ROUTE_BUDGET_EXPANSIONS` (400) expansions, counted in expansions never milliseconds, ordered by class (replan, command, automatic) then `(requested_at, villager_id)`; an unfinished search continues next tick, restarts from zero if `occupancy_version` changed, and is saved with `expansions_done` and `started_version`.** — source: ADR-0015
+- **At most `MAX_PARTIAL_SEARCHES` (4, provisional, safe range 1 to 16) records may be partly done (`expansions_done > 0`) at once. A pool of that many scratch slots is allocated once; the service skips starting a new record while the pool is full and keeps spending the budget on partly done records in order; a slot is freed when its record ends or is cancelled; a restart on an `occupancy_version` change keeps the slot. A loaded state with more partly done records than the bound is refused.** — source: ADR-0015
 - **Multi-goal (stand-next-to) searches seed a goal set; own-tile and off-centre cases follow the GDD rules.** — source: ADR-0015
-- **Scratch arrays are allocated once and cleared by a generation counter. Identical inputs must give identical paths on any machine; replan at most once per blocked step.** — source: ADR-0015
+- **Scratch arrays belong to the pool slots (not to records), are allocated once and cleared by a per-slot generation counter. Identical inputs must give identical paths on any machine; replan at most once per blocked step.** — source: ADR-0015
 
 **Procedural model scripts (ADR-0018)**
 - **`present/render/models/` holds one script per model with `static func build(seed: int) -> VoxelModel`; a registry maps content id (and unit kind) to its build function. An unknown id asserts in test builds and returns the placeholder elsewhere.** — source: ADR-0018
@@ -157,13 +158,13 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never use `event.device == 0` to detect mouse or keyboard** — Godot 4.7 no longer reports device 0 for them — source: ADR-0013, engine reference
 - **Never rely on per-node `_unhandled_input` alone for priority** — priority must be explicit — source: ADR-0013
 - **Never use `NavigationServer` or `AStarGrid2D`** — tie-breaking and costs would not match the GDD — source: ADR-0015
-- **Never allocate arrays per search, and never use flow fields or hierarchical pathfinding unless measurements demand it** — source: ADR-0015
+- **Never allocate arrays per search or per record, never exceed `MAX_PARTIAL_SEARCHES` partly done searches, and never use flow fields or hierarchical pathfinding unless measurements demand it** — source: ADR-0015
 - **Never import 3D models (glTF from AI image-to-3D) or hand-authored `.vox` files for world models** — project art direction; code-first approach decided by the owner — source: ADR-0018
 - **Never keep nodes in model scripts** — they must run headless — source: ADR-0018
 
 ### Performance Guardrails
 
-- **A* search**: at most 16,384 expansions per search; route service at most 20,000 expansions per tick — source: ADR-0015
+- **A* search**: at most 16,384 expansions per search; route service at most 400 expansions per tick (about 1.5 ms, measured on a stress machine below the Minimum tier), at most 4 partly done searches and about 3 MB of scratch arrays (4 slots); load-time replay at most about 0.25 s — source: ADR-0015
 - **Picking** runs only on input frames; the snapshot is built every frame — source: ADR-0011
 - **Models** are built once and cached — source: ADR-0018
 
@@ -220,7 +221,7 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 | Element | Convention seen in the ADRs | Example | Source |
 |---------|-----------|---------|--------|
 | Classes | PascalCase | `TimeControls`, `VoxelModel`, `DrawSnapshot` | ADR-0008, ADR-0011, ADR-0018 |
-| Variables and functions | snake_case | `frame_events`, `find_route` | ADR-0005, ADR-0015 |
+| Variables and functions | snake_case | `frame_events`, `queue_route` | ADR-0005, ADR-0015 |
 | Constants | UPPER_SNAKE_CASE | `TICK_SLOTS`, `MAX_TICKS_PER_FRAME` | ADR-0004, ADR-0008 |
 | Files | snake_case `.gd` | `frame_driver.gd`, `slots.gd` | ADR-0004, ADR-0008 |
 | Signals (presentation only) | not set; use snake_case | `selection_changed` | none (never a signal for simulation facts, ADR-0005) |
@@ -228,7 +229,7 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 
 ### Performance Budgets
 
-Not set in `project.yaml` or technical preferences. The Proposed envelope (ADR-0017: 16.6 ms per frame, 4 ms mean per tick) is NOT yet binding. Binding limits are only those listed per layer above.
+Not set in `project.yaml` or technical preferences. The Proposed envelope (ADR-0017: 16.6 ms per frame, 4 ms mean per tick, checked on the Recommended tier) is NOT yet binding. Binding limits are only those listed per layer above.
 
 ### Approved Libraries / Addons
 - **gdUnit4** — approved for tests — source: ADR-0016 (installed in `addons/gdUnit4`)

@@ -51,8 +51,16 @@ Simulation Core Core Rule 7 and Formulas leave the algorithm to an ADR ("at leas
 
 ## Decision
 
-1. **State hash:** FNV-1a 64-bit (offset basis 0xcbf29ce484222325, prime 0x100000001b3) over a canonical stream: each integer field written as 8 bytes little-endian in the export order (header fields, factions by id, nodes by id, buildings by id, villagers by id, queue by tick then arrival; this order is fixed here and does not depend on the storage layout chosen by ADR-0003) (header, factions, nodes, buildings, villagers, queue). Strings are hashed as UTF-8 bytes preceded by their length. The result is a signed 64-bit `int`; tests print it as unsigned hex.
-2. **World hash:** the same stream without `tick` and the command queue.
+1. **State hash:** FNV-1a 64-bit (offset basis 0xcbf29ce484222325, prime 0x100000001b3) over a canonical stream: each integer written as 8 bytes little-endian (two's complement), strings as UTF-8 bytes preceded by their length (an 8-byte integer). The stream is the export order fixed by ADR-0003 Decision 6, independent of the storage layout, and is exactly this, in this order:
+   1. the five scalar header integers `seed`, `tick`, `rng_state`, `next_id`, `occupancy_version`;
+   2. factions: the row count, then each row by ascending id;
+   3. nodes: the row count, then each row by ascending id;
+   4. buildings: the row count, then each row by ascending id;
+   5. villagers: the row count, then each row by ascending id; each row ends with its movement record: `dest` (tile index, -1 for none), the `path` length, the path tile indices in order, then `result` (0 none, 1 arrived, 2 blocked, 3 unreachable);
+   6. pending search records: the row count, then each record by ascending villager id as six integers `(villager, route_goal, class, requested_at, expansions_done, started_version)`; `route_goal` is a tile as its `tile_index`, an entity as `MAP_SIZE * MAP_SIZE + entity_id`, none as -1;
+   7. command queue: the entry count, then each entry by tick then arrival.
+   Absent values (`none`) are -1. The search heap, scratch arrays and generation stamps are not hashed (a loaded game rebuilds them by replay). The result is a signed 64-bit `int`; tests print it as unsigned hex.
+2. **World hash:** the same stream without `tick` (item 1) and without the command queue (item 7, including its count). The `occupancy_version` and the pending search records are part of the world hash.
 3. **`hash32(x, y, z, seed)`:** exactly as World & Map Generation defines it (32-bit masked); pinned by golden values.
 4. **`content_version`:** FNV-1a 64 over the canonical ordered JSON-normalized content tables (ADR-0007), computed at load.
 5. FNV-1a is not cryptographic and does not need to be: it detects accidental divergence, not tampering. Save integrity is accidental-corruption detection only.
@@ -66,6 +74,7 @@ func content_version() -> int   # on the Content Database
 
 ### Implementation Guidelines
 - Must hash only fields the GDDs mark as saved and hashed.
+- Must write counts before every table and path so two states with different row boundaries cannot give the same stream.
 - Must never hash floating point, `prev_pos`, events, map arrays, speed or pause state.
 - Must use the same canonical writer for hashing and for save export field order.
 
@@ -107,6 +116,7 @@ func content_version() -> int   # on the Content Database
 | world-map-generation.md | Core Rule 2, AC: pinned `hash32` values, golden map hashes | Decision 3 |
 | content-database.md | Core Rule 9: deterministic `content_version` | Decision 4 |
 | save-load.md | Core Rules 1, 7: integrity check by hash | Decision 1, 5 |
+| pathfinding-movement.md | Core Rules 6 and 13: movement records, pending search records and `occupancy_version` hashed | Decision 1 items 1, 5, 6 |
 
 ## Performance Implications
 - **CPU**: Linear in state size; target inside the 50 ms save snapshot budget with the export.
@@ -121,6 +131,7 @@ New code only.
 
 ## Validation Criteria
 - FNV-1a test vectors; equal hash across save/reload; golden world hashes.
+- Golden state hash of a fixed state that has at least two pending search records of different classes (one with `expansions_done > 0`), a villager with a non-empty `path` and one with `result = unreachable`: the test pins the 64-bit value, and a second test shows that changing any one of the six record integers, `occupancy_version`, or swapping two records changes the hash while changing the `tick` changes the state hash but not the world hash.
 
 ## Related
 - ADR-0002, ADR-0003, ADR-0007, ADR-0012 (planned)

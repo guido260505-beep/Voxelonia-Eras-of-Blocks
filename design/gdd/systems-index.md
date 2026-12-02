@@ -31,7 +31,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 |---|-------------|----------|----------|--------|------------|------------|
 | 1 | Simulation Core | Core | MVP | Approved | design/gdd/simulation-core.md | — |
 | 2 | World & Map Generation | Core | MVP | Approved | design/gdd/world-map-generation.md | Simulation Core, Content Database, Terrain, Biomes & Modifiers |
-| 3 | Pathfinding & Movement (inferred) | Core | MVP | Approved | design/gdd/pathfinding-movement.md | Simulation Core, World & Map Generation, Terrain, Biomes & Modifiers |
+| 3 | Pathfinding & Movement (inferred) | Core | MVP | Approved | design/gdd/pathfinding-movement.md | Simulation Core, World & Map Generation, Terrain, Biomes & Modifiers, Villager Jobs (its `jobs` slot runs the sliced search service) |
 | 4 | Camera & Input | Core | MVP | Approved | design/gdd/camera-input.md | Voxel Rendering & Models |
 | 5 | Voxel Rendering & Models (inferred) | Core | MVP | Approved | design/gdd/voxel-rendering-models.md | Simulation Core, Content Database, Resources & Goods, World & Map Generation, Terrain, Biomes & Modifiers |
 | 6 | Time Controls | Core | MVP | Approved | design/gdd/time-controls.md | Simulation Core |
@@ -101,7 +101,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 
 1. Terrain, Biomes & Modifiers: depends on Simulation Core, Content Database (the terrain types, the biome rules and their modifiers; read by World & Map Generation, Pathfinding & Movement, Gathering & Carrying, Construction and, later, Combat)
 2. World & Map Generation: depends on Simulation Core, Content Database, Terrain, Biomes & Modifiers
-3. Pathfinding & Movement: depends on Simulation Core, World & Map Generation, Terrain, Biomes & Modifiers
+3. Pathfinding & Movement: depends on Simulation Core, World & Map Generation, Terrain, Biomes & Modifiers, Villager Jobs (mutual: the `jobs` slot runs its sliced search service)
 4. Camera & Input: depends on Voxel Rendering & Models
 5. Time Controls: depends on Simulation Core
 6. Resources & Goods: depends on Simulation Core, Content Database
@@ -184,6 +184,11 @@ Minimap is a Vertical Slice presentation system, scheduled after Camera & Input 
 - Construction <-> Era Progression: eras unlock buildings, and building needs to know what is unlocked.
   Proposed resolution: era requirements and unlocks are data in the Content Database; Construction reads
   the unlocked set through a one-way query, and Era Progression only reads the state of Construction.
+- Pathfinding & Movement <-> Villager Jobs: Villager Jobs requests routes and reads the movement record; the
+  sliced search service (Pathfinding & Movement Core Rule 13) runs in the `jobs` slot that Villager Jobs owns,
+  with the budget `ROUTE_BUDGET_EXPANSIONS` as a Villager Jobs knob. Proposed resolution: one-way at code level
+  (Villager Jobs calls the search service once per tick and passes the budget; Pathfinding & Movement never
+  calls Villager Jobs), so the mutual entry is a scheduling dependency on the slot, not a data cycle.
 
 ---
 

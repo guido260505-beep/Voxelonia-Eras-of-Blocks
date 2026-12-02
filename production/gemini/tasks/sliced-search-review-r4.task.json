@@ -1,0 +1,29 @@
+{
+ "id": "sliced-search-review-r4",
+ "type": "doc-review",
+ "instruction": "Act as an independent reviewer of the propagation of one design decision across GDDs. Read docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md (Decision 5 to 5c) and design/gdd/pathfinding-movement.md Core Rule 13 first: route searches are sliced, one service per tick spends at most 400 expansions (counted in expansions), classes replan/command/automatic then (requested_at, villager_id); unfinished searches continue; pending units stand still and are idle; refusals (blocked, unreachable) arrive when a search ends in jobs-slot step 2; occupancy_version (saved, hashed) and per-record started_version cause a restart from zero when changed; pending records saved as (villager, route_goal, class, requested_at, expansions_done, started_version). The following files were just amended to agree: design/gdd/save-load.md, design/gdd/simulation-core.md, design/gdd/selection-commands.md, design/gdd/gathering-carrying.md, design/gdd/construction.md, design/gdd/systems-index.md (and villager-jobs.md, pathfinding-movement.md which are already APPROVED). Check ONLY: (1) any leftover statement that a command route is computed synchronously, that unreachable is decided at the command, a group-move group decision, the 5 ms per-search ceiling, the 20,000 budget, the 36,383 bound, or 'a started search always finishes', presented as current; (2) contradictions between these files and the ADR / pathfinding Rule 13 (names, numbers, slot order, what is saved and validated); (3) arithmetic (T+2 latency in Simulation Core AC 26 with 400 expansions; 16,384/400 = 41 ticks); (4) acceptance criteria that no longer match the rules or are untestable; (5) the save-load validation rules agree exactly with pathfinding Core Rule 13 and AC 21. Blocking = contradiction, wrong number, wrong/untestable AC, leftover old rule shown as current. Advisory otherwise; do not inflate. Quote lines with file and section.",
+ "read": [
+  "design/gdd/save-load.md",
+  "design/gdd/simulation-core.md",
+  "design/gdd/selection-commands.md",
+  "design/gdd/gathering-carrying.md",
+  "design/gdd/construction.md",
+  "design/gdd/systems-index.md",
+  "design/gdd/villager-jobs.md",
+  "design/gdd/pathfinding-movement.md",
+  "docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/sliced-search-review-r4/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/sliced-search-review-r4/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/sliced-search-review-r4/review.md"
+  }
+ ]
+}

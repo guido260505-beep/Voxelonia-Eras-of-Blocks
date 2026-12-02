@@ -58,7 +58,7 @@ Coding standards require tests first for gameplay systems, deterministic tests, 
 6. **Replay test** for every slot: run N ticks in different frame batches, at different speeds and with save/load in the middle; hashes must be equal at equal ticks.
 7. **Dependency test:** scan `sim/` for forbidden identifiers (ADR-0001, ADR-0002).
 8. **Coverage rule:** each GDD acceptance criterion maps to a test or an evidence file; the mapping lives in the story.
-9. **Profiling tests** record mean and p99 and are advisory until the reference machine is named (ADR-0017).
+9. **Profiling tests** record mean and p99 and are advisory until ADR-0017 is Accepted; budgets are checked on its Recommended tier.
 
 ### Key Interfaces
 Test helpers in `tests/helpers/` (`make_sim(fixture)`, `run_ticks(sim, n)`, `assert_same_hash(a, b)`).

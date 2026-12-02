@@ -31,7 +31,7 @@ Godot 4.7.2 is newer than the model's knowledge (about 4.3). Everything below wa
 
 Systems touching HIGH risk domains: Voxel Rendering & Models (Rendering), Selection & Danger Overlays (Rendering, CanvasItem), Camera & Input (Input), HUD & Era Panel (UI), Selection & Commands (Input, UI), Save/Load (GDScript packed arrays, file IO on a worker thread).
 
-**NOT SOURCEABLE** (not covered by the engine reference, so no claim is made here): exact behaviour of `DirAccess.rename` on Windows when the target exists (atomic replace) — Save/Load GDD already flags it as a backend confirmation, see ADR-A12 and Open Question OQ-4; GDScript execution speed for 1,000 villagers at 10 Hz (must be measured, OQ-1); `WorkerThreadPool` memory model details for handing a detached snapshot to a worker (verify in the ADR for saves).
+**NOT SOURCEABLE** (not covered by the engine reference, so no claim is made here): exact behaviour of `DirAccess.rename` when the target exists — measured on Windows 11 in the spike (it replaces the target; atomicity and other systems untested), see ADR-A12 and Open Question OQ-4; GDScript execution speed for 1,000 villagers at 10 Hz (answered for a toy loop by the 2026-12-02 spike, OQ-1; the full tick is still to be measured); `WorkerThreadPool` memory model details for handing a detached snapshot to a worker (verify in the ADR for saves).
 
 ---
 
@@ -119,7 +119,7 @@ Every module is one folder under `src/` and one class family. "Owns" means sole 
 |---|---|---|---|---|
 | **terrain** (`sim/terrain/`) | Pure climate and terrain functions (no state) | `move_cost_pct_from(terrain_id_entered, delta)`, `effective_speed(speed, move_cost_pct)`, `gather_ticks(base_ticks, terrain_id, band_id)`, biome and ground rules | content rows | none |
 | **world** (`sim/world/`) | The immutable map (tile kinds, heights, temperature, humidity, band, biome, terrain type), `initial_nodes`, `start_tile`, generator version | `build_map(seed)`, `terrain_of`, `biome_of`, `band_of`, `is_walkable`, `is_buildable`, `in_bounds`, `ground_height_at(position)`, `generator_version()` | terrain functions, content rows, `hash32` | none |
-| **pathfinding** (`sim/movement/`) | Per-unit `dest`, `path`, `result`; the `movement` slot; A* | `find_route(...)`, `move` effect, `queue_route` service target, `result` | world `is_walkable`, live building/node occupancy, terrain `move_cost_pct_from`/`effective_speed` | none |
+| **pathfinding** (`sim/movement/`) | Per-unit `dest`, `path`, `result`; the pending search records and `occupancy_version` (read; the occupancy owner bumps it); the `movement` slot; A* | `request_route(...)`, `queue_route`, `serve_routes(sim)`, `cancel_route(...)` (ADR-0015), `move` effect, `result` | world `is_walkable`, live building/node occupancy, terrain `move_cost_pct_from`/`effective_speed` | none |
 | **goods** (`sim/goods/`) | No state of its own: operations over node `amount`, carrier load, faction stock | `take_unit(carrier, node)`, `deposit(carrier)` → `full`/`partial`/`refused`, `spend(faction, cost)`, `can_afford`, stock/load/total queries | storage `free_space`, content | none |
 | **render** (`src/present/render/`) | Presentation: ground meshes, building and unit models, palette (144 colours), materials, per-frame poses, walk-angle state, the **draw snapshot** (proposed contract) | `DRAW SNAPSHOT` (identity, pose, presentation height, bounds, posed filled-cube access), `presentation_height(entity)`, model request API (including a non-entity translucent ghost) | sim_core state/events (read), content, world, goods queries, time `alpha`/presentation speed | `ArrayMesh`, `MeshInstance3D`, `MultiMesh`, materials |
 | **camera_input** (`present/camera/`) | Camera pose (target, yaw, pitch, distance), the `InputMap` actions and contexts, picking | `pick_ground_hit`, `pick_ground`, `pick_entities`, `pick_box`, `consume_right_drag`, `focus`, `near/far` | draw snapshot, world `ground_height_at` | `Camera3D`, `InputMap`, `InputEvent*` |
@@ -130,7 +130,7 @@ Every module is one folder under `src/` and one class family. "Owns" means sole 
 |---|---|---|---|---|
 | **commands** (`sim/commands/`) | The command catalog (`move`, `gather`, `place_building`, `build`, `assign`, `unassign`, `advance_era`) and the dispatch to effect owners | `validate(cmd)`, `apply(cmd)` hooked into sim_core step (b) | each effect owner | none |
 | **selection** (`present/selection/`) | Selection set, placement mode (ghost, rotation), double-click/box/context orders, submit-time feedback, interface scale for thresholds | selection queries to HUD and overlays; submits commands | camera_input picking, commands pre-checks, construction `can_place`, content | `Input` actions |
-| **jobs** (`sim/jobs/`) | Job record schema (`kind, target, goal, resource, phase, timer, route_goal, requested_at`), `set_job`, `end_job`, route service queue, activity derivation | `set_job(villager, kind, target, goal)`, `end_job(villager, reason)`, `queue_route(villager, route_goal)`, `is_idle`, `idle_count(faction)` | pathfinding `find_route`, goods | none |
+| **jobs** (`sim/jobs/`) | Job record schema (`kind, target, goal, resource, phase, timer, route_goal, requested_at`), `set_job`, `end_job`, route service queue (the pending search records, saved and hashed, ADR-0003 Decision 6), activity derivation | `set_job(villager, kind, target, goal)`, `end_job(villager, reason)`, `queue_route(villager, route_goal)`, `is_idle`, `idle_count(faction)` | pathfinding `queue_route`/`serve_routes` (ADR-0015), goods | none |
 | **gathering** (`sim/gathering/`) | Phases of the `gather` kind; the `gathering` slot | `gather` effect | jobs, goods (`take_unit`, `deposit`), storage, terrain `gather_ticks`, world | none |
 | **storage** (`sim/storage/`) | No saved state (derived): stores, capacity, free space, deposit branch rules | `stores_of(faction)`, `capacity`, `free_space`, `stack_level(k)` | content `is_store`/`store_capacity` | none |
 | **construction** (`sim/construction/`) | Building records (id, faction, type, anchor, rotation, progress, `built`); placement validation 1 to 4(h); the `construction` slot | `can_place(f, T, c, r)`, `can_place_detail` (proposed), `place_building`, `build` effects, `building completed` event | world, terrain, goods, content, jobs, storage | none |
@@ -334,7 +334,7 @@ At the time of first writing: 240 requirements, 0 covered by an accepted ADR, 24
 |---|---|
 | ADR-A01 Simulation/presentation split | TR-simulation-core-001, 005, 009; TR-voxel-rendering-models-001; TR-selection-danger-overlays-001 |
 | ADR-A02 Determinism rules | TR-simulation-core-002, 004, 011; TR-housing-population-010; TR-pathfinding-movement-003, 006; TR-storage-stockpiles-008 |
-| ADR-A03 Entity and state storage | TR-simulation-core-001, 011; TR-villager-jobs-001; TR-construction-001; TR-resources-goods-001, 011 |
+| ADR-A03 Entity and state storage | TR-simulation-core-001, 011, 013; TR-villager-jobs-001; TR-construction-001; TR-resources-goods-001, 011 |
 | ADR-A04 Tick scheduler and slot order | TR-simulation-core-002; TR-villager-jobs-003; TR-time-controls-005 to 009; TR-construction-008, 009; TR-workplaces-workers-006 |
 | ADR-A05 Command queue and frame events | TR-simulation-core-003, 008; TR-selection-commands-006, 009; TR-era-progression-005; every event TR |
 | ADR-A06 State hash and hash32 | TR-simulation-core-006; TR-world-map-generation-002, 008 |
@@ -343,10 +343,10 @@ At the time of first writing: 240 requirements, 0 covered by an accepted ADR, 24
 | ADR-A09 Overlay and 2D/3D drawing technique | TR-selection-danger-overlays-002, 003, 004, 011; TR-hud-era-panel-011 |
 | ADR-A10 Voxel rendering strategy (ground, buildings, units) | TR-voxel-rendering-models-002 to 012; TR-world-map-generation-007, 010, 012 |
 | ADR-A11 Picking and the draw snapshot | TR-camera-input-008 to 011; TR-selection-commands-002, 003 |
-| ADR-A12 Save format, IO and threading | TR-save-load-001 to 012 |
+| ADR-A12 Save format, IO and threading | TR-save-load-001 to 014 |
 | ADR-A13 Input map and UI layering | TR-camera-input-006, 007; TR-hud-era-panel-007, 010; TR-selection-commands-011 |
 | ADR-A14 HUD architecture and interface scale | TR-hud-era-panel-001 to 012 |
-| ADR-A15 Pathfinding implementation and budgets | TR-pathfinding-movement-001 to 012; TR-villager-jobs-009 to 011 |
+| ADR-A15 Pathfinding implementation and budgets | TR-pathfinding-movement-001 to 016; TR-villager-jobs-009 to 011, 013 |
 | ADR-A16 Test strategy and fixtures | every "Tests shall..." requirement; TR-simulation-core-012 |
 | ADR-A17 Performance envelope | TR-simulation-core-012; TR-pathfinding-movement-012; TR-save-load-012; TR-voxel-rendering-models-012; TR-selection-danger-overlays-011 |
 | ADR-A18 Procedural model scripts | TR-voxel-rendering-models-003 to 006, 011 |
@@ -372,19 +372,19 @@ Group by when they are needed. Decisions below are the **recommended options pic
 
 **Core (before the relevant system is built):**
 
-9. **ADR-A15 Pathfinding implementation and budgets.** Decision: tile-array A* with a binary heap keyed `(f, h, tile_index)`; reconcile the 5 ms search p99 and the 4 ms whole-tick figure into one frame envelope (see A17).
+9. **ADR-A15 Pathfinding implementation and budgets.** Decision: tile-array A* with a binary heap keyed `(f, h, tile_index)`; time-sliced searches served from one per-tick pool of 400 expansions with at most 4 partly done searches (Decisions 5 to 5d); the 5 ms single-search ceiling is gone and the pool fits the 4 ms whole-tick figure (see A17).
 10. **ADR-A10 Voxel rendering strategy.** Decision to prove by spike: ground as chunked `ArrayMesh` (static, built once, column-merged faces); buildings as one merged `ArrayMesh` per model instance cached by model id and rotation; units as a small number of draw calls using shared part meshes first, moving to batched/`MultiMesh` per model if the 1,000 units at 60 fps gate fails. Shared 144-colour palette material, vertex-colour AO, no textures.
 11. **ADR-A11 Picking and the draw snapshot.** Decision: own ray traversal over columns and filled cubes (no engine physics); the snapshot is a lightweight struct-of-arrays built by `render` per frame.
 12. **ADR-A18 Procedural model scripts.** Decision: models are GDScript shape functions over a voxel grid (art-bible rule); placeholders are provided outside tests.
 13. **ADR-A13 Input map and UI layering.** Decision: named `InputMap` actions in contexts, priority modal → HUD → camera/world; test with both mouse and keyboard focus (4.6 dual focus).
-14. **ADR-A12 Save format, IO and threading.** Decision: JSON as in the Save/Load GDD, `WorkerThreadPool` for encode/write of a detached snapshot, temporary file plus `.bak` rename; verify rename semantics on Windows (OQ-4).
+14. **ADR-A12 Save format, IO and threading.** Decision: JSON as in the Save/Load GDD, `WorkerThreadPool` for encode/write of a detached snapshot, temporary file plus `.bak` rename kept until the next save, startup recovery; rename over an existing file replaces it on Windows (spike, OQ-4 answered).
 
 **Presentation and process (before the relevant system or the first story):**
 
 15. **ADR-A09 Overlay and 2D/3D drawing technique.** Decision: overlays as batched passes (`MultiMesh` or a single `ImmediateMesh`-class draw per kind) so cost does not grow per selected unit; stroke widths set explicitly because 4.7 lines are thinner.
 16. **ADR-A14 HUD architecture and interface scale.** Decision: `Control` tree with view-model objects, one scale factor 100/125/150, stretch mode set explicitly (not the 4.7 default).
 17. **ADR-A16 Test strategy and fixtures.** Decision: gdUnit4 headless; fake clock; small fixture databases through the real validation path; golden world hashes; the "same hash across batching, speed and save/load" replay test for every slot; the sim-has-no-Node dependency test.
-18. **ADR-A17 Performance envelope.** Decision: one envelope per frame at reference hardware (to be named by the owner): sim ticks ≤ 4 ms mean per tick at 1,000 villagers, search budget inside that figure, presentation ≤ 16.6 ms at 60 fps with 1,000 on-screen units, save snapshot p99 50 ms; recorded with `/perf-profile`.
+18. **ADR-A17 Performance envelope.** Decision: one envelope per frame checked on the Recommended hardware tier (owner decision, ADR-A17 Hardware Tiers; the owner laptop is a stress check): sim ticks ≤ 4 ms mean per tick at 1,000 villagers, search budget inside that figure, presentation ≤ 16.6 ms at 60 fps with 1,000 on-screen units, save snapshot p99 50 ms; recorded with `/perf-profile`.
 
 Priority order for writing: A01, A02, A03, A04, A05, A06, A07, A08 (Foundation) then A15, A10, A11, A12, A13, A18, then A09, A14, A16, A17. A03 and A10 and A17 are decided only after a measurement spike during Pre-Production.
 
@@ -394,10 +394,10 @@ Priority order for writing: A01, A02, A03, A04, A05, A06, A07, A08 (Foundation) 
 
 | ID | Question | Priority | Resolution path |
 |---|---|---|---|
-| OQ-1 | Can GDScript run 1,000 villagers at 10 Hz inside 4 ms per tick (movement, jobs, gathering, workplaces)? | High | Spike in Pre-Production with `/perf-profile`; ADR-A03/A17. Fallback options: dense arrays, batched work, native extension (not decided here) |
-| OQ-2 | Simulation Core Rule 3 still lists five slots; Villager Jobs needs `jobs` after `movement`. | High | One-line GDD amendment through `/propagate-design-change`; ADR-A04 records the six-slot order |
-| OQ-3 | Reference hardware for every provisional ms budget is not named. | High | Owner names the machine; ADR-A17 |
-| OQ-4 | Is `DirAccess.rename` over an existing file atomic on Windows/NTFS in Godot 4.7.2? | Medium | Test in the ADR-A12 spike; if not, use the documented `.bak` recovery path only |
+| OQ-1 | Can GDScript run 1,000 villagers at 10 Hz inside 4 ms per tick (movement, jobs, gathering, workplaces)? | High | ANSWERED for a toy movement loop (2026-12-02 spike: 0.96 ms mean, 1.90 ms p99 with records; the A* finding led to sliced searches, ADR-A15). The full tick is measured by `/perf-profile` in production; fallback options: dense arrays, batched work, native extension |
+| OQ-2 | Simulation Core Rule 3 still lists five slots; Villager Jobs needs `jobs` after `movement`. | High | ANSWERED: Simulation Core Rule 3 now lists the `jobs` slot; ADR-A04 records the six-slot order |
+| OQ-3 | Reference hardware for every provisional ms budget is not named. | High | ANSWERED by the owner on 2026-12-02: two tiers (Minimum, Recommended), budgets checked on the Recommended tier, the owner laptop is a stress check below Minimum (ADR-A17 Hardware Tiers) |
+| OQ-4 | Is `DirAccess.rename` over an existing file atomic on Windows/NTFS in Godot 4.7.2? | Medium | ANSWERED in part (spike): it replaces the target; atomicity and power-loss durability are not claimed, the `.bak` startup recovery is the guarantee (ADR-A12 Decision 7). Other operating systems untested |
 | OQ-5 | Draw snapshot, `pick_entities` radius variant, `can_place_detail`, non-entity ghost model, danger feed, game-replacement notification, `hud_focus` context, `advance_era` catalog entry: adoption by owner GDDs. | Medium | One change per owner GDD after ADR-A11, A09, A13; `/propagate-design-change` |
 | OQ-6 | `can_afford` argument spelling (stock vs faction). | Low | Fixed to `(faction, cost)` here; align Resources & Goods and Housing wording |
 | OQ-7 | Groups of 1,000 selected units and the command queue size: no ceiling in Selection & Commands. | Medium | ADR-A05 sets a ceiling and a refusal reason |
