@@ -1,0 +1,32 @@
+# Construction GDD — Auto-Fix Decisions Log
+
+## 2026-12-02 — Round 1 (`cons-fix-r1`)
+
+Source review: `production/gemini/runs/cons-review-r1/review.md` (8 blocking, 7 recommended).
+
+### Blocking items fixed
+1. **Anchor wording (Core Rule 3, Examples):** Fixed `cursor − ((fw − 1) // 2, (fh − 1) // 2)` description from "lower-right" to "north-west (upper-left)" tile of the central 2×2 of an even footprint.
+2. **Building float height on a slope (Overview, Core Rule 12, Tuning Knobs, Open Questions):** Removed the false claim that a building never floats by more than 2 cubes. Clarified that `PLACE_MAX_SLOPE_CUBES = 2` limits tile heights under the footprint only, while bilinearly interpolated perimeter column heights can differ by up to 8 cubes on a valid slope. Noted Voxel Rendering & Models Core Rule 17 rests the model at the highest column under its footprint and recorded foundation/skirt gap-hiding as a proposed extension owned by Voxel Rendering & Models.
+3. **Completion tick, completing builder `end_job`, AC 5, and content-update completion (Core Rules 7–8, States and Transitions, Formulas, Edge Cases, AC 5, AC 13):**
+   - Stated that the builder adding the completing point calls `end_job(builder, "finished")` in the same call and tick; builders later in id order end `finished` in that same slot; builders already processed earlier in id order end `finished` at the next tick's construction slot.
+   - Added a start-of-slot check (in ascending building id order before the builder loop) completing any site whose `progress >= build_ticks` (for example after a content update lowered `build_ticks`), so it completes even with zero builders and all its builders end `finished` in that slot.
+   - Updated AC 5 to specify builders already in phase 1 (`building`) at tick 1 (150 ticks for 1 builder; 50 ticks for 3 builders with exact end_job ticks) and added a second fixture for a builder starting in phase 0 (`to_site`) beside the site (enters phase 1 on tick 1 with progress 0, completes on tick 151).
+4. **`build` command validation, group form, and repeated-order no-op (Core Rule 6, Interactions, Formulas, Edge Cases, AC 9, Open Questions):**
+   - Added site ownership check: a `site` belonging to another faction rejects the whole command with `"not owner"` (Simulation Core, Core Rule 4).
+   - Defined group `build` as a proposed refinement of Selection & Commands Core Rules 12 and 13: per-unit unreachable ends that unit's previous job with `end_job(villager, "unreachable")` when at least one valid unit is accepted; the whole command is rejected `"unreachable"` only if no valid unit is accepted; the pre-check representative unit is the selected unit nearest to the site by Manhattan distance to the nearest footprint tile (ties broken by lowest unit `id`).
+   - Added repeated-order no-op: a villager already on `(build, site, none)` is accepted as a no-op and Construction skips the synchronous route computation (Villager Jobs, Core Rule 3).
+5. **Builders sent after placement (Core Rule 10, Interactions, Open Questions):** Removed the false claim that Selection & Commands proposes this; reframed it as an explicit proposal of this document to Selection & Commands.
+6. **Live resource nodes ownership (Core Rule 4(e), Interactions, Dependencies, Cross-References):** Moved live resource node tile occupancy from World & Map Generation to Simulation Core state (created from `initial_nodes`, depleted and removed during play). World & Map Generation now provides `in_bounds`, `is_buildable`, and `height` only.
+7. **Era unlocking and cycle resolution (Core Rule 4(b), Interactions, Dependencies, Cross-References, Open Questions):** Removed `building_unlocked` as an Era Progression function everywhere. Construction reads the faction's current era from the faction record in state (proposed field written by Era Progression) and queries Content Database one-way for whether the type is unlocked in that era or an earlier one. Era Progression is strictly downstream (`out`).
+8. **Save/Load validation of building records (Core Rule 1, Core Rule 15, Interactions, Formulas, Edge Cases, Cross-References, AC 13, Open Questions):**
+   - Added Core Rule 15 defining structural invariants only (`type` id exists, `rotation` in `0..3`, `anchor` and every current-content footprint tile in bounds and `is_buildable`, no overlapping footprints, `progress >= 0`, `built` boolean); footprint failures under current content refuse the load naming the building.
+   - Decided and stated that the **`built` flag is authoritative** across value-only content updates: raising `build_ticks` above a built building's `progress` keeps it built (with warning); lowering `build_ticks` below a built building's `progress` keeps it built (with warning; `drawn_fraction` is `1` when `built` is true and `min(progress, build_ticks) / build_ticks` otherwise); lowering `build_ticks` to or below a site's `progress` loads with warning and completes the site in the next tick's construction slot.
+
+### Recommended items applied
+1. Aligned `build_per_tick` → `build_progress_per_tick` everywhere (Core Rule 7, Interactions, Formulas, Variables, Dependencies, Tuning Knobs, Cross-References).
+2. Fixed `Storage & Stockpiles` dependency direction in Quick Reference and Dependencies prose (removed from Quick Reference `Key deps`, noted in Dependencies and Open Questions that row 10 of `systems-index.md` should remove `Storage & Stockpiles` from upstream `Depends On` and add `Simulation Core` and `Pathfinding & Movement`).
+3. Documented `can_place(f, T, c, r)` signature refinement (adding faction `f`) for Selection & Commands Core Rule 15 in Core Rule 5, Interactions, and Open Questions.
+4. Fixed contradictory Edge Cases wording on blocked-in units by separating "standing on a footprint tile with a free neighbour" from "completely walled in with no route out".
+5. Specified `"invalid command"` rejection for invalid direct-command payloads (unknown `faction`, unknown `building_type`, `rotation` outside `0..3`) and `"target gone"` for a non-building `site` id (Core Rules 4, 6, Edge Cases, AC 2, AC 9).
+6. Clarified in Open Questions that `"entity created"` and `"building completed"` already exist in Simulation Core Core Rule 11 and only their exact payload fields (`building id, type, faction`) are proposed.
+7. Noted in Open Questions that `design/gdd/construction.md` should be appended to `referenced_by` of `tick_hz` and `cube_size_m` in `design/registry/entities.yaml`.

@@ -1,0 +1,26 @@
+{
+ "id": "cons-review-r1",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/construction.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Recompute every number and fixture (anchor formula cursor minus ((w-1)//2,(h-1)//2), footprint tiles, the slope examples, build times ceil(build_ticks/(n x build_per_tick))). Check especially the claims about Villager Jobs (the build kind, set_job, end_job, queue_route, phases, Core Rule 9 synchronous first route), Selection and Commands (place_building, build, can_place, Core Rules 11, 12, 13, 15 and the group form), Resources and Goods (Core Rules 6 and 7, can_afford, spend, Edge Cases on cancel), World and Map Generation (is_buildable, in_bounds, height, Core Rules 4 and 16, the Chief Hut anchor open question), Content Database (the building table: footprints, costs, build ticks, build_per_tick, buildable by the player, unlock era), Storage and Stockpiles (Core Rules 1 and 7), Voxel Rendering and Models (Core Rules 5, 13, 17: anchor, rotation, layers, highest column), Pathfinding and Movement (occupancy, Core Rules 2, 5, 7, 9), Simulation Core (the state, Core Rules 3 and 11, the tick order and the construction slot, the Created state and the Chief Hut), Save/Load (state validation), and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/construction.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/sim/systems/construction.ts",
+  "src/sim/systems/commands.ts"
+ ],
+ "deliverables": [
+  "production/gemini/runs/cons-review-r1/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/cons-review-r1/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/cons-review-r1/review.md"
+  }
+ ]
+}
