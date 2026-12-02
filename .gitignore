@@ -197,3 +197,7 @@ production/gemini/runs/*/PROMPT.md
 production/gemini/runs/*/scratch/
 production/gemini/runs/*/*.last.txt
 production/gemini-trial/scratch*/
+
+# Godot editor cache and test reports (moved from godot/.gitignore)
+.godot/
+reports/

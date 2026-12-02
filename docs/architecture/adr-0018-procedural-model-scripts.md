@@ -115,7 +115,7 @@ func model_for(content_id: StringName) -> VoxelModel
 - **Network**: None.
 
 ## Migration Plan
-Reuse ideas from `godot/src/units` and `godot/src/buildings` trial scripts; nothing is deleted without the owner.
+Reuse ideas from `src/units` and `src/buildings` trial scripts; nothing is deleted without the owner.
 
 **Rollback plan**: Superseding ADR.
 

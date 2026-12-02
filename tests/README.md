@@ -1,7 +1,7 @@
 # Test Infrastructure
 
 **Engine**: Godot 4.7.2
-**Test Framework**: gdUnit4 (installed in `godot/addons/gdUnit4`, capital U)
+**Test Framework**: gdUnit4 (installed in `addons/gdUnit4`, capital U)
 **CI**: `.github/workflows/tests.yml`
 **Setup date**: 2026-12-02
 **Decisions**: `docs/architecture/adr-0016-test-strategy-and-fixtures.md`
@@ -9,7 +9,7 @@
 ## Directory Layout
 
 ```
-godot/tests/
+tests/
   unit/           # Isolated unit tests (formulas, pure functions, state machines)
   integration/    # Cross-system, replay and save/load tests
   fixtures/       # Small content databases, fake maps, golden values
@@ -19,15 +19,15 @@ production/qa/
   evidence/       # Screenshots and manual sign-off records
 ```
 
-> Manual evidence lives under `production/qa/evidence/`, not `godot/tests/`.
+> Manual evidence lives under `production/qa/evidence/`, not `tests/`.
 
 ## Running Tests
 
-From the repository root (the Godot project is in `godot/`):
+From the repository root (`project.godot` is in the root):
 
 ```bash
-godot --headless --path godot --import
-godot --headless --path godot -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode
+godot --headless --path . --import
+godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode
 ```
 
 Exit 0 = all passed, 100 = a test failed, 101 = passed but a test leaked nodes (warning), 103/104 = gdUnit4 could not run, 105 = a test script does not parse. A run that prints `No test cases found` and exits 0 is NOT a pass. The two `ERROR:` lines about `127.0.0.1:0` are expected.
@@ -40,8 +40,8 @@ Godot: file `[system]_[feature]_test.gd`, function `test_[scenario]_[expected]`.
 
 | Story Type | Required Evidence | Location |
 |---|---|---|
-| Logic | Automated unit test — must pass | `godot/tests/unit/[system]/` |
-| Integration | Integration test OR playtest doc | `godot/tests/integration/[system]/` |
+| Logic | Automated unit test — must pass | `tests/unit/[system]/` |
+| Integration | Integration test OR playtest doc | `tests/integration/[system]/` |
 | Visual/Feel | Screenshot + lead sign-off | `production/qa/evidence/` |
 | UI | Retained screenshot of each screen touched | `production/qa/evidence/` |
 | Config/Data | Smoke check pass | `production/qa/smoke-*.md` |

@@ -282,7 +282,7 @@ api_decisions:
 forbidden_patterns:
   - pattern: scene_nodes_or_physics_in_simulation
     status: active
-    description: "Files under godot/src/sim/ must not reference Node, SceneTree, Input, Time, OS, physics or navigation servers, or anything under present/."
+    description: "Files under src/sim/ must not reference Node, SceneTree, Input, Time, OS, physics or navigation servers, or anything under present/."
     why: "Headless determinism, tests, save and co-op (Simulation Core Rules 6 and 9)."
     adr: docs/architecture/adr-0001-simulation-presentation-split.md
     added: 2026-12-02

@@ -480,8 +480,8 @@ detail is kept larger and calmer than unit detail, so the eye separates "land" f
 ### Art view
 
 - **World models are code, not files.** Buildings and units are built at runtime from
-  voxel grids by GDScript (`godot/src/buildings/`, `godot/src/units/`, shared library
-  in `godot/src/voxel/`). The Flow sheets in `art/sheets/` are the blueprint, not game
+  voxel grids by GDScript (`src/buildings/`, `src/units/`, shared library
+  in `src/voxel/`). The Flow sheets in `art/sheets/` are the blueprint, not game
   assets. A new building or unit is a new script that reuses the shared blocks.
 - **Cube and scale:** one cube is 10 cm everywhere (Principle 1). A villager is 18
   cubes (1.8 m); a doorway is at least 20 cubes (2.0 m). A model made at a coarser
@@ -502,7 +502,7 @@ detail is kept larger and calmer than unit detail, so the eye separates "land" f
 
 ### Technical view
 
-**Engine:** Godot 4.7.2, Forward+ renderer (`godot/project.godot`).
+**Engine:** Godot 4.7.2, Forward+ renderer (`project.godot`).
 
 **Performance budget (provisional, set by the project owner on 2026-11-28):**
 

@@ -43,16 +43,16 @@ Coding standards require tests first for gameplay systems, deterministic tests, 
 
 ### Constraints
 - Tests are deterministic and isolated; no execution-order dependency.
-- Naming and folders per `.claude/rules/test-standards.md`; roots `godot/tests/unit`, `godot/tests/integration`.
+- Naming and folders per `.claude/rules/test-standards.md`; roots `tests/unit`, `tests/integration`.
 
 ### Requirements
 - Headless run in CI; web checks only when `src/` web code changes.
 
 ## Decision
 
-1. **Framework:** gdUnit4 under `godot/addons/gdUnit4`, command per `.claude/engines/engines.tsv`.
+1. **Framework:** gdUnit4 under `addons/gdUnit4`, command per `.claude/engines/engines.tsv`.
 2. **Layers of tests:** unit (pure functions and formulas), system tests (a system with a fake or stub neighbour), integration/replay (many systems, hash equality), and evidence (screenshots).
-3. **Fixtures:** `godot/tests/fixtures/` holds small content databases loaded through `Content.load_from` (same validation) and fake maps; no inline magic numbers except boundary tests.
+3. **Fixtures:** `tests/fixtures/` holds small content databases loaded through `Content.load_from` (same validation) and fake maps; no inline magic numbers except boundary tests.
 4. **Fake clock** injected into `TimeControls`.
 5. **Golden values:** `hash32`, a `mulberry32` stream, world hashes for fixed seeds; changing them requires a generator-version bump.
 6. **Replay test** for every slot: run N ticks in different frame batches, at different speeds and with save/load in the middle; hashes must be equal at equal ticks.
@@ -61,7 +61,7 @@ Coding standards require tests first for gameplay systems, deterministic tests, 
 9. **Profiling tests** record mean and p99 and are advisory until the reference machine is named (ADR-0017).
 
 ### Key Interfaces
-Test helpers in `godot/tests/helpers/` (`make_sim(fixture)`, `run_ticks(sim, n)`, `assert_same_hash(a, b)`).
+Test helpers in `tests/helpers/` (`make_sim(fixture)`, `run_ticks(sim, n)`, `assert_same_hash(a, b)`).
 
 ### Implementation Guidelines
 - Must not depend on real time, files outside `user://` temp, or random seeds not fixed.

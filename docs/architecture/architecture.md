@@ -102,16 +102,16 @@ Departures from the systems-index dependency map (decided here, nothing in the G
 
 ## Module Ownership
 
-Every module is one folder under `godot/src/` and one class family. "Owns" means sole writer. Names below are the contract names used by the GDDs.
+Every module is one folder under `src/` and one class family. "Owns" means sole writer. Names below are the contract names used by the GDDs.
 
 ### Foundation
 
 | Module | Owns | Exposes | Consumes | Engine APIs |
 |---|---|---|---|---|
-| **sim_core** (`godot/src/sim/core/`) | The whole plain-data state (seed, tick, generator state, `next_entity_id`, factions, villagers, nodes, buildings, command queue); the tick loop; command application; the id-ordered entity tables; `mulberry32`; state hash and world hash; frame event buffer (`clear_events`); `prev_pos` copy; entity create/remove lifecycle | `submit(command)` with pre-checks, `tick()` (single tick entry), `export_state()`/`import_state()`, `hash()`/`world_hash()`, read-only state queries, `frame_events` | content (read), world (immutable map), slot callbacks from each system | none (RefCounted, typed arrays) |
-| **content** (`godot/src/sim/content/`, data in `godot/data/content/`) | The twelve immutable definition tables, `content_version`, load-time validation V1 to V13 and W1 to W17 | `entry(table, id)`, `table(name)`, `tuning(name)`, `era(id)`, `unlock(...)`, `has_id(table, id)`, `content_version()` | files only | `FileAccess`, `JSON` |
-| **save_load** (`godot/src/sim/save/`) | Save slots in `user://saves/`, header and `STATE` format, validation order, `.bak` rotation, `autosave_seq` and high-water mark (outside simulation state), dirty tracking | `save(slot)`, `load(slot)`, `list_slots()`, `quick_save/quick_load`, events `save ok/failed` to HUD | sim_core export/import, content `content_version`/`has_id`, world `generator_version()` | `FileAccess`, `DirAccess`, `WorkerThreadPool`, `JSON` |
-| **time_controls** (`godot/src/frame/time/`) | Speed (1x/2x/3x), pause reason set, micro-tick accumulator, `alpha`, presentation speed multiplier (0 while paused) | `time_pause_toggle`, `time_speed_1/2/3` actions, `alpha`, `presentation_speed`, `advance(frame_dt_usec)` | sim_core `tick()` and `clear_events` | `Node._process`, `Time.get_ticks_usec()` |
+| **sim_core** (`src/sim/core/`) | The whole plain-data state (seed, tick, generator state, `next_entity_id`, factions, villagers, nodes, buildings, command queue); the tick loop; command application; the id-ordered entity tables; `mulberry32`; state hash and world hash; frame event buffer (`clear_events`); `prev_pos` copy; entity create/remove lifecycle | `submit(command)` with pre-checks, `tick()` (single tick entry), `export_state()`/`import_state()`, `hash()`/`world_hash()`, read-only state queries, `frame_events` | content (read), world (immutable map), slot callbacks from each system | none (RefCounted, typed arrays) |
+| **content** (`src/sim/content/`, data in `data/content/`) | The twelve immutable definition tables, `content_version`, load-time validation V1 to V13 and W1 to W17 | `entry(table, id)`, `table(name)`, `tuning(name)`, `era(id)`, `unlock(...)`, `has_id(table, id)`, `content_version()` | files only | `FileAccess`, `JSON` |
+| **save_load** (`src/sim/save/`) | Save slots in `user://saves/`, header and `STATE` format, validation order, `.bak` rotation, `autosave_seq` and high-water mark (outside simulation state), dirty tracking | `save(slot)`, `load(slot)`, `list_slots()`, `quick_save/quick_load`, events `save ok/failed` to HUD | sim_core export/import, content `content_version`/`has_id`, world `generator_version()` | `FileAccess`, `DirAccess`, `WorkerThreadPool`, `JSON` |
+| **time_controls** (`src/frame/time/`) | Speed (1x/2x/3x), pause reason set, micro-tick accumulator, `alpha`, presentation speed multiplier (0 while paused) | `time_pause_toggle`, `time_speed_1/2/3` actions, `alpha`, `presentation_speed`, `advance(frame_dt_usec)` | sim_core `tick()` and `clear_events` | `Node._process`, `Time.get_ticks_usec()` |
 
 ### Core
 
@@ -121,7 +121,7 @@ Every module is one folder under `godot/src/` and one class family. "Owns" means
 | **world** (`sim/world/`) | The immutable map (tile kinds, heights, temperature, humidity, band, biome, terrain type), `initial_nodes`, `start_tile`, generator version | `build_map(seed)`, `terrain_of`, `biome_of`, `band_of`, `is_walkable`, `is_buildable`, `in_bounds`, `ground_height_at(position)`, `generator_version()` | terrain functions, content rows, `hash32` | none |
 | **pathfinding** (`sim/movement/`) | Per-unit `dest`, `path`, `result`; the `movement` slot; A* | `find_route(...)`, `move` effect, `queue_route` service target, `result` | world `is_walkable`, live building/node occupancy, terrain `move_cost_pct_from`/`effective_speed` | none |
 | **goods** (`sim/goods/`) | No state of its own: operations over node `amount`, carrier load, faction stock | `take_unit(carrier, node)`, `deposit(carrier)` → `full`/`partial`/`refused`, `spend(faction, cost)`, `can_afford`, stock/load/total queries | storage `free_space`, content | none |
-| **render** (`godot/src/present/render/`) | Presentation: ground meshes, building and unit models, palette (144 colours), materials, per-frame poses, walk-angle state, the **draw snapshot** (proposed contract) | `DRAW SNAPSHOT` (identity, pose, presentation height, bounds, posed filled-cube access), `presentation_height(entity)`, model request API (including a non-entity translucent ghost) | sim_core state/events (read), content, world, goods queries, time `alpha`/presentation speed | `ArrayMesh`, `MeshInstance3D`, `MultiMesh`, materials |
+| **render** (`src/present/render/`) | Presentation: ground meshes, building and unit models, palette (144 colours), materials, per-frame poses, walk-angle state, the **draw snapshot** (proposed contract) | `DRAW SNAPSHOT` (identity, pose, presentation height, bounds, posed filled-cube access), `presentation_height(entity)`, model request API (including a non-entity translucent ghost) | sim_core state/events (read), content, world, goods queries, time `alpha`/presentation speed | `ArrayMesh`, `MeshInstance3D`, `MultiMesh`, materials |
 | **camera_input** (`present/camera/`) | Camera pose (target, yaw, pitch, distance), the `InputMap` actions and contexts, picking | `pick_ground_hit`, `pick_ground`, `pick_entities`, `pick_box`, `consume_right_drag`, `focus`, `near/far` | draw snapshot, world `ground_height_at` | `Camera3D`, `InputMap`, `InputEvent*` |
 
 ### Feature
@@ -367,7 +367,7 @@ Group by when they are needed. Decisions below are the **recommended options pic
 4. **ADR-A04 Tick scheduler and slot order.** Decision: six slots (movement, jobs, gathering, construction, workplaces, population) after command application; slot list is data in one place; new systems add slots after `population` only through an ADR amendment.
 5. **ADR-A05 Command queue and frame events.** Decision: queue and event buffer as specified in Data Flow; event names and payloads become a single schema table in the Simulation Core module.
 6. **ADR-A06 State hash and `hash32`.** Decision: FNV-1a 64-bit over the canonical integer stream for `hash()`/`world_hash()`; `hash32` per World GDD. Pins golden values in tests.
-7. **ADR-A07 Content data format and loader.** Decision: one JSON file per definition table under `godot/data/content/`, loaded once with `JSON`, validated atomically (V1 to V13, W1 to W17), ids are `StringName` at the boundary and interned to ints inside hot arrays when ADR-A03 needs it. `content_version` = hash of the canonical ordered data.
+7. **ADR-A07 Content data format and loader.** Decision: one JSON file per definition table under `data/content/`, loaded once with `JSON`, validated atomically (V1 to V13, W1 to W17), ids are `StringName` at the boundary and interned to ints inside hot arrays when ADR-A03 needs it. `content_version` = hash of the canonical ordered data.
 8. **ADR-A08 Frame driver and time scaling.** Decision: integer micro-tick accumulator as in the Time Controls GDD, `Time.get_ticks_usec()`, `MAX_TICKS_PER_FRAME` 8, no use of `_physics_process`.
 
 **Core (before the relevant system is built):**
@@ -402,14 +402,14 @@ Priority order for writing: A01, A02, A03, A04, A05, A06, A07, A08 (Foundation) 
 | OQ-6 | `can_afford` argument spelling (stock vs faction). | Low | Fixed to `(faction, cost)` here; align Resources & Goods and Housing wording |
 | OQ-7 | Groups of 1,000 selected units and the command queue size: no ceiling in Selection & Commands. | Medium | ADR-A05 sets a ceiling and a refusal reason |
 | OQ-8 | Open design warnings from the cross-GDD review stay open (W-C1 to W-C8, W-D2 to W-D4). | Low | Next `/review-all-gdds since-last-review` after the first GDD revisions |
-| OQ-9 | The existing `godot/src` trial scripts (units, hut) predate this architecture. | Low | They become reference only; production code goes in the folders named above, nothing is deleted without the owner |
+| OQ-9 | The existing `src` trial scripts (units, hut) predate this architecture. | Low | They become reference only; production code goes in the folders named above, nothing is deleted without the owner |
 
 ---
 
-## Planned Source Layout (under `godot/`)
+## Planned Source Layout (repository root)
 
 ```
-godot/
+/ (repository root, Godot project)
   data/content/            JSON definition tables (ADR-A07)
   src/sim/                 headless: core/ content/ world/ terrain/ goods/ storage/ movement/ jobs/
                            gathering/ construction/ housing/ workplaces/ era/ commands/ save/
@@ -418,4 +418,4 @@ godot/
   tests/unit/<system>/     gdUnit4 per system (headless)
   tests/integration/       replay and cross-system hash tests
 ```
-This follows `.claude/docs/directory-structure.md` (Godot code root `godot/src`, tests `godot/tests`).
+This follows `.claude/docs/directory-structure.md` (Godot code root `src`, tests `tests`).

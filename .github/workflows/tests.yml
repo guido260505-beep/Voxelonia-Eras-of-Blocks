@@ -22,12 +22,11 @@ jobs:
         with:
           lfs: true
 
-      # The Godot project lives in godot/ (project.yaml engine.code_root).
-      # version: installed runs the gdUnit4 committed in godot/addons.
+      # The Godot project is at the repository root.
+      # version: installed runs the gdUnit4 committed in addons.
       - name: Run GdUnit4 Tests
         uses: godot-gdunit-labs/gdUnit4-action@v1
         with:
-          project_dir: godot
           godot-version: '4.7.2'
           version: 'installed'
           paths: |
@@ -40,4 +39,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: godot/reports/
+          path: reports/

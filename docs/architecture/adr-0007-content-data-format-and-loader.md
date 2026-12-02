@@ -13,7 +13,7 @@ Accepted
 Claude (author, autonomous mode); owner approval pending.
 
 ## Summary
-Costs, rates, eras, buildings, terrain and map parameters must be data, validated all at once at load. We decide on one JSON file per definition table under `godot/data/content/`, parsed with Godot's `JSON`, validated atomically with the GDD checks (V1 to V13, W1 to W17), held immutable, with `StringName` ids at the boundary. (Architecture document: ADR-A07.)
+Costs, rates, eras, buildings, terrain and map parameters must be data, validated all at once at load. We decide on one JSON file per definition table under `data/content/`, parsed with Godot's `JSON`, validated atomically with the GDD checks (V1 to V13, W1 to W17), held immutable, with `StringName` ids at the boundary. (Architecture document: ADR-A07.)
 
 ## Engine Compatibility
 
@@ -51,11 +51,11 @@ Content Database Core Rules 1 to 10 define twelve tables, stable `[a-z][a-z0-9_]
 
 ## Decision
 
-1. **Format:** JSON, one file per table: `resources.json, nodes.json, buildings.json, eras.json, villager.json, start.json, terrain_types.json, biomes.json, altitude_bands.json, climate_bands.json, terrain_rules.json, map_params.json` in `godot/data/content/`. Each file is an object `{ "rows": [ {...}, ... ] }` (or a single object for single-row tables); array order is declaration order.
+1. **Format:** JSON, one file per table: `resources.json, nodes.json, buildings.json, eras.json, villager.json, start.json, terrain_types.json, biomes.json, altitude_bands.json, climate_bands.json, terrain_rules.json, map_params.json` in `data/content/`. Each file is an object `{ "rows": [ {...}, ... ] }` (or a single object for single-row tables); array order is declaration order.
 2. **Loader:** `Content.load_from(dir_path: String) -> Result` reads all files with `FileAccess`, parses with `JSON.parse_string`, converts numbers with a checked integer cast, validates everything, and only then publishes the immutable tables. On any problem it returns all diagnostics (table, entry, problem) and publishes nothing.
 3. **Validation:** the GDD checks V1 to V13 (land/terrain) and W1 to W17 (map) are code in `sim/content/validate_*.gd`, one function per check, each with a failing fixture test.
 4. **Ids:** `StringName` in the API; hot tables may intern to ints later (ADR-0003 spike); `has_id(table, id)` is the guard used by Save/Load.
-5. **Presentation settings:** `godot/data/presentation_settings.json`, a separate validated file (not state, not hashed).
+5. **Presentation settings:** `data/presentation_settings.json`, a separate validated file (not state, not hashed).
 6. **Version:** `content_version` per ADR-0006.
 7. **Test injection:** `Content.load_from` accepts any directory; tests point to a fixture folder.
 

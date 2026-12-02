@@ -16,8 +16,8 @@
 - The project is at an early stage: propose, show the result and let the user choose
   before making big decisions.
 - Before every commit the automated tests must pass: the Godot suite (gdUnit4) per
-  `.claude/docs/coding-standards.md`, command in `.claude/engines/engines.tsv`. Run the
-  web checks (`npm run lint`, `npm test`, `npm run build`) only when web code in `src/` changed.
+  `.claude/docs/coding-standards.md`, command in `.claude/engines/engines.tsv`. The web prototype
+  in `riferimento-web/` is reference only and has no required checks.
 ## Images (Google Flow, in the built-in browser)
 - Images cost 0 credits on the PRO plan (×2–×4 variants are fine for important assets).
 - Edit instead of regenerating, use the approved style frame as a reference,
@@ -71,7 +71,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 - **Build System**: SCons (engine), Godot Export Templates
 - **Asset Pipeline**: Godot Import System + custom resource pipeline (world models are built
   in code from voxel grids, see `design/art/art-bible.md`)
-- **Web prototype (reference only)**: Vite + three.js + React in `src/`, kept until the Godot
+- **Web prototype (reference only)**: Vite + three.js + React in `riferimento-web/`, kept until the Godot
   version reaches feature parity.
 
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with

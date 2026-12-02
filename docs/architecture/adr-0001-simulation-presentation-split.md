@@ -55,7 +55,7 @@ The web prototype mixes both. The Godot project has only trial scripts (units, h
 
 ## Decision
 
-Two source trees under `godot/src/`:
+Two source trees under `src/`:
 - `sim/` (side S): scene-free code. Classes extend `RefCounted` (or nothing). It may not reference `Node`, `SceneTree`, `Viewport`, `Input`, `Time`, `OS`, `randf*`, `RandomNumberGenerator`, `PhysicsServer*`, `NavigationServer*`, or anything under `present/`.
 - `present/` (side P): nodes, meshes, input, HUD. It may read `sim/` only through the query and event interfaces and never writes simulation state; commands go through `sim.submit()`.
 - `frame/frame_driver.gd`: the single autoload. It owns the `Sim` instance, runs Time Controls, calls `clear_events()` and `tick()`, then lets `present/` update (ADR-0008).
@@ -128,7 +128,7 @@ Two source trees under `godot/src/`:
 - **Network**: None (keeps co-op possible).
 
 ## Migration Plan
-New code only. The existing trial scripts in `godot/src/units` and `godot/src/buildings` stay as reference and are not moved or deleted without the owner.
+New code only. The existing trial scripts in `src/units` and `src/buildings` stay as reference and are not moved or deleted without the owner.
 
 **Rollback plan**: None needed; relaxing a rule means a superseding ADR.
 

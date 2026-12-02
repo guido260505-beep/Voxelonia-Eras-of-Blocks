@@ -120,7 +120,7 @@ func build_draw_snapshot() -> DrawSnapshot    # ADR-0011
 - **Network**: None.
 
 ## Migration Plan
-New code. The existing trial model scripts in `godot/src/units` and `godot/src/buildings` are reference.
+New code. The existing trial model scripts in `src/units` and `src/buildings` are reference.
 
 **Rollback plan**: Alternative unit batching behind `update_frame`.
 
