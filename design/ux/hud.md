@@ -1,6 +1,6 @@
 # HUD Design
 
-> **Status**: Draft (derived from the approved HUD & Era Panel GDD; owner review pending)
+> **Status**: Draft, revised after /ux-review 2026-12-02 (derived from the approved HUD & Era Panel GDD; owner review pending)
 > **Author**: Claude (ux-designer role)
 > **Last Updated**: 2026-12-02
 > **Platform Targets**: PC (Windows), keyboard and mouse, 1920x1080 reference, 1280x720 minimum
@@ -36,6 +36,11 @@ Rules of thumb: always-visible parts are small (top bar, message line); everythi
 | What happened or why something was refused | Frame events, pre-check answers, Save/Load calls | Message line |
 | Key reminders | Input map | Help panel |
 | Autosave in progress, saved, load result | Save/Load | Message line and a small indicator |
+| Input map screen (actions, bindings, conflicts) | Camera & Input, Menus & Settings | Not in the HUD: a Menus & Settings screen (Vertical Slice) |
+| Save and load screens, overwrite and delete dialogs | Save/Load, Menus & Settings | Not in the HUD: Menus & Settings screens; only F5 and F9 and the message line live here |
+| Selection and danger rings, placement ghost mark | Selection & Danger Overlays | Not in the HUD: drawn in the world; the HUD supplies only reason text |
+| Minimap | Minimap (Vertical Slice) | Not in M1; a corner is reserved in the layout when it is designed |
+| Systems with UI Requirements but no player readout (Simulation Core, Pathfinding, Voxel Rendering, World, Terrain, Content Database) | Various | No HUD element; their UI notes are accessibility or input rules already covered |
 
 ### Categorization
 
@@ -79,6 +84,8 @@ Reference 1920x1080 at 100 % scale; all sizes scale with the interface scale (10
 
 Screen economy: each on-demand panel takes at most one third of the screen width; the centre of the screen is never covered (GDD Core Rule 14). Below 1280 px width the panels stack instead of shrinking text (Core Rule 13).
 
+Safe zones: none are needed on PC (windowed or full screen); a margin of 8 px at 100 % scale keeps the bars off the window edge.
+
 Exact placement (left or right of each panel) is a layout choice for the owner to confirm; see Open Questions.
 
 ---
@@ -112,23 +119,28 @@ All sentences are in the GDD message catalog (Rule 11); an event or refusal with
 | Placement mode | On | Reason text for the ghost | Build menu may stay open | Ghost and mark drawn by overlays; R rotates, Esc cancels |
 | HUD focused (`F6`) | On, keyboard focus ring | On | Tab moves top bar, selection panel, open panels | `HUD` input context active |
 | Modal (pause menu, dialog) | Dimmed | Hidden or dimmed | Closed | Modal takes all input (Camera & Input Rule 13) |
+| Combat, dialogue and cutscenes | Not in Milestone 1 | | | Add rows when Combat (Vertical Slice) and Tutorial are designed; alert-driven pause already exists |
 | Era 'no further requirements' | Era button shows the name | "You enter..." message once | Era panel shows "Milestone 1 complete", no Advance button | M1 end state |
 
 ---
 
 ## Information Hierarchy
 
-1. **Always critical**: stocks against capacity, population against housing, pause state and speed.
-2. **Important when relevant**: era progress, idle villagers, storage full, no housing (warnings with a triangle).
-3. **On demand**: era detail, selection details, build menu, key reminders.
-4. **Contextual**: refusal reasons next to orders, autosave indicator.
+| Element | Tier |
+|---|---|
+| Resource counters, population, pause state and speed controls | MUST KEEP |
+| Clock, era button, idle button, message line (warnings) | SHOULD KEEP |
+| Era panel, selection panel, build menu, informational messages, autosave indicator | CAN HIDE (on demand or fading) |
+| Key reminders (help panel), tooltips | CAN HIDE (only when asked) |
+| Debug or developer readouts, rival information (Combat and later) | ALWAYS HIDE in M1 |
 
-If space runs out at 150 % scale on a narrow screen, level 4 and level 3 yield first; level 1 never shrinks below 16 px at 1080p equivalent.
+If space runs out at 150 % scale on a narrow screen, CAN HIDE elements yield first and then SHOULD KEEP; MUST KEEP never shrinks below 16 px at 1080p equivalent.
 
 ---
 
 ## Visual Budget
 
+- Maximum simultaneous elements: the top bar (about 8 groups), the message line (3 messages), at most 2 on-demand panels, 1 tooltip and 1 autosave indicator.
 - At most one top bar and one message strip permanently on screen; at most two on-demand panels open at once without a deliberate player choice (era panel and selection panel, or build menu and selection panel).
 - Panels never take more than one third of the width each; the world centre stays free.
 - Text: 16 px at 1080p at 100 %, 20 and 24 px at 125 and 150 %; contrast 4.5:1; hit target at least 32 px at 100 %.
@@ -147,6 +159,8 @@ If space runs out at 150 % scale on a narrow screen, level 4 and level 3 yield f
 | No housing or food for a birth | Message | Warning sentence | 6 s |
 | Villager born, building completed, era advanced | Message | Information sentence | 4 s |
 | Save and load results | Message from a direct Save/Load call | Information or warning sentence; brief autosave indicator | 4 or 6 s |
+
+Queue behaviour: all sources (frame events, command refusals, Save/Load calls) go into the same message line; at most 3 show, the oldest informational one leaves first and warnings are kept longer; repeats fold by key only while visible (GDD Core Rule 9). Messages from different sources never replace each other except by this rule.
 
 No audio is required for any feedback (Audio is an Alpha system); when sounds are added, each alert keeps its visual form.
 

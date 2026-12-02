@@ -112,6 +112,40 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 
 ---
 
+## Pattern States and Implementation Notes
+
+All interactive patterns share these states: **default**, **hover** (outline plus tooltip after a short delay), **keyboard focus** (visible focus ring, never colour only), **active** (pressed), **disabled** (greyed plus a reason where it matters, never hidden without a rule). Specific notes:
+
+| Pattern | States beyond the shared ones | Implementation note |
+|---|---|---|
+| Orbit camera | Moving, still; blocked by modal or text focus | Real-time input, once per rendered frame (Camera & Input Rule 9); keys cleared on focus loss |
+| Click select, box select | Hover candidate, selected, box being drawn | Interface state only, never in the hash; thresholds scale with interface scale |
+| Group order | Valid target, refused target | Exact picks, pre-check before submit through the command path |
+| Placement ghost | Valid, invalid with reason, rotating | Ghost drawn by Selection & Danger Overlays; Shift keeps the mode |
+| Command feedback | Accepted marker, refused marker | Marker timing from the Selection & Commands GDD |
+| Overlays | Per overlay kind (shape-coded) | Batched drawing (ADR-0009) |
+| Time controls | Running at 1x, 2x, 3x; paused with reason | Calls the same actions as the keys |
+| Panel over world | Closed, open, focused | Panels consume pointer input; panel width at most one third |
+| Resource readout | Normal, full (shape mark), zero capacity | Updates at most once per rendered frame and only when the value changed |
+| Refusal message | Visible, folded (x2), faded | Real-time timers, counted while paused |
+
+## Animation Standards
+
+| Use | Duration | Rule |
+|---|---|---|
+| Panel open and close, message fade, bar fill | 150 to 250 ms (`FADE_MS` 200 ms) | Ease only, never bounce |
+| Camera focus move | Short, skippable by any camera input | Only on an explicit focus request |
+| Danger pulse (overlays) | At most 1 Hz | Replaced by a thick static outline when `reduce_motion` is on |
+| Anything else | None | No flashing, no looping decoration in the interface |
+
+## Sound Standards
+
+| Use | Standard |
+|---|---|
+| Interface clicks, alerts, notices | No sound is required in Milestone 1 (Audio is an Alpha system). When sounds are added, every alert sound keeps its visual form, volume is on separate sliders (music, effects, interface), and nothing depends on sound alone. |
+
+---
+
 ## Gaps & Patterns Needed
 
 - Build menu list and category navigation (needs the HUD UX spec).

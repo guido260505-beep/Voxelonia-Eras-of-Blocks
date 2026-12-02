@@ -66,7 +66,7 @@ too costly for one developer now and is kept as an Alpha-or-later option.
 | Colourblind safety | Standard | All colour-coded gameplay | Designed | Shape backup for every colour signal (art bible Section 4); a palette check in the three colourblind simulations replaces a separate mode in M1 |
 | Colour-as-only-indicator audit | Basic | All UI and world | Partly designed | Table below |
 | Flash / strobe | Basic | All effects | Designed | No flashing content at all (art bible Section 7); no photosensitivity warning screen needed while this holds |
-| Reduced motion | Comprehensive | Camera and UI transitions | Deferred | Camera moves only by player input; UI transitions short; a switch is a later option |
+| Reduced motion | Comprehensive | Danger pulse, camera and UI transitions | Designed for overlays | Selection & Danger Overlays GDD defines a `reduce_motion` setting (Menus & Settings) that replaces the pulse (at most 1 Hz) with a thick static outline; camera moves only by player input; UI fades are 150 to 250 ms |
 | High contrast mode | Comprehensive | Overlays and HUD | Deferred | Noted in Selection & Danger Overlays as a later setting |
 
 ### Color-as-Only-Indicator Audit
