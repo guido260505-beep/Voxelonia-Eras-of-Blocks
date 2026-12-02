@@ -29,12 +29,12 @@
 
 ## Naming Conventions
 
-- **Classes**: [TO BE CONFIGURED]
-- **Variables**: [TO BE CONFIGURED]
-- **Signals/Events**: [TO BE CONFIGURED]
-- **Files**: [TO BE CONFIGURED]
-- **Scenes/Prefabs**: [TO BE CONFIGURED]
-- **Constants**: [TO BE CONFIGURED]
+- **Classes**: PascalCase (`TimeControls`, `VoxelModel`)
+- **Variables**: snake_case, also for functions (`frame_events`, `queue_route`)
+- **Signals/Events**: snake_case, presentation only; never a signal for a simulation fact (ADR-0005)
+- **Files**: snake_case `.gd` (`frame_driver.gd`)
+- **Scenes/Prefabs**: snake_case `.tscn`
+- **Constants**: UPPER_SNAKE_CASE (`TICK_SLOTS`, `MAX_TICKS_PER_FRAME`)
 
 ## Performance Budgets
 

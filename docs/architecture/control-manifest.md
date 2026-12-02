@@ -292,7 +292,7 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 
 ### Naming Conventions
 
-`naming.*` is not set in `project.yaml` and `.claude/docs/technical-preferences.md` is still unconfigured, so no project-wide convention is recorded here. The ADRs use these forms, which new code should follow until the owner sets them with `/setup-engine` or `/project-settings`:
+`naming.*` is set in `project.yaml` (2026-12-02, recorded from the forms the ADRs already use; signals and scenes follow the Godot convention) and mirrored in `.claude/docs/technical-preferences.md`. The table shows the forms and where they appear in the ADRs.
 
 | Element | Convention seen in the ADRs | Example | Source |
 |---------|-----------|---------|--------|
