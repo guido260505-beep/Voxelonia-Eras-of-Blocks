@@ -52,7 +52,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 21 | Trade, Expeditions & Diplomacy | Gameplay | Alpha | Not Started | — | Resources & Goods, Rival Village AI |
 | 22 | Save/Load | Persistence | MVP | Approved | design/gdd/save-load.md | Simulation Core, Content Database |
 | 23 | HUD & Era Panel | UI | MVP | Approved | design/gdd/hud-era-panel.md | Housing & Population Growth, Resources & Goods, Era Progression, Content Database |
-| 24 | Selection & Danger Overlays (inferred) | UI | MVP | Not Started | — | Voxel Rendering & Models, Selection & Commands |
+| 24 | Selection & Danger Overlays (inferred) | UI | MVP | Approved | design/gdd/selection-danger-overlays.md | Voxel Rendering & Models, Selection & Commands |
 | 25 | Menus & Settings (inferred) | UI | Vertical Slice | Not Started | — | Save/Load |
 | 26 | Audio (inferred) | Audio | Alpha | Not Started | — | — |
 | 27 | Tutorial & Onboarding (inferred) | Meta | Vertical Slice | Not Started | — | Selection & Commands, HUD & Era Panel |
@@ -199,10 +199,10 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 19 |
-| Design docs reviewed | 19 |
-| Design docs approved | 19 |
-| MVP systems designed | 19/20 |
+| Design docs started | 20 |
+| Design docs reviewed | 20 |
+| Design docs approved | 20 |
+| MVP systems designed | 20/20 |
 | Vertical Slice systems designed | 0/5 |
 
 ---

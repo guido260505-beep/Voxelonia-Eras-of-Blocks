@@ -1,0 +1,26 @@
+{
+  "id": "sdo-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "claude-sonnet-5-5-medium",
+      "exit": 0,
+      "seconds": 192,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "claude-sonnet-5-5-medium",
+  "changed_files": [
+    "design/gdd/reviews/selection-danger-overlays-auto-decisions.md",
+    "design/gdd/selection-danger-overlays.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/selection-danger-overlays.md: True"
+    }
+  ]
+}

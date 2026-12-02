@@ -1,0 +1,26 @@
+{
+  "id": "sdo-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 342,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/selection-danger-overlays-auto-decisions.md",
+    "design/gdd/selection-danger-overlays.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/selection-danger-overlays.md: True"
+    }
+  ]
+}

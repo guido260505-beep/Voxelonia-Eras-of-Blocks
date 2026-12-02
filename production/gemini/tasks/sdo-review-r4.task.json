@@ -1,0 +1,27 @@
+{
+ "id": "sdo-review-r4",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/selection-danger-overlays.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude and it is the last MVP system. Recompute every number (px_per_metre = 1080 / (2 x D x tan 12 deg) about 29.2 at D 87 and 9.8 at D 260; ring radius 14.6 px and the 6 px minimum; line width 1.75 px so the 2 px minimum; the work radius ring 16 m; the danger pulse brightness between 0.7 and 1.0 at 0.5 Hz). Check especially the claims about the art bible Sections 4 and 7 (the selection colour #FFF4D6 with a thin dark edge, the danger look, only overlays never baked into models, shape backups, no strong flashing, the danger alert must not be buried), Selection and Commands (Core Rules 1, 2, 5, 14, 15, the box, the markers and their durations REFUSAL_MARKER_S owned there, the placement ghost, accepted and refused feedback, the event payload proposals), Voxel Rendering and Models (Core Rules 5, 11, 18, the occupied bounding box and drawn position, the hooks, the preview model as a proposed extension, how it describes this system), Camera and Input (the draw snapshot Core Rule 18, projection, px_per_metre formula and FOV 24, picking of hidden entities Core Rule 16, the box rectangle), Construction (footprint anchor rotation can_place reasons), Workplaces and Assigned Workers (work radius Core Rule 8), HUD and Era Panel (what it draws versus this document), Simulation Core (events), the prototype files src/input/select.ts and src/render/index.ts, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/selection-danger-overlays.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/input/select.ts",
+  "design/art/art-bible.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/sdo-review-r4/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/sdo-review-r4/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/sdo-review-r4/review.md"
+  }
+ ],
+ "model": "gemini-4-neon-medium"
+}

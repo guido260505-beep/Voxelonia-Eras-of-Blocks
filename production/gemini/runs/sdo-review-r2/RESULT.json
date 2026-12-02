@@ -1,0 +1,25 @@
+{
+  "id": "sdo-review-r2",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "claude-sonnet-5-5-medium",
+      "exit": 0,
+      "seconds": 361,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "claude-sonnet-5-5-medium",
+  "changed_files": [
+    "production/gemini/runs/sdo-review-r2/review.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/sdo-review-r2/review.md: True"
+    }
+  ]
+}
