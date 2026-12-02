@@ -51,7 +51,7 @@ Simulation Core Core Rule 7 and Formulas leave the algorithm to an ADR ("at leas
 
 ## Decision
 
-1. **State hash:** FNV-1a 64-bit (offset basis 0xcbf29ce484222325, prime 0x100000001b3) over a canonical stream: each integer field written as 8 bytes little-endian in the order of ADR-0003 export order (header, factions, nodes, buildings, villagers, queue). Strings are hashed as UTF-8 bytes preceded by their length. The result is a signed 64-bit `int`; tests print it as unsigned hex.
+1. **State hash:** FNV-1a 64-bit (offset basis 0xcbf29ce484222325, prime 0x100000001b3) over a canonical stream: each integer field written as 8 bytes little-endian in the export order (header fields, factions by id, nodes by id, buildings by id, villagers by id, queue by tick then arrival; this order is fixed here and does not depend on the storage layout chosen by ADR-0003) (header, factions, nodes, buildings, villagers, queue). Strings are hashed as UTF-8 bytes preceded by their length. The result is a signed 64-bit `int`; tests print it as unsigned hex.
 2. **World hash:** the same stream without `tick` and the command queue.
 3. **`hash32(x, y, z, seed)`:** exactly as World & Map Generation defines it (32-bit masked); pinned by golden values.
 4. **`content_version`:** FNV-1a 64 over the canonical ordered JSON-normalized content tables (ADR-0007), computed at load.

@@ -71,7 +71,7 @@ func hash32(x: int, y: int, z: int, seed: int) -> int   # World GDD definition
 ### Implementation Guidelines
 - Must mask after every multiplication/addition in `mulberry32` and `hash32`.
 - Must never iterate a Dictionary directly in a slot; use sorted keys or arrays.
-- Must never convert float to int in `sim/` (no `int(f)`, `floori`).
+- Must never convert float to int in `sim/` (no `int(f)`, `floori`). One boundary exception: the content loader and the save loader convert numbers parsed from JSON to `int` once, through the checked integer cast of ADR-0007, which refuses any non-integral value; nothing else in `sim/` may do it.
 - Must pin `hash32` and a short `rng_next` sequence as golden values in unit tests.
 
 ## Alternatives Considered

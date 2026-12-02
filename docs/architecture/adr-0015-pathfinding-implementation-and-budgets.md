@@ -34,7 +34,7 @@ Pathfinding must be exact, deterministic and affordable for 1,000 villagers. We 
 | **Depends On** | ADR-0002, ADR-0004 |
 | **Enables** | Villager Jobs, Gathering, Construction movement |
 | **Blocks** | Pathfinding & Movement epic |
-| **Ordering Note** | Uses accessor interfaces, not the layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Reconciles the 5 ms search p99 with the 4 ms whole-tick figure (see ADR-0017) |
+| **Ordering Note** | Uses accessor interfaces, not the layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). The 5 ms search p99 and the 20,000-expansion route budget are PROVISIONAL until ADR-0017 (Proposed) reconciles them with the 4 ms whole-tick figure; the algorithm, caps and ordering rules here do not depend on that outcome |
 
 ## Context
 

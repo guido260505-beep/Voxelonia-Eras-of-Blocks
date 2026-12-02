@@ -38,32 +38,1686 @@
 #   line in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-02"
 
-requirements: []
-
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+requirements:
+- id: TR-simulation-core-001
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Simulation Core shall own the complete plain-data state, including seed, tick, generator state, next entity id, factions, villagers, nodes, buildings and command queue, while other systems own logic over slices of that state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-002
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "The simulation shall use fixed 10 Hz ticks with increment, due-command application in issue order, then the centrally declared system order, independently of presentation speed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-003
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "External changes shall enter as `{tick, faction, type, payload}` commands with read-only submit pre-checks and apply-time validation, including ownership checks and acceptance while paused."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-004
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "State calculations shall use integers, 256 sub-tile units per tile, ascending entity ids and one saved seeded `mulberry32` generator with explicit 32-bit masking in GDScript."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-005
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Simulation logic and read-only queries shall avoid scene nodes, engine physics, real clocks, unordered iteration and random draws from queries."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-006
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "The state shall support exact serialization and a full hash plus a `world hash` excluding tick and queue; GAP: the at-least-64-bit hash algorithm awaits an ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-007
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "The core shall derive `prev_pos` by copying `curr_pos` before movement and initialize both equally after creation or load, excluding `prev_pos` from saves and hashes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-008
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "`clear_events` shall clear a read-only per-frame event buffer once before scheduled ticks, with tick-stamped events appended across all ticks and excluded from saves and hashes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-009
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Creation and loading shall synchronously call `build_map(seed)` outside ticks and keep immutable map arrays outside saves and hashes, creating state nodes from `initial_nodes` only for a new game."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-010
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Movement shall derive each step through `move_cost_pct_from` and `effective_speed`, use cost 100 without a next tile and introduce no stored speed-cost field."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-011
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Entity lifecycle handling shall defer new-entity updates until the following tick and removals until tick end while never reusing entity ids."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-simulation-core-012
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "Headless tests shall compare hashes across batching and replay, and profiling shall record mean and p99 tick cost for 1,000 villagers against the provisional 4 ms ceiling; GAP: reference hardware is unresolved."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-001
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "A single Content Database shall supply the twelve definition tables covering resources, nodes, buildings, eras, villager tuning, start setup, terrain types, biomes, altitude bands, climate bands, terrain rules and map generation parameters."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-002
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Content references in state shall use stable table-scoped ids matching `[a-z][a-z0-9_]*`; GAP: text versus numeric in-memory representation awaits an ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-003
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Simulation-facing content shall contain integer quantities with declared units and range checks, allowing negative modifier points only where specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-004
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Loaded tables shall be immutable and queried in declaration order through entry, table, tuning, era, unlock, `has_id(table, id)` and `content_version` queries."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-005
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Loading shall validate the whole database atomically and reject duplicate ids, missing or unknown fields, wrong types, invalid ranges and broken references with table, entry and problem diagnostics."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-006
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Era validation shall distinguish absent or null `requirements` from an invalid all-zero record, prohibit last-era requirements and reject requirements referring to later-unlocked buildings."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-007
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "The database shall load once at application start and be supplied to new simulations so tests can inject small fixture databases through the same validation path."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-008
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "A deterministic `content_version` shall include ordered land and generation data and be available to Save/Load with id-existence queries; GAP: its computation algorithm awaits an ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-009
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "The database shall provide content compatibility data without owning the separately code-maintained generator version or calling terrain and world generation systems to perform its validations."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-010
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Land and map loading shall implement owner checks `V1`–`V12`, adopted `V13` and `W1`–`W17`, retaining the documented qualifications around computed `W1` and the nine database additions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-011
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Definition schemas shall include `store_capacity`, `unlock_era_id`, building footprints, node roles and node minimums; GAP: exact on-disk serialization and content-file path await the data-format ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-content-database-012
+  system: content-database
+  gdd: design/gdd/content-database.md
+  requirement: "Automated checks shall validate the complete Milestone 1 fixture and query immutability, while tuning changes remain data changes checked against owner constraints."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-001
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Rendering shall run after frame ticks using read-only queries and events, consume no simulation randomness and support headless model construction with identical simulation hashes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-002
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Model placement shall consistently convert 0.1 m cubes, 16 cubes per tile and 256 sub-tile units per tile onto world +X east and +Z south."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-003
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Runtime shape scripts shall resolve models by content id or unit kind, reuse shared shape blocks and assert missing models in tests while supplying a placeholder in other builds."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-004
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Building models shall use occupied bounding boxes, north-west footprint anchors, cube-grid centring and quarter-turn rotation with width/depth swaps."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-005
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Meshes shall use the shared 144-colour indexed palette, shared matte materials and ambient occlusion without image textures or distance-dependent model LODs."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-006
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Visual variations shall derive purely from entity id and model seed so patterns survive reloads without storing presentation state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-007
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Drawing shall interpolate `prev_pos` to `curr_pos` using `alpha` and snap to `curr_pos` when displacement exceeds `MAX_STEP`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-008
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Facing and walk animation shall follow drawn movement and presentation speed, freeze movement-related animation while paused and permit real-time breathing."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-009
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Frame-event processing shall create, remove and complete models in tick order, avoid drawing entities created and removed in one frame and reveal site models by build progress."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-010
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "World-owned ground shall share model look rules while units use smoothed column heights and buildings rest on the maximum column under their footprint."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-011
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "A separately validated presentation settings file shall supply `STEP_LENGTH`, `WALK_SPEED_MIN`, `BLEND_RATE`, `AO_BRIGHTNESS` and `TURN_RATE`; GAP: format and path await an ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-voxel-rendering-models-012
+  system: voxel-rendering-models
+  gdd: design/gdd/voxel-rendering-models.md
+  requirement: "Profiling shall measure 1,000 on-screen units at the 60 fps target plus whole-map ground costs; GAP: triangle, draw-call and memory ceilings and batching/meshing techniques are not set."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-001
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Goods shall be integer quantities identified by resource ids and stored only in node `amount`, a carrier's single-kind load or per-faction stock within core state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-002
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Tests shall enforce `nodes[k] + carried[k] + stock[k] + spent[k] + lost[k] = initial[k]` without treating presentation stacks as additional goods."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-003
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Only `take_unit(carrier, node)`, `deposit(carrier)` and `spend(faction, cost)` shall move or consume goods inside ticks."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-004
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "`deposit(carrier)` shall follow Storage's bounded transfer and single `full`, `partial` or `refused` result while preserving undeposited load."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-005
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "`spend(faction, cost)` shall be atomic across resource kinds, with placement costs paid in command application and birth costs paid at the birth."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-006
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Job replacement shall preserve carried goods and require depositing before gathering a different kind into a nonempty load."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-007
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Affordability shall be checked at submit and apply time with shortfalls per kind and the first missing kind chosen in content declaration order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-008
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Stock, load, remaining node amount, affordability and total queries shall be read-only and random-free, with drawn stacks derived from authoritative quantities."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-009
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Goods operations shall append `goods deposited`, `goods spent` and `node depleted` to frame events, retaining their provisional addition status relative to Simulation Core."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-010
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Resources & Goods shall have no autonomous tick slot and shall execute through callers in command application, `gathering`, `workplaces` and `population`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-011
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Stocks shall respect the integer ceiling 2,147,483,647, with invalid goods values and ids rejected rather than silently wrapped."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-resources-goods-012
+  system: resources-goods
+  gdd: design/gdd/resources-goods.md
+  requirement: "Automated seams shall compare rejected-spend world hashes and query immutability; GAP: this GDD has no `Tuning Knobs` section or independent goods-operation time ceiling."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-001
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Terrain, biome, climate, altitude-band and modifier values shall be content rows rather than hardcoded definitions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-002
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Terrain calculations shall use whole-number climate scales, cube heights, percentage points and floor or explicitly specified ceiling division."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-003
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "The data model shall represent terrain flags and palette bases, ordered altitude bands and biome ground/growth mappings, with `none` as the water-biome sentinel."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-004
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Pure climate functions shall apply mountain precedence, start-area biome selection and ground-type rules while World owns the final `earth` replacement and tile arrays."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-005
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Modifiers shall sum before a single clamp, with `build_rate`, `defence` and `sight` retained as data but without simulation effects in Milestone 1."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-006
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Navigation shall obtain entered-terrain and slope cost from `move_cost_pct_from(terrain_id_entered, delta)` and speed from `effective_speed(speed, move_cost_pct)`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-007
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Gathering shall use node-tile terrain and band through `gather_ticks(base_ticks, terrain_id, band_id)` with positive-rate ceiling division."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-008
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Terrain shall remain immutable during play and expose pure queries without saved modifier fields, random draws or an autonomous tick update."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-009
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "World shall build tile arrays from Terrain's pure id/number functions and alone own `terrain_of`, `biome_of`, `band_of`, `is_walkable`, `is_buildable` and `in_bounds`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-010
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Content loading shall enforce `V1`–`V12`, including cross-parameter valley, climate and band constraints rather than validating each tuning value in isolation."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-011
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Synthetic fixtures shall verify speed/rate clamps, order-independent modifiers, query determinism and zero effect from reserved stats."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-terrain-biomes-modifiers-012
+  system: terrain-biomes-modifiers
+  gdd: design/gdd/terrain-biomes-modifiers.md
+  requirement: "Integration tests shall cover generated-map biome and ground guarantees and path walkability; GAP: a terrain-function millisecond budget is not specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-001
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Map generation shall be a pure function of seed and generation parameters, rebuilt outside ticks and excluded from saved and hashed simulation state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-002
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Generation shall use specified `hash32`, integer noise, `floor_div` and `posmod`, including explicit negative-division handling rather than float-based rounding."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-003
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "The immutable map shall hold tile kinds, heights, temperature, humidity, band, biome and terrain type on the north-west-origin x/z grid."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-004
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Generation shall preserve river/ford topology, fixed start-pad heights and connected walkable terrain through the deterministic step limiter and peak repair."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-005
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Initial-node placement shall scan z then x and deterministically apply natural placement, minimums and reachability/pruning rules while retaining free lanes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-006
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "The generated `initial_nodes` list shall initialize core-owned node entities only once, with later occupancy read from live state rather than that initial list."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-007
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Ground shall be built once as static cube columns with `column_height` and visible water surfaces, following shared rendering rules without altering simulation arrays."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-008
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "A code-owned integer generator version and golden map hashes shall change when algorithm or data changes alter the map produced by a seed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-009
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Read-only tile queries shall provide stable `terrain_of`, `biome_of`, `band_of`, `is_walkable`, `is_buildable` and `in_bounds`, with out-of-bounds `is_walkable` returning false."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-010
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "`ground_height_at(position)` shall provide integer cube heights for sub-tile positions so rendering and camera picking share the same ground."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-011
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Map parameters, node roles and minimums shall be content-driven and validated using `W1`–`W17`, with generation failures reported without replacing an existing game."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-world-map-generation-012
+  system: world-map-generation
+  gdd: design/gdd/world-map-generation.md
+  requirement: "Tests shall cover reproducible maps, pinned `hash32` values and impossible-node refusals; GAP: ground-mesh strategy and enforceable rendering ceilings await profiling and an ADR."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-001
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Navigation shall use four orthogonal tile neighbours with map walkability and live building/node occupancy, while units never block one another."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-002
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Routes shall use A* with entered-tile terrain and slope step costs rather than physics-engine motion."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-003
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "A* shall examine north, west, east, south, order the open list by `(f, h, tile_index)` and replace parents only on strictly lower cost."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-004
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Route requests shall support tile-centre goals and multi-goal stand-next-to targets, including explicit off-centre own-tile paths and immediate centred arrivals."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-005
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Each unit shall save and hash `dest`, ordered `path` and `result`, with simulation consumers reading `result` rather than per-frame events."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-006
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "The `movement` slot shall process units in id order, copy previous positions, move x then z toward the next centre and discard unused movement at a centre."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-007
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Every movement tick shall check only `path[0]` for blocking and synchronously replan once, continuing that tick on success or setting `blocked`/`unreachable` on failure."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-008
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Arrival and stop handling shall update persistent movement results and append `arrived` or `move stopped` only for presentation/audio consumption."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-009
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "`move` validation shall preserve the stated refusal order `target gone`, `not owner`, `not walkable`, `blocked`, `unreachable` and leave state unchanged on refusal."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-010
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Movement shall call `effective_speed` with the derived step cost, passing 100 when no next tile remains and never moving a full tile in one tick."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-011
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "Replay tests shall compare hashes every tick across save/load, frame batching and speed changes on maps containing slopes, rivers and dynamically placed buildings."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-pathfinding-movement-012
+  system: pathfinding-movement
+  gdd: design/gdd/pathfinding-movement.md
+  requirement: "A search shall expand at most 16,384 tiles on the M1 map and target provisional p99 5 ms; GAP: reconcile this with the 4 ms whole-tick budget and identify reference hardware."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-001
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "A perspective orbit camera shall own target, yaw, pitch and distance as presentation state with fixed vertical FOV and constrained pitch/distance."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-002
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Frame-based input shall support keyboard, edge scrolling, ground grab-pan, rotation, tilt and smoothed zoom through named camera actions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-003
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Camera ground following shall convert metres to clamped sub-tile coordinates, sample the visible water/ground surface and apply camera clearance without overwriting stored pitch or distance."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-004
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Rendering and picking shall share the inclusive forward-depth interval `[near, far] = [0.1 × D, 600 m]` after camera clearance adjustment."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-005
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Camera updates and cancellable `focus` shall use real frame time capped by `MAX_DT`, continue while paused and never mutate simulation state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-006
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "The input map shall register named context-specific actions, support rebinding and route input through text/modal, HUD, then camera and world selection priority."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-007
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Focus loss shall clear held inputs, and `consume_right_drag()` shall suppress one order after a scaled-threshold right drag even when ground grabbing produced no displacement."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-008
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "`pick_ground_hit(screen_pos)` and `pick_ground(screen_pos)` shall share exact first-hit column traversal without physics-engine or scene-node queries."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-009
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "`pick_entities(screen_pos)` shall use posed occupied bounds followed by filled-cube intersections, clip ray intervals and reject ground-occluded hits with distance/id ordering."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-010
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "`pick_box(rect)` shall select projected occupied-box centres subject to depth and ground-occlusion guards and return ids in ascending order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-011
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Picking shall use an immutable per-frame `DRAW SNAPSHOT` containing identity, interpolated pose, presentation height, bounds and posed filled-cube access; GAP: renderer adoption remains pending."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-camera-input-012
+  system: camera-input
+  gdd: design/gdd/camera-input.md
+  requirement: "Geometry and input tests shall use synthetic ground/camera data and distinguish snapshot-dependent provisional tests; GAP: no camera/picking millisecond ceiling is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-001
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Time Controls shall keep speed outside simulation state and hashes, retaining session speed across game replacement."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-002
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Pause state shall be a set of owned reasons with reference-counted `menu` tokens and no ticking or accumulation in No game."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-003
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "New and loaded games shall add `player`, reset the accumulator and `alpha` to zero and await explicit resume."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-004
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "HUD and keyboard shall invoke the same `time_pause_toggle`, `time_speed_1`, `time_speed_2` and `time_speed_3` actions; GAP: proposed `game` context and modal forwarding await input-owner adoption."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-005
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Each rendered-frame update shall handle input, call `clear_events` once, calculate scheduled ticks and then expose presentation values, without using the physics step."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-006
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Scheduling shall use rounded nonnegative microseconds and an integer micro-tick accumulator rather than floating-point simulation time."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-007
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "The unsaved `paused_since_last_frame` flag shall prevent elapsed-time accumulation on resume frames even when pause reasons were added and removed in the same input batch."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-008
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "`MAX_TICKS_PER_FRAME` shall default to 8, cap executed ticks and discard excess backlog time without skipping or merging simulation ticks."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-009
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Pause and speed requests shall take effect at frame boundaries while each already-started tick remains atomic."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-010
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Rendering shall receive interpolation `alpha` and a presentation speed multiplier of zero while paused rather than the retained running `SPEED`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-011
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Tests shall inject a fake clock and use the existing single-tick entry point, treating `step(n)` as test notation rather than an adopted callable signature."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-time-controls-012
+  system: time-controls
+  gdd: design/gdd/time-controls.md
+  requirement: "Automated scheduling tests shall verify exact integer accumulator remainders and 10/20/30 ticks over the specified 60-frame fixtures with equal hashes at equal simulation ticks."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-001
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Saves shall use versioned UTF-8 JSON with header, canonical integer-only STATE and optional finite camera view data, excluding map arrays, events, previous positions, speed and pause reasons."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-002
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "STATE shall reject unknown fields and preserve exact canonical hash coverage, while unknown header/view fields are ignored and never written back."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-003
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Slot files shall live under `user://saves/`, distinguish manual/quick/autosave kinds and normalize names with Windows device-name and case-insensitive collision checks."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-004
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "State export and hashing shall occur on the main thread between ticks, with JSON encoding and file writing of the detached snapshot on a background thread."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-005
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Writes shall verify a same-folder temporary file and replace live saves through recoverable `.bak` renames; GAP: atomic rename and power-loss durability support require backend confirmation."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-006
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Autosaves shall rotate by monotonic `autosave_seq` with a persistent allocation high-water mark outside simulation state and reset retry timing after success, skip or failure."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-007
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Loading shall stage candidate state and map, validate format, schema, ids, versions, domains and integrity in the documented order and replace the active game only after all checks pass."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-008
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Every load shall validate content ids even at equal content versions, warn on compatible content changes and refuse incompatible generator versions via `generator_version()`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-009
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "A successful load shall restore saved jobs and routes, clear events and reset interpolation while a refused load preserves the previous game and adds `player` pause."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-010
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "External `dirty` tracking shall clear only for successfully committed snapshot changes and leaving transitions shall await pending writes while preventing loss of later changes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-011
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Save requests shall serialize operations with manual/quick submission order preserved and redundant autosaves dropped under the documented busy conditions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-save-load-012
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Snapshot export plus hashing shall target provisional p99 50 ms over 20 samples of the bounded 1,000-villager fixture, excluding background work; GAP: reference hardware and sub-frame target profiling remain pending."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-001
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Selection shall be an interface-only ordered id collection of own units, one own building or one inspected entity, pruned each frame and cleared on game replacement."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-002
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Click selection shall prioritize own units, own buildings and other entities, using visibility-guarded tolerance fallback; GAP: `pick_entities(screen_pos, radius_px)` is a proposed camera extension."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-003
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Box and double-click selection shall operate on eligible drawn-box centres with clipping, ground occlusion and interface-scaled thresholds."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-004
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Named keyboard actions shall support id-ordered unit cycling, idle selection and camera `focus` without modifying simulation state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-005
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Context orders shall derive commands from exact world targets, share keyboard-centre ordering and honor camera drag consumption before submitting an order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-006
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "The command catalog shall preserve `move`, `gather`, `place_building`, `build`, `assign` and `unassign` names and payload schemas, delegating effects to their named owners."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-007
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Group commands shall use ordered unit lists and owner validation, with partial group-move reachability handled per unit rather than a persistent formation object."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-008
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Group-move pre-checks shall test one Manhattan-nearest representative and target validity; GAP: this intentional false-pass/false-refusal approximation awaits adoption against upstream exact pre-check rules."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-009
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Submit-time feedback shall appear immediately while apply-time rejections shall use frame events, with faction filtering and targetless refusals routed to the HUD."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-010
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Placement mode shall keep an interface-only ghost and integer rotation, query `can_place(f, building_type, tile, rotation)` and submit `place_building` only for valid confirmations."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-011
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Selection, feedback and drag timing shall use real time while paused, with `CLICK_RADIUS_PX`, `DRAG_PX` and `interface_scale` applied consistently and excluded from state hashes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-commands-012
+  system: selection-commands
+  gdd: design/gdd/selection-commands.md
+  requirement: "Tests shall isolate selection and pre-check behavior with synthetic picking/state inputs; GAP: game-replacement notification adoption and a command-queue size ceiling are unresolved."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-001
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Each villager shall save and hash `kind`, `target`, `goal`, `resource`, `phase`, `timer`, `route_goal` and `requested_at` under the complete per-kind schema."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-002
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Villager Jobs shall own job framework and route service while `gather`, `build` and `assigned` owners advance their phases in their own slots."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-003
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "A proposed `jobs` slot immediately after `movement` shall reconcile move results before serving automatic routes; GAP: Simulation Core Core Rule 3 has not adopted that insertion."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-004
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "`set_job(villager, kind, target, goal)` shall preserve identical-job no-ops and otherwise clear old route/request fields, release assigned places and retain carried load."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-005
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Group jobs shall be applied in command-list order through the same faction-validated command path without an external privileged `set_job` entry point."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-006
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "`end_job(villager, reason)` shall reset the job, clear active/queued routes, release assigned places and append `villager idle` while keeping the load."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-007
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Each kind owner shall retarget or end a job in the same tick it detects a missing target rather than leave an invalid active job."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-008
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "`is_idle(villager)`, `idle_count(faction)` and activity labels shall be derived queries, with no serialized `activity` field."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-009
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Command routes and blocked-path replans shall remain synchronous outside the automatic-route budget, while owner-loop trips call `queue_route(villager, route_goal)`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-010
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Automatic route service shall reconstruct its queue from saved fields ordered by `(requested_at, villager_id)` and clear stale movement immediately when a request is queued."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-011
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "`ROUTE_BUDGET_EXPANSIONS` shall default to 20,000, start searches only below the used budget and finish each started search, allowing at most 36,383 M1 expansions in a service tick."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-villager-jobs-012
+  system: villager-jobs
+  gdd: design/gdd/villager-jobs.md
+  requirement: "Stub-owner tests shall verify route ordering, save continuation and derived activities, with 1,000-villager profiling measured against the whole-tick ceiling; GAP: route wall-clock budgets require reconciliation."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-001
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Gathering shall own `gather` phase meanings over saved job fields including the retained content-id `resource`, without separately stored goods or movement state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-002
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Saved gather phases shall allow 0, 1, 2 and 4 while rejecting transient phase 3, with phase 4 targeting a built own-faction store."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-003
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "`gather` `{units, node}` shall preserve refusal ordering and repeated-job no-ops, compute initial routes synchronously and avoid restarting existing work."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-004
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "The `gathering` slot shall process approach and work phases after movement/jobs, defer the first work decrement after entering phase 1 and take one unit when its timer expires."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-005
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Each new gathered unit shall derive its timer through `gather_ticks(gather_ticks_per_unit, terrain_of(node_tile), band_of(node_tile))` using node location."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-006
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Delivery shall choose the nearest built own-faction store by squared distance to its footprint and building-id tie-break, with automatic travel queued through Villager Jobs."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-007
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Retargeting shall use the retained `resource`, squared radius checks and node-id tie-breaks while clearing both active movement and queued route fields."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-008
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Delivery shall call `deposit(villager)` in the arrival tick and branch on `full`, `partial` or `refused`, ending `no store` with the remainder when required."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-009
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Gatherers shall arbitrate finite nodes in ascending villager id within `gathering`, before any `workplaces` consumption regardless of carrier id."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-010
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Interruption shall retain loads and goods shall change only through `take_unit` and `deposit`, with depleted nodes removed by the core at tick end."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-011
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Fake-map tests shall verify save/reload continuation and reject transient or wrong-resource job schemas through adopted job validation."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-gathering-carrying-012
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "Headless profiling shall record mean and p99 gathering-slot cost over 1,000 ticks with 1,000 gatherers against the provisional 4 ms whole-tick ceiling without inventing a separate slot allocation."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-001
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "`stores_of(faction)` shall derive built `is_store` buildings in id order without storing a separate store collection in simulation state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-002
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Store adjacency shall use in-bounds walkable unoccupied orthogonal footprint neighbours matching Pathfinding's stand-next-to goals."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-003
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "`capacity(faction, k)` shall derive the sum of built stores' `store_capacity`, retaining one stock per resource kind per faction rather than per-store containers."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-004
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "`free_space(faction, k)` shall clamp capacity to the stock integer ceiling and subtract current stock without allowing negative free space."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-005
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Deposit shall return exactly one of `full`, `partial` or `refused`, including exact fit as `full`, and callers shall retain remainders and end jobs as specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-006
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Capacity-limited or exact-filling deposits shall append `storage full` at most once per deposit; GAP: upstream event-list adoption remains proposed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-007
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Store completion shall add capacity immediately in `construction`, visible to later `workplaces` deposits that tick and to `gathering` on the following tick."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-008
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Capacity contention shall follow ascending carrier ids within each owner slot and fixed slot ordering across owners rather than global carrier-id ordering."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-009
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Valid over-capacity stocks shall survive loading or content changes without goods destruction, with deposits refused until space exists."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-010
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Stack presentation shall derive `stack_level(k)` and choose the first built store in id order, drawing no stack at zero capacity and storing no stack state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-011
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Storage shall use data-owned `is_store` and `store_capacity`, add no saved fields and run only through queries and deposit checks without an autonomous tick slot."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-storage-stockpiles-012
+  system: storage-stockpiles
+  gdd: design/gdd/storage-stockpiles.md
+  requirement: "Small fake-game tests shall cover partial/exact deposits, slot-dependent completion and equal-speed hashes; GAP: an independent storage-query/deposit time budget is not specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-001
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Each building shall save and hash id, faction, content type, north-west anchor, integer quarter-turn rotation, integer progress and authoritative `built` flag."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-002
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Footprints shall rotate deterministically and derive their anchor from cursor tile using `cursor − ((fw − 1) // 2, (fh − 1) // 2)`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-003
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Placement validation shall reject malformed commands and run ordered buildability, unlock, bounds, terrain, occupancy, slope, access, affordability and Chief's Hut birth-ring checks."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-004
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "`can_place(f, T, c, r)` shall perform a read-only pre-check, with the same placement rules revalidated at command application before any cost or entity change."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-005
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Successful `place_building` shall atomically spend costs and create an unbuilt site with `entity created` during command application, affecting later commands in that queue order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-006
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "The `build` job shall use target site and phases `to_site`/`building`, preserve repeated-order no-ops and acquire the first route synchronously through the effect owner."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-007
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "The `construction` slot shall process builders by id, queue automatic routes and add progress only beside a site with an empty route after entering the work phase."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-008
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Completion shall set `built` and clamp progress immediately, emit `building completed` and activate housing, storage capacity and worker places in that same slot."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-009
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Before the builder loop, eligible sites already meeting current `build_ticks` shall complete in building-id order, while completing and later builders end their jobs that tick."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-010
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Construction shall preserve immutable map heights, occupy all site footprint tiles immediately and let navigation replan blocked routes while exempting a unit's own start tile."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-011
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Load validation shall check current structural footprint invariants but retain the saved `built` flag across value-only build-time changes; GAP: these additional Save/Load checks remain proposed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-012
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Fake-map tests shall verify atomic placement refusal, first-work timing and multi-builder completion order with content-owned build tuning; GAP: no independent construction-slot millisecond budget is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-001
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "`population(f)` and `housing(f)` shall be derived from villagers and built buildings rather than saved counts or per-house resident assignments."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-002
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Each faction shall save and hash a positive integer `birth_timer` initialized from content `birth_interval_ticks`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-003
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "In the final `population` slot, each faction's timer shall decrement and reset after its beat whether or not a birth succeeds."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-004
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Birth checks shall evaluate housing, `can_afford(f, {food: birth_food_cost})` and spawn-place availability before spending or creating an entity."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-005
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Successful births shall use `spend`, allocate a growing entity id and create an idle, empty-load villager at `tile_centre` with equal previous/current positions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-006
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Birth placement shall use the lowest-id built Chief's Hut and the first outside-reachable free orthogonal ring tile in z-then-x order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-007
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Birth processing shall append `entity created`, `villager born` or `birth skipped` with the documented payloads and reasons; GAP: detailed payload additions await core adoption."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-008
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Content updates lowering housing below population shall preserve existing villagers and derived negative free housing while suppressing new births."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-009
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Era Progression shall read `population(f)`, and every faction shall use the same birth logic with its own timer."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-010
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Birth timing, spawn choice and id assignment shall be deterministic and consume no random numbers."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-011
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Birth intervals, food costs and building housing places shall come from Content Database rather than hardcoded population logic."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-housing-population-012
+  system: housing-population
+  gdd: design/gdd/housing-population.md
+  requirement: "Fake-game tests shall compare beat timing and hashes across pause, save/load and speeds; GAP: no independent population-slot time ceiling is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-001
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Workplaces shall derive eligibility from built buildings with positive `max_workers` and a content `work_radius`, excluding construction sites."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-002
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Each workplace shall save and hash its assignment-ordered workers list with unique same-faction villagers whose `assigned` targets match the building."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-003
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Lowered positive `max_workers` shall preserve existing assignments with zero free places, while structural worker-list mismatches shall refuse loading; GAP: worker-list validation remains proposed upstream."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-004
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "`assign {units, building}` shall validate in the stated order, preserve existing-assignment no-ops, append accepted new ids and skip excess units without altering their previous jobs."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-005
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "`unassign` and every departure from an assigned job shall release the worker place in the same step while retaining carried load."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-006
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Assignment shall start `seeking` where the villager stands without a synchronous route, with the `workplaces` slot after construction and before population processing villagers in id order."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-007
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Saved `assigned` phases shall be 0–3, rejecting transient `putting_down` phase 4 and clearing stale movement/request fields on owner phase or goal changes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-008
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Node choice shall use integer half-tile camp-centre range tests, squared worker distance and lowest-node-id tie-breaks, filtering partial loads to their own resource."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-009
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Automatic node/store routes shall use `queue_route`, and phase transitions shall run within the same owner call until movement, work timing or retry timing requires waiting."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-010
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Workers shall share gathering timers and `take_unit`/`deposit` contracts, branch on capacity results and return to seeking after full delivery without directly mutating goods."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-011
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "`workers skipped` shall report faction, building and count, while shared-node contention follows `gathering` before id-ordered `workplaces`."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-workplaces-workers-012
+  system: workplaces-workers
+  gdd: design/gdd/workplaces-workers.md
+  requirement: "Fake-game tests shall cover refused assignment, load preservation and place release with content-owned worker tuning; GAP: no independent workplaces-slot millisecond ceiling is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-001
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Each faction shall save and hash its current era id, initialize it from the first declared era and advance only one declared era forward."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-002
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Era evaluation shall read data-owned `requirements`, `need_stock`, `need_population` and `need_count`, treating absent requirements as an era that cannot be left."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-003
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "`era_requirements_met(f)` shall be a read-only conjunction over faction stock, `population(f)` and `built_count(f, b)`, excluding sites from counts."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-004
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Advancement shall treat requirements as thresholds and call no `spend`, retaining goods, villagers and buildings."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-005
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "`advance_era` shall enter through the normal faction command path with pre-check and apply-time validation; GAP: addition to Selection & Commands' catalog remains proposed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-006
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Rejection shall preserve the documented invalid-faction and era-check precedence and leave the world hash unchanged."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-007
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Missing-requirement feedback shall use typed `stock`, `population` and `buildings` groups with content-declaration ordering rather than an untyped id map."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-008
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Successful command application shall update the faction era in tick step (b) and append `era advanced` with faction and new era id."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-009
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Construction shall read the faction era field and query Content Database one-way for unlocks rather than form a runtime call cycle with Era Progression."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-010
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "HUD requirement lines and milestone completion shall derive from current state and advancement events without saved progress-percentage fields."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-011
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Era Progression shall use no autonomous tick slot or randomness and apply identical command rules for all factions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-era-progression-012
+  system: era-progression
+  gdd: design/gdd/era-progression.md
+  requirement: "Fake-game tests shall cover built-only counting, typed missing items and rejected-command hash invariance using content-owned requirements; GAP: no independent era-query time ceiling is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-001
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "HUD shall query state and consume frame events once after ticks, never clearing events, stepping simulation or directly changing game state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-002
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "HUD commands shall use the shared command path and time/save actions, while numbers update at most once per rendered frame and only after underlying changes."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-003
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Top-bar goods, storage, population, housing and era displays shall derive from owner queries and content definitions without duplicate gameplay state."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-004
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Era-panel view models shall derive requirement lines and missing items, disable Advance until met and submit `advance_era` without a world target."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-005
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Selection/workplace panels shall read current selection and worker data and submit `unassign` through the same command path as its owning system."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-006
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Build-menu entries shall use content unlock queries and affordability shortfalls, omit unbuildable types and delegate placement to Selection & Commands."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-007
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Idle controls shall delegate `select_idle` and key reminders shall read the input map so rebinding updates displayed controls."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-008
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Messages shall maintain a bounded real-time queue with visible-key folding, informational/warning lifetimes, two-line truncation and full-text tooltips while continuing during pause."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-009
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "The message catalog shall distinguish player-faction visible events from explicitly silent events and fail tests for uncatalogued visible reasons, accepting Save/Load notifications directly."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-010
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "`hud_focus` shall enable keyboard traversal in the proposed `HUD` context and consume panel input before world actions; GAP: context/action adoption by Camera & Input remains pending."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-011
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "UI layout shall support 100/125/150 percent scale, minimum hit targets, 4.5:1 text contrast, shape-backed colour and narrow-screen panel stacking."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-hud-era-panel-012
+  system: hud-era-panel
+  gdd: design/gdd/hud-era-panel.md
+  requirement: "Tests shall build view models and verify shared action dispatch and hash-invariant drawing; GAP: canonical `interface_scale` representation and HUD frame-time ceiling remain unspecified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-001
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Overlays shall derive each frame from selection, feedback, draw snapshots, events and owner queries without saved/hashed state, using separate passes rather than baked model colours."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-002
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Selection rings and building outlines shall use drawn presentation positions/heights and occupied footprints rather than independently sampling map heights."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-003
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "All projected overlays shall enforce positive forward depth, shared near/far clipping, viewport clipping and interface-scaled minimum stroke/ring sizes without off-screen arrows."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-004
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Submit-time order markers and submit/apply refusal markers shall share `MARKERS_MAX` 32 real-time slots and evict the oldest creation when full."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-005
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Marker geometry shall derive `place_building` footprints from cursor/rotation rules and `build` footprints from existing sites, with no world marker for targetless actions."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-006
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Placement preview shall request a non-entity translucent model and `can_place_detail(f, T, c, r)` returning `{ok, reason, offending_tiles}`; GAP: both upstream extensions remain proposed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-007
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Selection boxes, work-radius rings and hover highlights shall share selection/picking eligibility and derived workplace geometry instead of independent target-selection logic."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-008
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Danger drawing shall consume a read-only entity-id/level feed with `watch` and `attack`, supporting gentle pulse and static reduced-motion presentation; GAP: Combat/AI feed and setting contracts remain proposed."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-009
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Ground-hidden entities shall use the same occupied-box-centre occlusion test as `pick_box`, revealing only selected-own-unit chevrons or danger icons/chevrons through relief."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-010
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Opaque strokes shall satisfy both documented WCAG 3:1 contrast conditions and shape cues; GAP: the exact orange-red value and lit-scene validation remain unresolved."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-011
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Rings/outlines, markers/ghosts and danger shall use batched passes targeting provisional `OVERLAY_MS` 1 ms with 1,000 selected units rather than per-unit draw-call growth."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-selection-danger-overlays-012
+  system: selection-danger-overlays
+  gdd: design/gdd/selection-danger-overlays.md
+  requirement: "Synthetic snapshot, clipping, occlusion, marker-pool and contrast tests shall isolate overlay behavior while snapshot/preview integration criteria retain pending-upstream status."
+  created: 2026-12-02
+  revised: ""
+  status: active

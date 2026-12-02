@@ -318,7 +318,7 @@ Engine types in these signatures (`Vector2`, `Vector2i`, `Rect2`, `StringName`, 
 
 ## ADR Audit
 
-No ADR exists in `docs/architecture/` (only `tr-registry.yaml`, empty), so there is nothing to audit for engine compatibility or conflicts.
+Audit at the time this document was first written: no ADR existed. Since then ADR-0001 to ADR-0018 were written and reviewed; see `architecture-review-2026-12-02.md` for the engine-compatibility and conflict audit.
 
 | Check | Result |
 |---|---|
@@ -328,7 +328,7 @@ No ADR exists in `docs/architecture/` (only `tr-registry.yaml`, empty), so there
 
 ### Traceability coverage (provisional baseline vs ADRs)
 
-240 requirements, 0 covered by an accepted ADR, 240 gaps. The gaps are grouped by the ADR that must cover them; the full per-requirement mapping is made by `/architecture-review`.
+At the time of first writing: 240 requirements, 0 covered by an accepted ADR, 240 gaps (current coverage: `requirements-traceability.md`). The gaps are grouped by the ADR that must cover them; the full per-requirement mapping is made by `/architecture-review`.
 
 | Planned ADR | Covers (baseline IDs, provisional) |
 |---|---|
