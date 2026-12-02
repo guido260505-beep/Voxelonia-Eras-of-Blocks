@@ -1,0 +1,26 @@
+{
+ "id": "hp-review-r1",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/housing-population.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Recompute every number (the beat ticks 300, 600, ..., 3000; 10 births, 200 food, housing 5/8/11/14/17, the example with a Hut completed at tick 250). Check especially the claims about Simulation Core (Core Rules 1, 3 tick order and the population slot, 11 events, the faction record, the Created state with 5 villagers and the Chief Hut), Content Database (the housing field, birth interval 300, food cost 20, the start setup, need_population 15, the balance reasoning for the Stone Age exit), Resources and Goods (spend, can_afford, Core Rules 6 to 8, the goods spent event reasons, AC 12, Core Rule 12 about births paid in the population slot), Construction (built flag, Core Rules 8 and 11, the construction slot before population), Villager Jobs (a new villager starts idle), Pathfinding and Movement (units never block, walkable and occupied tiles), Storage and Stockpiles, Save/Load (validation, value-only content changes), the prototype files src/sim/systems/population.ts and src/content/villager.ts, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/housing-population.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/sim/systems/population.ts",
+  "src/content/villager.ts"
+ ],
+ "deliverables": [
+  "production/gemini/runs/hp-review-r1/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/hp-review-r1/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/hp-review-r1/review.md"
+  }
+ ]
+}
