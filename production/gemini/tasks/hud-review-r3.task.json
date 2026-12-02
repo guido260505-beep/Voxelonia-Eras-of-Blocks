@@ -1,0 +1,26 @@
+{
+ "id": "hud-review-r3",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/hud-era-panel.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude and it is the home of every HUD requirement the other approved documents left to it. Recompute every number (the clock 7500 ticks = 750 s = 12:30, 42 of 150 = 28 percent, the text sizes 16/20/24, hit targets 32/40/48, message timings). Check especially that every HUD element, event and reason it mentions exists in the sibling documents with the same name and meaning: Simulation Core (Core Rule 11 events, the per-frame buffer read once, queries), Resources and Goods (stock, can_afford shortfall), Storage and Stockpiles (capacity, storage full), Housing and Population Growth (population, housing, villager born, birth skipped), Era Progression (the panel lines, the typed missing items, the Advance command, Milestone 1 complete, Core Rules 5, 7, 10), Construction (can_place reasons, site progress, builders, the build list by era), Workplaces and Assigned Workers (workers, max_workers, workers skipped, radius ring), Villager Jobs (idle_count, villager idle and its reasons, activity), Gathering and Carrying, Time Controls (the actions time_pause_toggle and time_speed_1/2/3 and the pause reasons), Selection and Commands (the selection panel data, placement mode, select_idle, the message and marker rules in Core Rule 14, the interface scale thresholds), Camera and Input (input priority Core Rule 13, the input map and contexts Core Rule 11, one action per key per context), Save/Load (messages, F5 and F9), the art bible Section 7 and the UI palette, the Content Database (names, costs, footprints), the prototype src/ui/Hud.tsx, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/hud-era-panel.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/ui/Hud.tsx",
+  "design/art/art-bible.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/hud-review-r3/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/hud-review-r3/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/hud-review-r3/review.md"
+  }
+ ]
+}

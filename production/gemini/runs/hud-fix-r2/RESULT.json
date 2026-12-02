@@ -1,0 +1,26 @@
+{
+  "id": "hud-fix-r2",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 153,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/hud-era-panel.md",
+    "design/gdd/reviews/hud-era-panel-auto-decisions.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/hud-era-panel.md: True"
+    }
+  ]
+}
