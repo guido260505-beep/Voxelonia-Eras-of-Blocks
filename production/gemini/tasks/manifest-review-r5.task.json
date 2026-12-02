@@ -1,0 +1,27 @@
+{
+ "id": "manifest-review-r5",
+ "type": "doc-review",
+ "instruction": "ROUND 5 of the control manifest review. A fresh architecture review (docs/architecture/architecture-review-2026-12-02-r5.md, blocking B1) found docs/architecture/control-manifest.md line ~209 said units use one MultiMesh per model, while ADR-0010 Decision 4, architecture.md A10 and the spike use one MultiMesh per part kind (body parts need separate transforms). It was fixed together with the 6 ms presentation line ('budget share to be measured'). Verify both fixes against ADR-0010 and ADR-0017, then repeat the full manifest review as before (all 18 Accepted ADRs; every mandatory pattern, rejected alternative, number and source correct; nothing invented).  Read .claude/skills/create-control-manifest/SKILL.md for the standard (Phase 2 to 5: rules come only from the Accepted ADRs' Decision, Alternatives Considered, Performance Implications and Engine Compatibility sections, plus project config and the engine reference). All 18 ADRs under docs/architecture/ are now Accepted (check each Status), including 0003, 0010, 0012 and 0017, which were added to the manifest after the previous round (round 3 was APPROVED for the other 14). Check: (1) every mandatory pattern of each Accepted ADR is captured accurately (names, numbers, file paths, order); (2) every rejected alternative appears as a forbidden approach with the right reason and source ADR; (3) no rule is invented or changes an ADR's meaning, and each cites a correct source; (4) numbers and guardrails match the ADRs; (5) rules sit in the right layer; (6) the Forbidden APIs list is correct and applicable per docs/engine-reference/godot/deprecated-apis.md (this project is 3D, no physics, no TileMap); (7) every rule of ADR-0003, 0010, 0012 and 0017 is captured and each is in the right layer, and the performance table equals ADR-0017 (provisional figures marked provisional; the owner laptop is a stress check below Minimum; budgets are checked on the Recommended tier). Pay special attention to rules the author marked as inference. Blocking = a missing mandatory rule or rejected alternative, a wrong number or name, an invented rule, a rule with a wrong source, or a rule missing from the four new ADRs. Everything else is advisory; do not inflate. Be concrete: quote the manifest line and the ADR text.",
+ "read": [
+  ".claude/skills/create-control-manifest/SKILL.md",
+  "docs/architecture/control-manifest.md",
+  "docs/architecture/",
+  "docs/engine-reference/godot/",
+  "project.yaml",
+  ".claude/docs/technical-preferences.md",
+  ".claude/docs/coding-standards.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/manifest-review-r5/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/manifest-review-r5/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/manifest-review-r5/review.md"
+  }
+ ]
+}

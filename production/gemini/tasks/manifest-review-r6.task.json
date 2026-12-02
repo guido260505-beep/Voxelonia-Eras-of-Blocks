@@ -1,0 +1,27 @@
+{
+ "id": "manifest-review-r6",
+ "type": "doc-review",
+ "instruction": "ROUND 6. Round 5 (production/gemini/runs/manifest-review-r5/review.md) found 5 blocking omissions of mandatory ADR-0012/0004/0006 rules in docs/architecture/control-manifest.md, now added with sources (reverse class-3 record validation; content_version hex and saved_at injection; SaveResult not a frame_events entry; ADR-0004 start and replacement order outside ticks; ADR-0006 FIELDS constant and field order). Verify each is now present and accurate against the ADR text, and that the earlier MultiMesh-per-part-kind and 6 ms lines are intact. Then repeat the full manifest review with a systematic pass over EVERY Decision item and Key Interfaces line of ADR-0003, 0004, 0006, 0010, 0012 and 0017 (the ADRs where omissions were found) and list any other mandatory rule still missing; read .claude/skills/create-control-manifest/SKILL.md for the standard (rules only from Decision, Alternatives Considered, Performance Implications and Engine Compatibility sections plus project config and the engine reference; all 18 ADRs under docs/architecture/ are Accepted). Blocking = a missing mandatory rule or rejected alternative, a wrong number or name, an invented rule, a wrong source. Everything else advisory; do not inflate. Quote the manifest line and the ADR text.",
+ "read": [
+  ".claude/skills/create-control-manifest/SKILL.md",
+  "docs/architecture/control-manifest.md",
+  "docs/architecture/",
+  "docs/engine-reference/godot/",
+  "project.yaml",
+  ".claude/docs/technical-preferences.md",
+  ".claude/docs/coding-standards.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/manifest-review-r6/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/manifest-review-r6/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/manifest-review-r6/review.md"
+  }
+ ]
+}
