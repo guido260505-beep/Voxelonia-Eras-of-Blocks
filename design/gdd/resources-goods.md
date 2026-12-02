@@ -14,7 +14,7 @@ Resources & Goods defines what a good is and where it can be: a whole number of 
 
 ## Overview
 
-Resources & Goods is the rulebook for goods in the game. A good is a whole number of units of one resource kind (wood, stone and food in Milestone 1, from the Content Database), and it can be in exactly three places: in a resource node, in the hands of one villager, or in a faction's stock. Four rules keep the economy honest: goods change place only through three operations (a villager takes one unit from a node, deposits a whole load at a store, and a faction spends a cost); nothing is created after the game starts and nothing is destroyed except by spending (later, with a removed carrier: lost goods); a spend is all or nothing, so a stock never goes below zero; and every faction, the player's or a rival's, follows the same rules. Other systems own when goods move (gathering, building, births); this one owns how they move and what is true afterwards. The player never opens it, but feels it: wood is visibly carried to the store, a building costs what the build menu shows, and a "not enough" message is never a surprise.
+Resources & Goods is the rulebook for goods in the game. A good is a whole number of units of one resource kind (wood, stone and food in Milestone 1, from the Content Database), and it can be in exactly three places: in a resource node, in the hands of one villager, or in a faction's stock. Four rules keep the economy honest: goods change place only through three operations (a villager takes one unit from a node, deposits what fits at a store, and a faction spends a cost); nothing is created after the game starts and nothing is destroyed except by spending (later, with a removed carrier: lost goods); a spend is all or nothing, so a stock never goes below zero; and every faction, the player's or a rival's, follows the same rules. Other systems own when goods move (gathering, building, births); this one owns how they move and what is true afterwards. The player never opens it, but feels it: wood is visibly carried to the store, a building costs what the build menu shows, and a "not enough" message is never a surprise.
 
 ## Detailed Design
 
@@ -25,25 +25,25 @@ Resources & Goods is the rulebook for goods in the game. A good is a whole numbe
 3. **Conservation.** Goods are created only when a game is created (the start setup's stock and the nodes' amounts) and destroyed only by a spend (building costs, births) or, in a future version, together with a removed carrier (counted as `lost`, always 0 in Milestone 1). So for every kind, the units in nodes, plus those carried, plus those in stocks, plus those spent, plus those lost, are constant for the whole game (see Formulas).
 4. **Three operations move goods, and nothing else does.** All are whole numbers and run inside a tick.
    - `take_unit(carrier, node)`: moves 1 unit from the node to the carrier. Allowed when the node has at least 1 unit and the carrier is empty or already holds that kind with less than the carry capacity. When it happens is decided by Gathering & Carrying (a unit every `gather_ticks_per_unit` ticks of work, Content Database). A node that reaches 0 is removed at the end of that tick (Simulation Core, entity removal).
-   - `deposit(carrier)`: moves the carrier's whole load into the stock of the carrier's own faction, instantly, when the carrier stands next to a built store of that faction (Storage & Stockpiles defines which buildings are stores and what "next to" means). The carrier is then empty.
+   - `deposit(carrier)`: when next to a built store of its own faction, moves `min(load, free_space(faction, kind))` into that faction's stock; the rest stays in the load. Returns the single result `full`, `partial` or `refused` defined by Storage & Stockpiles Core Rule 4 (ADOPTED); caller endings follow its Core Rule 5. Only a positive amount emits `goods deposited`, with the amount actually put down.
    - `spend(faction, cost)`: removes a cost (a number of units of each kind) from the faction's stock, all or nothing.
 5. **A carrier holds one kind at a time.** To gather a different kind it must first deposit its load. If no store can be reached it keeps the load and stops (idle). A load is never lost when the villager's task changes, and a new gather order for the same kind keeps filling the same load.
 6. **Costs are paid in full, up front.** A building's cost is spent at the moment its placement command is applied, before any work, and is not refunded in Milestone 1. A birth spends its food cost when the birth happens. Era requirements are thresholds on the stock, as the Content Database defines them (`stock[g] ≥ need_stock[g]`). Whether leaving an era also spends that stock is decided by Era Progression (Content Database, Formulas and Open Questions; see Open Questions here); if it does, it must use `spend`, so the same all-or-nothing and conservation rules apply.
 7. **Affordability is checked twice, as for every command.** A read-only pre-check at submit time and a second check when the command is applied (Simulation Core, Core Rule 4). The pre-check returns the **shortfall per kind** computed at submit time (for example `{stone: 10}`; empty when the cost is affordable). A command the faction cannot pay for is rejected whole, at submit time and when applied. The "command rejected" event for a goods failure carries the **shortfall per kind computed at apply time** (for example `{stone: 10}`), and its reason text is "not enough [good]", naming the first kind of that shortfall in the order the Content Database declares the kinds. The stock may change between submit and apply, so the shortfall at apply time can differ from the one at submit time (even a command that passed the pre-check can be rejected). Two commands in one tick are applied in queue order, so the second can be rejected for what the first spent.
 8. **Stocks belong to factions, and the rules are the same for all.** A carrier deposits into its own faction's stock. The player and every rival use the same operations (Simulation Core, Core Rule 8).
-9. **The numbers are the authority; the pictures follow them.** A load shown on a villager is that villager's carried load; the stack shown at a store is drawn from the faction's stock, with no state of its own (Voxel Rendering & Models, Core Rule 2). The stock is per faction, but a stack is drawn at a store: with several stores the faction's stock is shown as stacks at the stores in the way Storage & Stockpiles defines (open question). Until it does, the Milestone 1 rule is that the stack, drawn from the whole faction stock, is drawn at one store only: the first built store of the faction in id order (lowest id). The other stores show no stack, so the faction's goods are drawn once, never twice.
+9. **The numbers are the authority; the pictures follow them.** A load shown on a villager is that villager's carried load; the stack shown at a store is drawn from the faction's stock, with no state of its own (Voxel Rendering & Models, Core Rule 2). The stock is per faction, but a stack is drawn at a store: Storage & Stockpiles Core Rule 10 owns the store choice and stack level, so goods are drawn once.
 10. **Queries are read-only.** Stock of a faction per kind; the load a carrier holds; the amount left in a node; whether a cost is affordable; the total of a kind across nodes, carriers and stocks. Queries never change state and never draw random numbers (Simulation Core, Core Rule 9).
 11. **Events.** The system adds to the events of the frame (Simulation Core, Core Rule 11): *goods deposited* (faction, kind, amount), *goods spent* (faction, cost, why: a building or a birth) and *node depleted*. A rejected spend uses the existing "command rejected" event, with the apply-time shortfall per kind as its payload (Core Rule 7). This is a provisional addition to Simulation Core's list of events.
-12. **No slot in the tick order.** The system changes nothing by itself: the systems that move goods call its operations from where they run. Births are paid inside the population slot, gathering (`take_unit`, `deposit`) inside the gathering slot, and placement costs while the command is applied (Simulation Core, Core Rule 3, step b), not in construction's slot.
-13. **No capacity limit in Milestone 1.** A stock has no cap other than the integer ceiling of 2,147,483,647 units (Content Database, Edge Cases). Storage & Stockpiles may add per-store capacity.
+12. **No slot in the tick order.** The system changes nothing by itself: the systems that move goods call its operations from where they run. Births are paid inside the population slot, manual gathering (`take_unit`, `deposit`) inside the gathering slot, assigned workers inside the workplaces slot, and placement costs while the command is applied (Simulation Core, Core Rule 3, step b), not in construction's slot.
+13. **Storage capacity (ADOPTED).** Storage & Stockpiles Core Rules 4–7 own free space, deposit results, capacity endings and completion timing. Stocks remain bounded by the integer ceiling of 2,147,483,647; deposits use that owner contract.
 
 ### States and Transitions
 
 | Thing | State | Meaning | Enters from | Leaves to |
 |---|---|---|---|---|
-| Carrier | Empty | Carries nothing | start, deposit | Loading |
-| Carrier | Loading | Carries 1 to capacity − 1 units of one kind | take_unit from Empty or Loading | Loading (another unit), Full, Empty (deposit) |
-| Carrier | Full | Carries the full capacity | take_unit | Empty (deposit) |
+| Carrier | Empty | Carries nothing | start, full deposit | Loading |
+| Carrier | Loading | Carries 1 to capacity − 1 units of one kind | take_unit from Empty or Loading | Loading (another unit), Full, Empty (full deposit); Loading (partial or refused deposit) |
+| Carrier | Full | Carries the full capacity | take_unit | Empty (full deposit), Loading (partial deposit), Full (refused deposit) |
 | Node | Fresh or partly gathered | Has 1 or more units | creation, take_unit | Depleted |
 | Node | Depleted | Has 0 units; removed at the end of the tick | take_unit of the last unit | none |
 
@@ -51,7 +51,7 @@ A faction's stock has no states: it is a number per kind that changes only by `d
 
 ### Interactions with Other Systems
 
-All rows are **provisional** except Simulation Core and Content Database, whose GDDs exist.
+Storage and deposit caller contracts are adopted; unrelated event additions remain provisional.
 
 | System | Direction | What flows | Owner of the interface |
 |---|---|---|---|
@@ -59,10 +59,10 @@ All rows are **provisional** except Simulation Core and Content Database, whose 
 | Content Database | in | Resource ids and names (the only thing its Interactions table names for this system), plus what this GDD also reads: node amounts, carry capacity, ticks per unit, building costs, the birth food cost, the start stock (see Dependencies) | Content Database |
 | Gathering & Carrying | in | Calls `take_unit` and `deposit`. Constraint on it: it must call `deposit` in its own (gathering) slot, right after movement, in the tick the carrier arrives next to a store (Game Feel, AC 23) | this system (the operations), Gathering & Carrying (when to call them) |
 | Villager Jobs | out | Reads what a villager carries to choose its next job | this system (the queries) |
-| Workplaces & Assigned Workers | both | Moves goods in and out of workplaces (later), through the same operations | this system (the operations), Workplaces & Assigned Workers (when) |
+| Workplaces & Assigned Workers | both | Calls `take_unit` and `deposit` in the workplaces slot, through the same operations | this system (the operations), Workplaces & Assigned Workers (when) |
 | Construction | in | Calls `can_afford` and `spend` when a building is placed | this system |
 | Housing & Population Growth | in | Calls `spend` for the food of a birth | this system |
-| Storage & Stockpiles | both | Defines which buildings are stores; may split the stock into per-store containers | Storage & Stockpiles |
+| Storage & Stockpiles | both | Owns stores, adjacency, capacity and the adopted deposit result contract (Core Rules 4–7) | Storage & Stockpiles |
 | Era Progression | out | Reads stocks to test the requirements to leave an era; whether leaving also spends stock is Era Progression's decision (then via `spend`) | this system (the queries) |
 | Voxel Rendering & Models | out | Reads carried loads and stocks to draw goods | this system (the queries) |
 | HUD & Era Panel | out | Reads stocks and affordability to show counters and greyed items | this system (the queries) |
@@ -129,7 +129,7 @@ The **gathering lower bound** is a balance check, not a rule:
 | gatherers | int | 1 upward | calculated | Villagers gathering at the same time |
 
 **Output Range:** the fewest ticks possible, because walking, waiting and idle time add to it; it is undefined for 0 gatherers.
-**Example:** leaving the Stone Age needs about 350 wood, 120 stone and 350 food gathered (Content Database, balance reasoning: the totals less the start stock), which is 820 units. With 5 gatherers that is (820 × 8 + 4) / 5 = 6,564 / 5 = 1,312 ticks (131 s) at best. The 10 births alone take at least 3,000 ticks (5 minutes; housing can delay them), so births, not gathering, set the pace of the Stone Age.
+**Example:** leaving the Stone Age needs 370 wood, 120 stone and 350 food gathered (Content Database balance reasoning, including one 20-wood Stockpile), which is 840 units. With 5 gatherers this is ceil(840 × 8 / 5) = 1,344 ticks (134.4 s) of work at best. This work-only lower bound is below the birth floor of 3,000 ticks (300 s); travel time, waiting and idle time are not included, so it does not establish which sets the actual pace.
 
 **No feedback loops of its own.** More goods allow more births and buildings, which allow more gatherers; that loop is owned by Housing & Population Growth and Construction and damped there (housing, finite nodes).
 
@@ -139,11 +139,11 @@ The **gathering lower bound** is a balance check, not a rule:
 - **If two commands in one tick want the same goods**: they are applied in queue order; the first is paid, the second is rejected if what is left is not enough.
 - **If the stock equals the cost exactly**: the cost is affordable and the stock becomes 0.
 - **If a cost lists a kind with 0 units**: it is treated as not listed.
-- **If a carrier takes a unit from a node that was just emptied by another carrier in the same tick**: the units are taken in id order, so the first carrier gets the last unit and the second gets nothing and retargets (Gathering & Carrying).
+- **If a carrier takes a unit from a node that was just emptied by another carrier in the same tick**: the units are taken in ascending id order within each owner slot; gathering runs before workplaces (Simulation Core Core Rule 3), so across slots tick order wins, so the first carrier gets the last unit and the second gets nothing and retargets (Gathering & Carrying).
 - **If a node reaches 0 units**: it is removed at the end of that tick, a *node depleted* event is added, and carriers heading for it must choose another node (Gathering & Carrying decides how).
 - **If a carrier holds one kind and is ordered to gather another**: it deposits first. If it cannot reach any store it keeps its load and stops.
 - **If a carrier is idle with a load**: it keeps the load; the goods are not lost, and are counted as carried.
-- **If a deposit would take a stock past 2,147,483,647 units**: the deposit is refused; the carrier keeps the load (still counted as carried), stops, and retries only when given a new order. This cannot happen in normal play and is caught by a test.
+- **If a deposit approaches capacity or the integer ceiling**: Storage & Stockpiles Core Rules 4–5 determine `full`, `partial` or `refused`; partial/refused results keep the remainder and end the job with `no store`, with no automatic retry.
 - **If a carrier's faction has no built store**: it cannot deposit; it keeps its load and stops.
 - **If a villager is removed while carrying** (a future death): the load is destroyed and counted as lost, so the conservation formula gains a `lost[k]` term. No villager can be removed in Milestone 1.
 - **If a building is cancelled or demolished**: there is no refund in Milestone 1; there is no cancel or demolish yet (Construction decides later).
@@ -170,13 +170,13 @@ The **gathering lower bound** is a balance check, not a rule:
 | Housing & Population Growth | Hard | Calls `spend` for a birth. |
 | Storage & Stockpiles | Hard | Defines the stores that accept deposits and may split the stock. |
 | Villager Jobs | Hard | Reads what a villager carries to decide its next job. |
-| Workplaces & Assigned Workers | Hard | Moves goods in and out of workplaces (later). |
+| Workplaces & Assigned Workers | Hard | Calls `take_unit` and `deposit` in the workplaces slot. |
 | Era Progression | Hard | Reads stocks to test the requirements to leave an era. |
 | Production & Recipes, Transport & Automation, Trade, Expeditions & Diplomacy | Hard (later) | Add conversions between goods, goods in transit and goods exchanged. |
 | HUD & Era Panel | Soft | Reads stocks and affordability to show them. |
 | Voxel Rendering & Models | Soft | Reads loads and stocks to draw goods. |
 
-All rows are provisional except Simulation Core and Content Database, whose GDDs exist. The systems index lists every downstream system named above as depending on this one (Gathering & Carrying, Construction, Housing & Population Growth, Storage & Stockpiles, Villager Jobs, Workplaces & Assigned Workers, Era Progression, Production & Recipes, Transport & Automation, Trade, Expeditions & Diplomacy, HUD & Era Panel, Voxel Rendering & Models). The one reader named in Interactions but not in the index is Rival Village AI, which reaches goods only through commands (Simulation Core) and so has no direct dependency.
+Storage and deposit caller contracts are adopted. The systems index lists every downstream system named above as depending on this one (Gathering & Carrying, Construction, Housing & Population Growth, Storage & Stockpiles, Villager Jobs, Workplaces & Assigned Workers, Era Progression, Production & Recipes, Transport & Automation, Trade, Expeditions & Diplomacy, HUD & Era Panel, Voxel Rendering & Models). The one reader named in Interactions but not in the index is Rival Village AI, which reaches goods only through commands (Simulation Core) and so has no direct dependency.
 
 ## Visual/Audio Requirements
 
@@ -201,8 +201,9 @@ The HUD shows one counter per resource kind (name from the Content Database, cur
 | Queries and the events of the frame | `design/gdd/simulation-core.md`, Core Rules 9 and 11 | Read-only queries; per-frame events | Core Rules 10 and 11 |
 | Entity removal at the end of the tick; tick order | `design/gdd/simulation-core.md`, Core Rule 3 and Edge Cases | When a depleted node disappears; the provisional system order | Core Rules 4 and 12 |
 | Resources, node amounts, carry capacity, ticks per unit, costs, start stock | `design/gdd/content-database.md`, Core Rule 2 and Formulas | The data every rule uses | All rules and formulas |
+| Adopted capacity and deposit result contract | `design/gdd/storage-stockpiles.md`, Core Rules 4–7 | Capacity, results and caller endings | Core Rules 4/13 and ACs 15/23 |
 | Integer ceiling; unknown ids in saves | `design/gdd/content-database.md`, Edge Cases and Core Rule 9 | 2,147,483,647 and the refusal of unknown ids | Core Rule 13, Edge Cases |
-| Stone Age totals and the pace set by births | `design/gdd/content-database.md`, Formulas | 400 wood, 120 stone, 400 food gross; 10 births in 5 minutes | The gathering lower bound |
+| Stone Age totals and work-only/birth lower bounds | `design/gdd/content-database.md`, Formulas | 420 wood, 120 stone, 400 food gross; 10 births take at least 300 s | The gathering lower bound |
 | Goods drawn where they physically are | `design/gdd/voxel-rendering-models.md`, Core Rule 2 | Carried loads and store stacks | Core Rule 9, Visual/Audio |
 | Pillars "Physical logistics" and "Slow progression" | `design/gdd/game-concept.md` | Goods exist in the world | Overview |
 | Prototype goods logic | `src/sim/systems/gathering.ts`, `work.ts`, `commands.ts`, `population.ts` | Take, deposit, spend, births | Source of the rules |
@@ -217,7 +218,7 @@ Type: **A** = automated test (gdUnit4), **R** = review or profiling (drawing che
 | 2 | GIVEN a carrier next to a node of 40 wood (8 ticks per unit, capacity 5), WHEN 40 ticks of gathering pass, THEN the carrier holds 5 wood and the node holds 35. | A |
 | 3 | GIVEN a carrier holding 5 wood (the capacity), WHEN another unit is taken, THEN nothing moves: the load stays 5 and the node is unchanged. | A |
 | 4 | GIVEN a carrier holding 3 wood ordered to gather stone, WHEN it works, THEN it first deposits the 3 wood (the stock gains 3 wood) and only then takes stone; no unit of wood is lost. | A |
-| 5 | GIVEN a carrier with 5 wood standing next to a built store of its faction, WHEN it deposits, THEN the faction's wood stock rises by 5, the carrier is empty and a *goods deposited* event (faction, wood, 5) is added to that tick's events. | A |
+| 5 | GIVEN a carrier with 5 wood standing next to a built store of its faction and at least 5 wood free space, WHEN it deposits, THEN the faction's wood stock rises by 5, the carrier is empty and a *goods deposited* event (faction, wood, 5) is added to that tick's events. | A |
 | 6 | GIVEN a carrier with a load and no reachable store, WHEN it tries to deposit, THEN it keeps the load, stops, and the stock is unchanged. | A |
 | 7 | GIVEN two games A and B from the same seed, a faction with 50 wood and 0 stone in both, and only B holding a command to place a Gatherers' Camp (40 wood and 10 stone), WHEN both run that tick, THEN their world hashes are equal, B's events hold "command rejected" with the reason "not enough stone" and the shortfall payload `{stone: 10}`, and no wood was spent. | A |
 | 8 | GIVEN a stock of exactly 30 wood and a Hut costing 30 wood, WHEN the Hut is placed, THEN the stock is 0, the *goods spent* event names the Hut, and no stock is ever negative. | A |
@@ -225,26 +226,26 @@ Type: **A** = automated test (gdUnit4), **R** = review or profiling (drawing che
 | 10 | GIVEN a cost that lists 0 units of a kind, WHEN it is checked and spent, THEN it behaves as if that kind were not listed. | A |
 | 11 | GIVEN a Hut placed and later completed, WHEN the stock is read before the placement, after it and after completion, THEN it fell by 30 wood once, at placement, and not again. | A |
 | 12 | GIVEN a birth that costs 20 food and a stock of 20 food, WHEN a birth happens, THEN the food stock is 0; GIVEN 19 food, THEN no birth happens and the stock is 19. | A |
-| 13 | GIVEN a node with 1 unit and two carriers taking from it in the same tick, WHEN the tick runs, THEN the carrier with the lower id gets the unit, the other gets nothing, the node is removed at the end of that tick, and a *node depleted* event is added. | A |
+| 13 | GIVEN a node with 1 unit and two carriers taking from it in the same owner slot of a tick, WHEN the tick runs, THEN the carrier with the lower id within that slot gets the unit (across slots, gathering precedes workplaces per Simulation Core Core Rule 3), the other gets nothing, the node is removed at the end of that tick, and a *node depleted* event is added. | A |
 | 14 | GIVEN a rival faction's carrier and the player's carrier depositing in the same tick, WHEN the tick runs, THEN each load goes to its own faction's stock. | A |
-| 15 | GIVEN a stock of 2,147,483,647 wood and a carrier with 1 wood next to a store, WHEN it deposits, THEN the deposit is refused, the stock is unchanged, the load stays on the carrier, and the carrier stops and does not retry until given a new order. | A |
+| 15 | GIVEN capacity 150 and a 5-wood carrier next to a built own-faction store, WHEN stock is 148, 150 or 145, THEN results are respectively `partial` (stock 150, load 3), `refused` (stock 150, load 5, no goods-deposited event), and `full` exact fit (stock 150, load 0); partial/refused end with `no store`, full continues the caller loop. Repeat at the integer ceiling with capacity above it to verify the same bounded behavior and conservation. | A |
 | 16 | GIVEN a game state, WHEN 1,000 read-only queries run (stock, load, node amount, affordability, totals), THEN the state hash and the random generator state are unchanged. | A |
 | 17 | GIVEN capacity 5 and 8 ticks per unit, WHEN the load formulas are computed, THEN `load_ticks` is 40, `loads_for(40)` is 8, `loads_for(41)` is 9 and `loads_for(0)` is 0. | A |
-| 18 | GIVEN the Milestone 1 database, WHEN the gathering lower bound is computed for 820 units with 5 gatherers, THEN it is 1,312 ticks, and it is smaller than the 3,000 ticks of the 10 births. | A |
+| 18 | GIVEN the Milestone 1 database, WHEN the gathering lower bound is computed for 840 units with 5 gatherers, THEN it is 1,344 ticks (134.4 s, excluding travel), and it is smaller than the 3,000 ticks of the 10 births. | A |
 | 19 | GIVEN the same seed and command list, WHEN two games run 1,000 ticks, THEN their stocks are equal at every 100th tick. | A |
 | 20 | GIVEN a frame in which one load is deposited and one building is paid for, WHEN the frame ends, THEN its events hold *goods deposited* and *goods spent*, each with its tick number. | A |
-| 21 | GIVEN a carried load and a store holding a stock, WHEN they are drawn, THEN the villager shows its load and, with two built stores, only the first in id order shows a stack that grows with the stock (the faction's goods are drawn once), and neither adds any state (provisional until Storage & Stockpiles defines the stack steps). Evidence: a retained screenshot in `production/qa/evidence/`. | R |
+| 21 | GIVEN a carried load and a store holding a stock, WHEN they are drawn, THEN the villager shows its load and, with two built stores, only the first in id order shows a stack that grows with the stock (the faction's goods are drawn once), and neither adds any state (stack steps owned by Storage & Stockpiles Core Rule 10). Evidence: a retained screenshot in `production/qa/evidence/`. | R |
 | 22 | GIVEN a faction with 50 wood, 0 stone and 50 food and a Gatherers' Camp (40 wood, 10 stone), WHEN the build menu is open, THEN the pre-check returns the shortfall `{stone: 10}` (the camp is greyed and shows "10 stone short"), and, if the same command is submitted anyway and applied with the same stock, the "command rejected" event carries the shortfall payload `{stone: 10}` computed at apply time and the reason "not enough stone". | A |
-| 23 | GIVEN a carrier arriving at a store with a load, WHEN the deposit tick runs and the frame is drawn, THEN the stock query read right after that tick already includes the load, and the carrier is empty (the HUD has no GDD yet, so the test reads the query, not a counter). | A |
+| 23 | GIVEN a loaded carrier arriving at a built own-faction store, WHEN its owner slot runs, THEN the stock query immediately includes only the amount put down under Storage Core Rule 4, with the remainder carried; `full` continues normally, while `partial` or `refused` ends with `no store`. Exercise gathering phase 3 and finishing phase 4 and assigned phase 4, including exact fit; full finishing ends `target gone`. | A |
 
 Criterion 22 tests the pre-check shortfall and the rejection event's payload and reason; the greyed rendering of the menu item is a UI screenshot owned by the HUD UX spec.
 
-Coverage: criteria 1 covers Core Rule 3 and the conservation formula; 2-3 cover `take_unit` (Rule 4); 4 and 6 cover Rule 5; 5, 14 and 20 cover `deposit`, Rule 8 and the events (Rules 4, 8 and 11); 7-10 cover `spend`, Rules 6 and 7 and the affordability formula; 11 and 12 cover Rule 6; 13 covers the depleted node (Rule 2); 15 covers Rule 13; 16 covers Rule 10; 17 covers the load formulas; 18 covers the gathering lower bound; 19 covers determinism; 21 covers Rule 9 (type R, retained screenshot); 22 covers the pre-check shortfall and the rejection payload (Rule 7, UI Requirements); 7 and 9 also check the payload; 23 covers the same-tick deposit claim (Game Feel, Rule 4). Rule 12 (no slot in the tick order) is checked in `/architecture-review`.
+Coverage: criteria 1 covers Core Rule 3 and the conservation formula; 2-3 cover `take_unit` (Rule 4); 4 and 6 cover Rule 5; 5, 14 and 20 cover `deposit`, Rule 8 and the events (Rules 4, 8 and 11); 7-10 cover `spend`, Rules 6 and 7 and the affordability formula; 11 and 12 cover Rule 6; 13 covers the depleted node (Rule 2); 15 covers capacity results, integer ceiling and Rule 13; 16 covers Rule 10; 17 covers the load formulas; 18 covers the gathering lower bound; 19 covers determinism; 21 covers Rule 9 (type R, retained screenshot); 22 covers the pre-check shortfall and the rejection payload (Rule 7, UI Requirements); 7 and 9 also check the payload; 23 covers the same-tick deposit claim (Game Feel, Rule 4). Rule 12 (no slot in the tick order) is checked in `/architecture-review`.
 
 ## Open Questions
 
-- Does the stock stay one number per faction, or become per-store containers with capacities? (Owner: Storage & Stockpiles GDD; the operations here do not change.)
-- Which buildings are stores and what does "next to" mean for a deposit? (Owner: Storage & Stockpiles GDD.)
+- **Storage contract adopted.** Storage & Stockpiles owns stores, adjacency, capacity and deposit results; per-store containers remain a later extension.
+- **Store queries adopted.** Use Storage & Stockpiles Core Rules 1–4.
 - Are goods refunded when a building is cancelled or demolished, and where does a destroyed carrier's load go? (Owners: Construction and Villager Jobs or Combat GDDs.)
 - Do nodes ever regrow (trees, berry bushes)? Milestone 1 says no. (Owner: Gathering & Carrying and World & Map Generation GDDs.)
 - Can a carrier hold mixed goods, as carts and belts may? (Owner: Transport & Automation GDD.)
@@ -252,7 +253,7 @@ Coverage: criteria 1 covers Core Rule 3 and the conservation formula; 2-3 cover 
 - Does leaving an era also spend the stock it asks for? Thresholds are defined by the Content Database; the spend decision is Era Progression's, and if it spends it must use `spend`. (Owner: Era Progression GDD.)
 - Sibling rows to align at their next revision. Simulation Core's Dependencies row "Resources & Goods, Pathfinding & Movement: use the seeded generator, the tick and the state container" should say that this system uses no random numbers and holds no state of its own. Content Database's rows for Resources & Goods ("resource ids and names") should add that the reader also needs node amounts, carry capacity, ticks per unit, costs and the start stock. Simulation Core's request that each system state its tick slot is answered here by Core Rule 12 (this system has no slot). (Owners: Simulation Core and Content Database GDDs.)
 - Gathering & Carrying must call `deposit` in its own slot, right after movement, in the tick the carrier arrives next to a store; Game Feel and criterion 23 depend on it. (Owner: Gathering & Carrying GDD.)
-- With several stores, which stacks show the faction's stock? Milestone 1 rule: the stack is drawn at one store only, the first built in id order. (Owner: Storage & Stockpiles GDD, with Voxel Rendering & Models.)
+- **Store stack (adopted).** Storage & Stockpiles Core Rule 10 owns the drawing query.
 - Conversions between goods (recipes, trade). (Owners: Production & Recipes and Trade GDDs.)
 - Icons and names of goods for the HUD. (Owner: HUD & Era Panel GDD and the art bible's UI direction.)
 - Known gap between this GDD and the prototype, to fix when porting: the prototype's `workNode` overwrites a carried load of a different kind instead of refusing; Core Rule 5 forbids it, and the prototype avoids it only because the gather loop deposits first. Two more gaps: the prototype removes an emptied node at once, not at the end of the tick as Core Rule 4 and Simulation Core's entity removal require; and it has no ceiling check on deposit (Core Rule 13, criterion 15).

@@ -1,0 +1,29 @@
+{
+  "id": "align-1-jobs",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 221,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/gathering-carrying.md",
+    "design/gdd/reviews/contract-alignment-2026-12-02.md",
+    "design/gdd/save-load.md",
+    "design/gdd/villager-jobs.md",
+    "design/gdd/workplaces-workers.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/reviews/contract-alignment-2026-12-02.md: True"
+    }
+  ]
+}

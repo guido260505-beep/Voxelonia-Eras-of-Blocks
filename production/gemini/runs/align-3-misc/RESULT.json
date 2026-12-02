@@ -1,0 +1,35 @@
+{
+  "id": "align-3-misc",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 474,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/construction.md",
+    "design/gdd/content-database.md",
+    "design/gdd/housing-population.md",
+    "design/gdd/hud-era-panel.md",
+    "design/gdd/reviews/contract-alignment-2026-12-02.md",
+    "design/gdd/selection-commands.md",
+    "design/gdd/selection-danger-overlays.md",
+    "design/gdd/systems-index.md",
+    "design/gdd/terrain-biomes-modifiers.md",
+    "design/gdd/voxel-rendering-models.md",
+    "design/gdd/world-map-generation.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/reviews/contract-alignment-2026-12-02.md: True"
+    }
+  ]
+}

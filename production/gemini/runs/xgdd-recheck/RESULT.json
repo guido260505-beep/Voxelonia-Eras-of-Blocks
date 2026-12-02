@@ -1,0 +1,25 @@
+{
+  "id": "xgdd-recheck",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 373,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "production/gemini/runs/xgdd-recheck/review.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/xgdd-recheck/review.md: True"
+    }
+  ]
+}

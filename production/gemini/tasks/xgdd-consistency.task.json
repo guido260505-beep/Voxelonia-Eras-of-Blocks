@@ -1,0 +1,13 @@
+{
+  "id": "xgdd-consistency",
+  "type": "doc-review",
+  "model": "codex:gpt-6.1-sol:low",
+  "instruction": "Cross-GDD CONSISTENCY review of ALL 20 MVP system GDDs in design/gdd/ (every *.md except game-concept.md and systems-index.md, which are context). Follow .claude/skills/review-all-gdds/references/2-consistency.md exactly (checks 2a to 2f): 2a dependency bidirectionality (every Dependencies / Interactions table row must be reciprocal in the other GDD), 2b rule contradictions (timing, tick order, ownership of state, commands, events, stacking), 2c stale references (start from each GDD's Cross-References table; verify the named rule or formula exists in the target under that name and behaviour; a reference to something that does not exist is Blocking), 2d data and tuning-knob ownership conflicts (the same constant defined in two GDDs with different values; use design/registry/entities.yaml as the baseline), 2e formula and range compatibility between connected systems, 2f acceptance criteria that cannot all pass together. Each GDD already passed its own review: look ONLY for problems BETWEEN documents. Many GDDs list 'proposed contracts' pending in siblings: do NOT report a proposed contract as a defect when both sides name it as proposed; DO report it as Blocking when one side treats it as existing but the other side neither defines nor lists it, or when two documents propose different shapes for the same contract (collect these in a table: contract, proposer, target, status). Read by section (grep '^#' then ranges); the files are large. Use small Python scripts in the scratch folder to check numbers. Blocking = a real contradiction, a reference to something that does not exist, or two different values for the same constant. Everything else is a Warning. Be concrete: both file names, section or rule numbers, the quoted text, what is wrong. Do not inflate: verify each finding twice before writing it. Do NOT edit any GDD.",
+  "read": ["design/gdd/", ".claude/skills/review-all-gdds/references/2-consistency.md", "design/registry/entities.yaml"],
+  "deliverables": ["production/gemini/runs/xgdd-consistency/review.md"],
+  "write": ["production/gemini/runs/xgdd-consistency/scratch/"],
+  "output_format": "First line: Verdict: PASS or CONCERNS or FAIL (FAIL = at least one Blocking). Second line: Blocking: N   Warnings: M. Then sections ## Blocking, ## Warnings, ## Contract table (proposed contracts), ## Checks done (2a to 2f, one line each saying what was covered and what was not), as numbered lists. Name every GDD you could not read.",
+  "checks": [
+    {"type": "exists", "path": "production/gemini/runs/xgdd-consistency/review.md"}
+  ]
+}

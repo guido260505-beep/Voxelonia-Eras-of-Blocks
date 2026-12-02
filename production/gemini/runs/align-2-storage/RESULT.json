@@ -1,0 +1,31 @@
+{
+  "id": "align-2-storage",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 374,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "design/gdd/content-database.md",
+    "design/gdd/gathering-carrying.md",
+    "design/gdd/resources-goods.md",
+    "design/gdd/reviews/contract-alignment-2026-12-02.md",
+    "design/gdd/storage-stockpiles.md",
+    "design/gdd/villager-jobs.md",
+    "design/gdd/workplaces-workers.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/reviews/contract-alignment-2026-12-02.md: True"
+    }
+  ]
+}

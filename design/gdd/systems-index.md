@@ -59,6 +59,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 28 | Accessibility (inferred) | Meta | Alpha | Not Started | — | Voxel Rendering & Models, HUD & Era Panel, Selection & Danger Overlays |
 | 29 | Co-op Networking | Core | Full Vision | Not Started | — | Simulation Core, Selection & Commands, Content Database |
 | 30 | Terrain, Biomes & Modifiers | Core | MVP | Approved | design/gdd/terrain-biomes-modifiers.md | Simulation Core, Content Database |
+| 31 | Minimap | UI | Vertical Slice | Not Started | — | Camera & Input, World & Map Generation |
 
 ---
 
@@ -71,7 +72,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | **Progression** | How the player grows over time | Era Progression, Content Database |
 | **Economy** | Resource creation and consumption | Resources & Goods, Production & Recipes, Transport & Automation |
 | **Persistence** | Save state and continuity | Save/Load |
-| **UI** | Player-facing information displays | HUD & Era Panel, Selection & Danger Overlays, Menus & Settings |
+| **UI** | Player-facing information displays | HUD & Era Panel, Selection & Danger Overlays, Menus & Settings, Minimap |
 | **Audio** | Sound and music systems | Audio |
 | **Meta** | Systems outside the core game loop | Tutorial & Onboarding, Accessibility |
 
@@ -127,6 +128,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 1. HUD & Era Panel: depends on Housing & Population Growth, Resources & Goods, Era Progression, Content Database
 2. Selection & Danger Overlays: depends on Voxel Rendering & Models, Selection & Commands
 3. Menus & Settings: depends on Save/Load
+4. Minimap: depends on Camera & Input, World & Map Generation (Vertical Slice; no GDD yet)
 
 ### Polish Layer (depends on everything)
 
@@ -138,6 +140,8 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 ---
 
 ## Recommended Design Order
+
+Minimap is a Vertical Slice presentation system, scheduled after Camera & Input and World & Map Generation, alongside Menus & Settings before Tutorial & Onboarding; the stable system number is 31. Agent and effort are not decided.
 
 | Order | System | Priority | Layer | Agent(s) | Est. Effort |
 |-------|--------|----------|-------|----------|-------------|
@@ -165,12 +169,13 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 22 | Rival Village AI | Vertical Slice | Feature | ai-programmer, game-designer | L |
 | 23 | Combat | Vertical Slice | Feature | systems-designer | L |
 | 24 | Menus & Settings | Vertical Slice | Presentation | ux-designer | S |
-| 25 | Tutorial & Onboarding | Vertical Slice | Polish | ux-designer | M |
-| 26 | Transport & Automation | Alpha | Feature | economy-designer, systems-designer | L |
-| 27 | Trade, Expeditions & Diplomacy | Alpha | Feature | game-designer | L |
-| 28 | Audio | Alpha | Polish | audio-director | M |
-| 29 | Accessibility | Alpha | Polish | accessibility-specialist | M |
-| 30 | Co-op Networking | Full Vision | Polish | network-programmer | L |
+| 25 | Minimap | Vertical Slice | Presentation | Undecided | Undecided |
+| 26 | Tutorial & Onboarding | Vertical Slice | Polish | ux-designer | M |
+| 27 | Transport & Automation | Alpha | Feature | economy-designer, systems-designer | L |
+| 28 | Trade, Expeditions & Diplomacy | Alpha | Feature | game-designer | L |
+| 29 | Audio | Alpha | Polish | audio-director | M |
+| 30 | Accessibility | Alpha | Polish | accessibility-specialist | M |
+| 31 | Co-op Networking | Full Vision | Polish | network-programmer | L |
 
 ---
 
@@ -198,12 +203,12 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 
 | Metric | Count |
 |--------|-------|
-| Total systems identified | 30 |
+| Total systems identified | 31 |
 | Design docs started | 20 |
 | Design docs reviewed | 20 |
 | Design docs approved | 20 |
 | MVP systems designed | 20/20 |
-| Vertical Slice systems designed | 0/5 |
+| Vertical Slice systems designed | 0/6 |
 
 ---
 
