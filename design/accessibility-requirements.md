@@ -75,7 +75,7 @@ too costly for one developer now and is kept as an Alpha-or-later option.
 |----------|-------------|---------------------|-----------------|--------|
 | Selection and danger overlays | Overlay colours | Selected, hostile, danger, ghost placement | Ring, dashed ring, diamond, corner brackets, ring with centre dot (Selection & Danger Overlays accessibility paragraph) | Designed |
 | Faction ownership | Tribe colours (red, blue, plum, green) | Who owns a unit or building | Faction mark shape on banner and HUD name text | To confirm in Voxel Rendering & Models |
-| Resource and era HUD readouts | Green/red change tints | Gain or loss | Arrow glyph and number sign | To design in HUD spec |
+| Resource and era HUD readouts | Green/red change tints | Gain or loss | Counters show `stock / capacity` with a fill bar and a full mark shape; gains and losses are not shown as tints in M1 | Designed (HUD GDD) |
 | Placement ghost | Green/red tint | Valid or invalid position | Icon (tick or cross) and refusal reason text | To design in the build-placement spec |
 | Terrain and water on the map | Palette bases | Biome, deep and shallow water | Texture of shape (voxel pattern) and Minimap legend | To confirm in Terrain GDD |
 
@@ -102,7 +102,7 @@ too costly for one developer now and is kept as an Alpha-or-later option.
 | Pause anywhere | Basic | Whole game | Designed | Pause and speed controls always available (Time Controls); menu, focus and alert pauses exist |
 | Slow pace and speed choice | Standard | Simulation | Designed | 1x, 2x, 3x speeds; the sim never forces action |
 | Tutorial persistence | Standard | Tutorial & Onboarding (Vertical Slice) | Planned | Every tutorial hint can be reopened from a Help entry |
-| No auto-dismiss of actionable text | Standard | Alerts and notices | Planned | Actionable messages stay until dismissed or at least 5 seconds; log of recent alerts |
+| No auto-dismiss of actionable text | Standard | Alerts and notices | Designed | Warnings and refusals stay 6 s in the message line (`WARN_SECONDS`), above the 5 s floor; purely informational notices stay 4 s (`INFO_SECONDS`) and are never the only route to an actionable fact; a log of recent alerts is an open design question |
 | Objective clarity | Standard | Era goals | Designed | Current era requirements always visible in the era panel (HUD & Era Panel) |
 | Cognitive load | Comprehensive | Per system | Deferred | Count of things tracked per system to be listed later |
 

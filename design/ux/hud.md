@@ -31,7 +31,7 @@ Rules of thumb: always-visible parts are small (top bar, message line); everythi
 | Era name and short progress | Era Progression | Top bar, opens era panel |
 | Era requirements, missing items, Advance | Era Progression | Era panel |
 | Idle villager count | Villager Jobs | Top bar idle button |
-| Selection details: job, load, activity, building state, workers | Selection & Commands, Villager Jobs, Construction, Workplaces | Selection panel |
+| Selection details: job, load, activity, building state, workers | Selection & Commands, Villager Jobs, Gathering & Carrying, Construction, Workplaces | Selection panel |
 | Buildings unlocked, cost, footprint, what it gives, shortfall | Content Database, Construction, Resources | Build menu |
 | What happened or why something was refused | Frame events, pre-check answers, Save/Load calls | Message line |
 | Key reminders | Input map | Help panel |
@@ -40,7 +40,8 @@ Rules of thumb: always-visible parts are small (top bar, message line); everythi
 | Save and load screens, overwrite and delete dialogs | Save/Load, Menus & Settings | Not in the HUD: Menus & Settings screens; only F5 and F9 and the message line live here |
 | Selection and danger rings, placement ghost mark | Selection & Danger Overlays | Not in the HUD: drawn in the world; the HUD supplies only reason text |
 | Minimap | Minimap (Vertical Slice) | Not in M1; a corner is reserved in the layout when it is designed |
-| Systems with UI Requirements but no player readout (Simulation Core, Pathfinding, Voxel Rendering, World, Terrain, Content Database) | Various | No HUD element; their UI notes are accessibility or input rules already covered |
+| Terrain, biome and altitude modifiers of a selected unit's tile or a hovered tile (each modifier with its source and percentage) | Terrain, Biomes & Modifiers | On demand: tooltip (Tooltip pattern). Deferred past M1 by the HUD GDD (Open Questions); trigger and text format to be decided with Terrain, Biomes & Modifiers |
+| Systems with UI Requirements but no player readout (Simulation Core, Pathfinding, Voxel Rendering, World, Content Database) | Various | No HUD element; their UI notes are accessibility or input rules already covered |
 
 ### Categorization
 
@@ -81,6 +82,7 @@ Reference 1920x1080 at 100 % scale; all sizes scale with the interface scale (10
 | Build menu | Left edge, at most one third of the width | Unlocked buildings | Toggle `hud_toggle_build` or a button |
 | Selection panel | Bottom, over the lower part only | What the selection does | While the selection is not empty |
 | Help panel | Corner, small | Key reminders from the input map | Toggle `hud_toggle_help` |
+| Autosave indicator | Top right, under the top bar, small (provisional) | A brief "saving" mark while an autosave is written | Shown only while Save/Load's autosave-in-progress call is active |
 
 Screen economy: each on-demand panel takes at most one third of the screen width; the centre of the screen is never covered (GDD Core Rule 14). Below 1280 px width the panels stack instead of shrinking text (Core Rule 13).
 
@@ -94,16 +96,17 @@ Exact placement (left or right of each panel) is a layout choice for the owner t
 
 | Element | Content and behaviour | Input | Rules from the GDD |
 |---|---|---|---|
-| Resource counter | Icon, name, `stock / capacity`, fill bar; full mark (a shape) when `stock > 0 and stock >= capacity` | Hover shows a tooltip with the full name | Core Rule 4, Formulas |
+| Resource counter | Icon, name, `stock / capacity`, fill bar; full mark (a shape) when `stock > 0 and stock >= capacity` | Hover shows a tooltip with the full name; values above 9,999 are shortened with K and M, the exact value in the tooltip (GDD Edge Cases) | Core Rule 4, Formulas |
 | Population | `Villagers population / housing` | None | Rule 4 |
 | Clock | `mm:ss` from `tick / 10` | None | Formulas |
 | Time controls | Pause, 1x, 2x, 3x; active one marked; non-player pause reason as one word (`menu` > `focus` > `alert`) | Click, or `time_pause_toggle`, `time_speed_1..3` | Rule 4(d) |
 | Idle button | `Idle N`; hidden or disabled at 0 | Click or `select_idle`: selects the next idle villager and focuses the camera | Rule 8 |
-| Era button and panel | Era name and "x of y met"; panel lists requirements with a tick-shaped met mark plus the word "met", a percent bar, the Advance button (enabled only when all met; otherwise the missing list) | Click, `hud_toggle_era`, Esc to close | Rule 5 |
+| Era button and panel | Era name and "x of y met"; panel lists requirements with a tick-shaped met mark plus the word "met", a percent bar, the Advance button (enabled only when all met; otherwise the missing list) | Click, `hud_toggle_era`, Esc closes it only while the HUD context has focus (otherwise Esc follows the world precedence: box, placement, selection, pause menu) | Rule 5 |
 | Selection panel | One villager, several units, one building (site, built, workplace) or an inspected entity; Unassign button only where a command exists | Click; Tab inside HUD context | Rule 6 |
 | Build menu | Unlocked buildings with cost, footprint, gives; unaffordable entries greyed, disabled, with "N short"; choosing starts placement mode | Click, Enter on focus, `hud_toggle_build` | Rule 7 |
 | Message line | At most 3, 4 s info and 6 s warning, folded repeats `x2`, 2 lines max, truncation at 90 characters with a tooltip; warning has a triangle | None (never takes input or moves the camera) | Rule 9, 11 |
 | Key reminders | Reads the input map, so rebinding shows | `hud_toggle_help` | Rule 10 |
+| Autosave indicator | Small icon plus the word "Saving" (shape and text, not colour); zone: top right under the top bar (provisional); priority CAN HIDE; non-interactive, never takes input or focus; shown while Save/Load's autosave-in-progress call is active, then the message "Autosaved" | None | Rule 9 (Save/Load calls) |
 
 All sentences are in the GDD message catalog (Rule 11); an event or refusal with no catalog row is a test failure.
 
@@ -116,9 +119,9 @@ All sentences are in the GDD message catalog (Rule 11); an event or refusal with
 | Normal play | On | On | As opened | `world` input context |
 | Paused (player) | On, pause marked | On (timers keep counting in real time) | All work | HUD stays fully usable while paused |
 | Paused (menu, focus, alert) | On, reason word shown | On | As opened | Reason priority `menu` > `focus` > `alert` |
-| Placement mode | On | Reason text for the ghost | Build menu may stay open | Ghost and mark drawn by overlays; R rotates, Esc cancels |
+| Placement mode | On | Normal behaviour: a refusal sentence only when a placement is refused | Build menu may stay open | The ghost, its mark and its live reason line next to the cursor are drawn by Selection & Danger Overlays using text the HUD supplies; R rotates, Esc cancels; a right drag pans without leaving the mode |
 | HUD focused (`F6`) | On, keyboard focus ring | On | Tab moves top bar, selection panel, open panels | `HUD` input context active |
-| Modal (pause menu, dialog) | Dimmed | Hidden or dimmed | Closed | Modal takes all input (Camera & Input Rule 13) |
+| Modal (pause menu, dialog) | Dimmed; the time controls work only if the modal forwards time actions (the pause menu does, a modal with a text field does not; Time Controls Core Rule 4) | Hidden or dimmed | Panels stay as they were but take no world input | Modal takes all input (Camera & Input Rule 13) |
 | Combat, dialogue and cutscenes | Not in Milestone 1 | | | Add rows when Combat (Vertical Slice) and Tutorial are designed; alert-driven pause already exists |
 | Era 'no further requirements' | Era button shows the name | "You enter..." message once | Era panel shows "Milestone 1 complete", no Advance button | M1 end state |
 
@@ -179,14 +182,14 @@ Meets the Standard tier (`design/accessibility-requirements.md`):
 - Interface scale 100 / 125 / 150 %; every panel must be checked at 150 %.
 - 16 px text floor, 4.5:1 contrast, nothing by colour alone (full mark, met mark, warning triangle, refusal shapes).
 - Every control reachable and usable from the keyboard: `F6` enters the HUD, Tab and Shift+Tab move, Enter activates, Esc closes and returns to the world.
-- Actionable messages stay at least 4 to 6 seconds and a repeat folds rather than flashing; recent messages should be reopenable from a log (to design; see Open Questions).
+- Actionable messages (warnings and refusals) stay `WARN_SECONDS` = 6 s, above the 5 s floor of the accessibility file; purely informational notices stay `INFO_SECONDS` = 4 s and are never the only way to learn something actionable (the `villager idle` reasons are informational but the villager itself shows the Idle state in the selection panel). A repeat folds rather than flashing; a log to reopen recent messages is not in the HUD GDD (see Open Questions).
 - Control names must be meaningful so a later screen reader (AccessKit) can read them.
 
 ---
 
 ## Tuning Knobs
 
-From the GDD: `MESSAGES_VISIBLE` (3, range 1 to 5), `INFO_SECONDS` 4 and `WARN_SECONDS` 6 (range 2 to 10), `FADE_MS` 200 (150 to 250), `interface_scale` 100 / 125 / 150, `MIN_TEXT_PX` 16, `MIN_CONTRAST` 4.5. Panel placement (left or right) is a layout setting, not a rule.
+From the GDD: `MESSAGES_VISIBLE` (3, range 1 to 5), `INFO_SECONDS` 4 and `WARN_SECONDS` 6 (range 2 to 10), `FADE_MS` 200 (150 to 250), `interface_scale` 100 / 125 / 150, `MIN_TEXT_PX` 16, `MIN_CONTRAST` 4.5, panel width limit one third of the screen (safe range 20 % to 40 %). Panel placement (left or right) is a layout setting, not a rule.
 
 ---
 
@@ -211,4 +214,7 @@ From the GDD: `MESSAGES_VISIBLE` (3, range 1 to 5), `INFO_SECONDS` 4 and `WARN_S
 | Is the idle button a separate control or part of the top bar group? | Owner | Shown in the top bar; confirm in review |
 | An alert log to reopen recent messages (accessibility reading-time rule) | Claude with the GDD | Not in the HUD GDD; propose a small log or the Help panel |
 | Tooltip behaviour with keyboard focus and at 150 % | Claude | Define in the pattern library |
-| Autosave indicator shape and position | Claude | Define with Save/Load notes |
+| Autosave indicator final shape and position (provisional: top right) | Claude | Define with Save/Load notes |
+| Default keys of `hud_toggle_era`, `hud_toggle_build`, `hud_toggle_help` (must not clash with Camera & Input, Selection & Commands, Time Controls, Save/Load) | Claude | Delegated to this spec by the HUD GDD; decide at the HUD key audit |
+| Icon mapping by entity id (Content Database holds no icon field) | Claude | Delegated to this spec by the HUD GDD; decide with the art bible |
+| Modifier tooltip for terrain, biome and altitude, and cursor changes in placement mode and over valid targets | Claude | Deferred past M1; Selection & Commands UI Requirements and Terrain GDD |

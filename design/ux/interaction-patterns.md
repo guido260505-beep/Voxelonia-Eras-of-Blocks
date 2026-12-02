@@ -28,7 +28,11 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 | Time controls | Input | Pause and 1x, 2x, 3x speed with hotkeys and buttons |
 | Panel over world | Modal / Navigation | A click or wheel over a panel never reaches the camera or picking |
 | Resource readout | Data display | Number plus icon, with a sign or arrow for changes |
-| Refusal message | Feedback | Short reason next to the cursor; stays long enough to read |
+| Refusal message | Feedback | Short reason in the message line or next to the cursor; stays long enough to read |
+| Tooltip | Feedback | Extra detail on hover or keyboard focus |
+| Build menu entry | Data display / Input | One row per unlocked building with cost and shortfall |
+| Era requirement row | Data display | Progress, met mark and the Advance rule |
+| Autosave indicator | Feedback | Small mark while an autosave is written |
 
 ---
 
@@ -39,7 +43,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Used In**: Whole game
 **Description**: The camera orbits a target point on the ground. It moves only on player input.
 **Specification**:
-- Pan: W A S D and arrow keys; right-drag grabs the map. Rotate: Q / E, or middle-drag, or Alt + left drag. Tilt: Page Up / Page Down. Zoom: wheel or + / -. Home: H. Edge scroll is a setting, off by default (Camera & Input Core Rules 3 to 5, 12).
+- Pan: W A S D and arrow keys; right-drag grabs the map. Rotate: Q / E, or middle-drag, or Alt + left drag. Tilt: Page Up / Page Down. Zoom: wheel or + / -. Home: H. Edge scroll is a setting (`camera_edge_scroll_toggle`, unbound by default); its default value belongs to Menus & Settings (Camera & Input Core Rules 3 to 5, 12 and Open Questions).
 - Keys are ignored while a text field is focused or a modal is open; held keys are cleared when the window loses focus.
 - Accessibility: fully usable from the keyboard; every binding is remappable (Standard tier).
 **When to Use**: Any world navigation.
@@ -48,11 +52,12 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 ### Click select and box select
 **Category**: Input
 **Used In**: World view
-**Description**: Left click selects the nearest own unit inside a click tolerance; a left drag past `drag_px` draws a box and selects the units inside; double click selects similar units nearby (Selection & Commands Core Rules 3 to 6).
+**Description**: Left click selects the nearest own unit inside a click tolerance; a left drag past `drag_px` draws a box and selects the units inside; double click selects every own unit of the same kind that is visible on screen (inside the window and not hidden by ground; Selection & Commands Core Rule 6). Direct hits are resolved by class priority before the click tolerance applies (Rules 3 and 4).
 **Specification**:
 - Keyboard route: `select_next` / `select_prev` (Tab / Shift+Tab) cycle own units in id order (Rule 7).
 - Selected units show a ring (shape cue, not colour only).
 - Click and box need no hold of more than the drag; a keyboard way exists for every selection.
+- Accessibility: selection is shown by a ring (shape) and by the selection panel text; Tab cycling gives a non-pointer route.
 **When to Use**: Choosing which own units, or one building, the next order or the selection panel applies to.
 **When NOT to Use**: Not for ordering; selecting never changes game state (interface state only).
 
@@ -62,6 +67,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Description**: Right click on a target (ground, resource, building) orders the selection; a right press that moves is a map drag, not an order (Selection & Commands Core Rule 8; Camera & Input Rule 14).
 **Specification**:
 - Keyboard route: `order_at_center` (Enter) orders at the screen centre target (Rule 9).
+- Accessibility: every order has a keyboard route; the refusal and acceptance markers use shapes plus text (Command feedback).
 - Orders use exact picks, no click tolerance.
 - A pre-check runs before submit; a refusal shows the Refusal message pattern.
 **When to Use**: Sending the current selection to a ground tile, a resource node, a building or a workplace.
@@ -72,7 +78,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Used In**: Build menu, world view
 **Description**: Choosing a building in the HUD build menu enters placement mode: a ghost follows the tile under the cursor, snapped to the grid, with a valid or invalid mark and a reason line (Selection & Commands Rule 15; Selection & Danger Overlays).
 **Specification**:
-- Rotate with the rotate action; confirm with left click or Enter; cancel with Escape or right click.
+- Rotate with `placement_rotate` (R); confirm with left click or Enter (`order_at_center`); cancel with Escape or a right click. A right drag pans the map without leaving the mode (Selection & Commands Core Rule 15).
 - Valid or invalid is shown by an icon (tick or cross) and text, not by tint alone.
 **When to Use**: Whenever the player chooses a building to construct from the build menu.
 **When NOT to Use**: Do not use for moving existing buildings (not in M1).
@@ -81,7 +87,8 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Category**: Feedback
 **Used In**: All orders
 **Description**: Every order shows what happened: accepted gives a marker on the target; refused gives a marker with a shape backup and a short reason (Selection & Commands Rule 14).
-**Specification**: Markers last long enough to see; no flashing; messages with actions stay at least 5 seconds or until dismissed.
+**Specification**: Accepted markers last `ORDER_MARKER_S` = 1.5 s (owner: Selection & Danger Overlays, Core Rule 5); refusal markers last `REFUSAL_MARKER_S` = 1.0 s (owner: Selection & Commands); the refusal sentence stays 6 s in the message line (HUD GDD). No flashing.
+**Accessibility**: refusal markers carry a shape (cross) as well as colour; the sentence gives the reason in words.
 **When to Use**: After every order, accepted or refused.
 **When NOT to Use**: Not for the silent events listed in the HUD GDD (goods deposited, arrived, and so on); the world already shows those.
 
@@ -89,7 +96,8 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Category**: Overlay
 **Used In**: World view
 **Description**: Rings, dashed rings, diamonds, plain rings, corner brackets and centre-dot rings each mean a different state, in addition to colour (Selection & Danger Overlays accessibility paragraph).
-**Specification**: Drawn batched (ADR-0009); thicker lines and a stronger edge as a later high-contrast setting.
+**Specification**: Drawn batched (ADR-0009). Shape cues: ring, dashed ring, diamond, plain ring, corner brackets, ring with centre dot, notched outline, cross, tick, hatching, chevron, icon (Selection & Danger Overlays UI Requirements). Thicker lines and a stronger edge as a later high-contrast setting.
+**Accessibility**: opaque strokes keep at least 3:1 contrast against the ground and the fill; the danger pulse is at most 1 Hz and `reduce_motion` replaces it by a thicker static outline; minimum sizes scale with `interface_scale`.
 **When to Use**: To mark selection, hover, ranges, the placement ghost and danger in the world.
 **When NOT to Use**: Not for numbers or commands (those live in the HUD), and never with colour as the only cue.
 
@@ -97,35 +105,91 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Category**: Input
 **Used In**: HUD and keyboard
 **Description**: Pause and 1x, 2x, 3x speed; the pause reason (player, menu, focus, alert) is shown in a short word (Time Controls; HUD & Era Panel).
-**Specification**: Space toggles pause; number keys select speed; all remappable; pause is always available.
+**Specification**: Space (`time_pause_toggle`) toggles pause; 1, 2, 3 (`time_speed_1..3`) select speed; all remappable. The HUD buttons are always visible and call the same actions. A modal may forward time actions (the pause menu does; a modal with a text field does not, and text-field priority always wins), otherwise the buttons are dimmed and inactive while the modal is open (Time Controls Core Rule 4).
+**Accessibility**: buttons are keyboard-focusable; the active state is marked by a shape and a word, not colour alone.
 **When to Use**: Any time the player wants to stop, slow or speed up the village.
-**When NOT to Use**: Never hide or disable it, even in a modal state; a modal pauses with its own reason instead.
+**When NOT to Use**: Never remove it from the screen; only a modal that does not forward time actions may leave it dimmed and inactive.
 
 ### Panel over world
 **Category**: Modal / Navigation
 **Used In**: Every HUD panel and menu
 **Description**: Clicks and wheel over a panel are consumed by the panel. Modals take all keys and mouse and pause the game (Camera & Input Rule 13).
-**Specification**: Focus order is logical; Escape closes the topmost modal or panel; Godot dual focus behaviour (4.6) must be checked per screen.
+**Specification**: Focus order is logical. Escape closes the topmost modal; it closes a toggleable HUD panel only while the `HUD` input context has focus (`hud_focus`, F6); otherwise it follows the world precedence of Selection & Commands (box, placement, selection, pause menu). Godot's dual focus behaviour (introduced in 4.6, applies to 4.7.2) must be checked per screen.
+**Accessibility**: every panel is reachable by Tab inside the HUD context; opening a panel by key moves focus into it.
 **When to Use**: Every HUD panel and every menu that sits above the world.
 **When NOT to Use**: Not for the always-visible bars, which never take focus away from the world unless `hud_focus` (F6) is pressed.
 
 ### Resource readout
 **Category**: Data display
 **Used In**: HUD
-**Description**: Icon, number and a text label for each resource; changes shown with an arrow and a sign, never by tint alone.
-**Specification**: Text at least 16 px at 1080p, contrast at least 4.5:1, scales 100 / 125 / 150 % (ADR-0014).
+**Description**: Icon, name and numbers for each resource against its capacity. No change tints in M1.
+**Specification**: Icon, name, `stock / capacity`, a fill bar and a full mark (a shape); values above 9,999 shortened with K and M, exact value in the tooltip. Text at least 16 px at 1080p, contrast at least 4.5:1, scales 100 / 125 / 150 % (ADR-0014).
+**Accessibility**: the full state is a shape plus the numbers, never colour alone; the counter has a meaningful control name.
 **When to Use**: Any number the player reads between actions (stocks, population, era progress).
 **When NOT to Use**: Not for facts the world already shows (a stack at the store, a load on a back).
 
 ### Refusal message
 **Category**: Feedback
 **Used In**: Orders, placement, save and load
-**Description**: A short sentence with the reason (for example not enough wood, tile blocked), next to the cursor or in the alert log.
-**Specification**: Never auto-dismisses actionable text in under 5 seconds; recent messages can be reopened from an alert log.
+**Description**: A short sentence with the reason (for example not enough wood, tile blocked), next to the cursor or in the message line.
+**Specification**: Warnings and refusals stay 6 s, informational notices 4 s (HUD GDD, Core Rule 9); repeats fold with a count while visible; at most 3 show; a warning has a triangle shape. A log to reopen recent messages is planned but not yet specified (open question in the HUD spec).
+**Accessibility**: actionable text never disappears in under 5 seconds; nothing flashes.
 **When to Use**: When an order, a placement, a save or a load is refused, or when something needs the player's attention.
 **When NOT to Use**: Not for routine success (use a short information message or nothing); not as an alarm, no flashing and no sound-only alerts.
 
 ---
+
+## Standard Control Patterns
+
+Controls used in Milestone 1 are specified in full here; controls needed only by Menus & Settings (Vertical Slice) have a contract stub and are completed with that system. All share the states default, hover, keyboard focus (visible ring), active and disabled.
+
+| Control | M1 use | Specification | Accessibility | Status |
+|---|---|---|---|---|
+| Button | Time controls, Advance, Unassign, build entries, idle | Text or icon plus word; hit target at least 32 px at 100 % scale; disabled buttons stay visible and show the reason (for example "10 stone short") | Enter or Space activates when focused; never colour alone | Full |
+| Toggle | Panel buttons (era, build, help) | Shows open or closed by shape and word | Same keys as a button | Full |
+| List | Build menu, selection group list | One row per item, rows keep a stable order, disabled rows show the shortfall | Up and Down move focus once the list has focus; scrolls to the focused row | Full |
+| Progress bar | Resource fill, requirement percent, build progress | Fill follows its value over 150 to 250 ms, clamped at 100 %; always with the numbers | Numbers carry the meaning | Full |
+| Toast (message) | Message line | See Refusal message | See Refusal message | Full |
+| Tooltip | Truncated text, shortened numbers | See Tooltip below | See Tooltip below | Full |
+| Modal and dialog | Pause menu, confirmations (Vertical Slice) | Takes all input, pauses with the reason `menu`; Esc closes; the default button is the safe one | Focus is trapped inside; focus returns to the opener on close | Stub |
+| Scroll | Long lists | Wheel and keyboard; scroll position kept per list | Focus follows the scroll | Stub |
+| Slider, dropdown, input field, tab bar, grid | Settings, save names (Vertical Slice) | Defined with Menus & Settings | Keyboard operable, labelled, 16 px text minimum | Deferred |
+
+## Game-Specific HUD Patterns
+
+### Tooltip
+**Category**: Feedback
+**Used In**: HUD counters, truncated messages, build entries, later terrain modifiers
+**Description**: A small text box with extra detail about the element under the pointer or holding keyboard focus.
+**Specification**: Appears after a short pointer delay (provisional 0.5 s) or at once on keyboard focus; stays while the element is hovered or focused; at most 2 lines; text scales with the interface scale (up to 24 px at 150 %) and the box stays inside the screen; Esc or leaving the element hides it.
+**Accessibility**: the same information is reachable by keyboard focus, never hover only; at least 4.5:1 contrast.
+**When to Use**: Full names, exact values behind shortened numbers, the full text of a message truncated at 90 characters.
+**When NOT to Use**: Never for information the player needs to act (put it in the panel or message line).
+
+### Build menu entry
+**Category**: Data display / Input
+**Used In**: Build menu (HUD GDD Core Rule 7)
+**Description**: One row per unlocked building: name, cost per resource, footprint, what it gives.
+**Specification**: Affordable entries start placement mode when chosen; unaffordable entries are greyed, disabled, and show "N short" from the shortfall of `can_afford`; the Chief's Hut is never listed.
+**Accessibility**: disabled state is shown by words as well as grey; focusable rows; Enter chooses.
+**When to Use**: Listing what can be built in the current era or earlier.
+**When NOT to Use**: Not for buildings already placed (that is the selection panel).
+
+### Era requirement row
+**Category**: Data display
+**Used In**: Era panel (HUD GDD Core Rule 5)
+**Description**: `Name current / needed`, a met mark (tick shape plus the word "met"), a percent bar; the Advance button is enabled only when every row is met and otherwise a line says what is missing.
+**Accessibility**: the met state is a shape and a word; the missing list is text.
+**When to Use**: Showing progress towards the next era.
+**When NOT to Use**: Not in an era that cannot be left (the panel shows a note instead of rows).
+
+### Autosave indicator
+**Category**: Feedback
+**Used In**: HUD (provisional top right)
+**Description**: A small icon plus the word "Saving" while an autosave is written, then the message "Autosaved".
+**Accessibility**: shape and word, non-interactive, never takes focus, no flashing.
+**When to Use**: Only while Save/Load's autosave-in-progress call is active.
+**When NOT to Use**: Not for manual saves (those only produce the message "Game saved").
 
 ## Pattern States and Implementation Notes
 
@@ -137,19 +201,23 @@ All interactive patterns share these states: **default**, **hover** (outline plu
 | Click select, box select | Hover candidate, selected, box being drawn | Interface state only, never in the hash; thresholds scale with interface scale |
 | Group order | Valid target, refused target | Exact picks, pre-check before submit through the command path |
 | Placement ghost | Valid, invalid with reason, rotating | Ghost drawn by Selection & Danger Overlays; Shift keeps the mode |
-| Command feedback | Accepted marker, refused marker | Marker timing from the Selection & Commands GDD |
+| Command feedback | Accepted marker, refused marker | `ORDER_MARKER_S` 1.5 s (Selection & Danger Overlays) and `REFUSAL_MARKER_S` 1.0 s (Selection & Commands) |
 | Overlays | Per overlay kind (shape-coded) | Batched drawing (ADR-0009) |
 | Time controls | Running at 1x, 2x, 3x; paused with reason | Calls the same actions as the keys |
 | Panel over world | Closed, open, focused | Panels consume pointer input; panel width at most one third |
 | Resource readout | Normal, full (shape mark), zero capacity | Updates at most once per rendered frame and only when the value changed |
 | Refusal message | Visible, folded (x2), faded | Real-time timers, counted while paused |
+| Tooltip | Hidden, delayed, shown, focus-shown | Appears on pointer delay or at once on focus; stays inside the screen at every scale |
+| Build menu entry | Affordable, unaffordable (disabled with shortfall), focused | Entries come from the Content Database filtered by era |
+| Era requirement row | Not met, met | Met mark is a shape plus the word `met` |
+| Autosave indicator | Hidden, saving | Driven by Save/Load's autosave-in-progress call only |
 
 ## Animation Standards
 
 | Use | Duration | Rule |
 |---|---|---|
 | Panel open and close, message fade, bar fill | 150 to 250 ms (`FADE_MS` 200 ms) | Ease only, never bounce |
-| Camera focus move | Short, skippable by any camera input | Only on an explicit focus request |
+| Camera focus move | `FOCUS_DURATION` = 0.4 s, cubic ease-out (Camera & Input Core Rule 10), skippable by any camera input | Only on an explicit focus request |
 | Danger pulse (overlays) | At most 1 Hz | Replaced by a thick static outline when `reduce_motion` is on |
 | Anything else | None | No flashing, no looping decoration in the interface |
 
@@ -163,11 +231,10 @@ All interactive patterns share these states: **default**, **hover** (outline plu
 
 ## Gaps & Patterns Needed
 
-- Build menu list and category navigation (needs the HUD UX spec).
+- Build menu category navigation (entries are specified; categories are not needed in M1).
 - Settings and key remapping screen (Menus & Settings, Vertical Slice).
 - Save and load slot picker (Save/Load GDD, Menus & Settings).
 - Minimap interaction (Minimap, Vertical Slice).
-- Tooltip pattern (delay, keyboard-focus tooltip, scale).
 - Confirmation dialog for destructive actions (quit without saving, overwrite save).
 - Tutorial hint pattern with a Help entry to reopen it.
 
@@ -177,6 +244,6 @@ All interactive patterns share these states: **default**, **hover** (outline plu
 
 | Question | Owner | Resolution |
 |---|---|---|
-| Exact keys for Space, number keys and Escape (Time Controls, Menus) | Claude with the GDDs | Confirm against Time Controls and ADR-0013 when the HUD spec is written |
-| Rotate and confirm keys for placement | Claude | Decide in the HUD spec |
+| Exact keys for Space, number keys and Escape | Claude | Resolved: Space, 1, 2, 3 (Time Controls Core Rule 4); Escape per the HUD and Selection & Commands precedence |
+| Rotate and confirm keys for placement | Claude | Resolved: R, Enter or left click (Selection & Commands Core Rules 9 and 15) |
 | Click-click alternative to drag selection | Owner | Decide at the first UX review |

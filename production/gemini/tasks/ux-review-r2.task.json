@@ -1,0 +1,12 @@
+{
+  "id": "ux-review-r2",
+  "type": "doc-review",
+  "instruction": "Act as an independent UX reviewer. Read .claude/skills/ux-review/SKILL.md and apply its checklists exactly: Phase 3B to design/ux/hud.md and Phase 3C to design/ux/interaction-patterns.md. Use design/accessibility-requirements.md as the committed accessibility tier (Standard), design/gdd/hud-era-panel.md, design/gdd/selection-commands.md, design/gdd/camera-input.md, design/gdd/time-controls.md and design/gdd/selection-danger-overlays.md as the sources of truth, and design/gdd/systems-index.md for the systems list. Check every checklist item, quote the text, and verify claims against the GDDs (key names, numbers, durations, rule numbers). Blocking = a checklist item that fails, a contradiction with a GDD, a wrong number or key, or a rule that cannot be tested. Everything else is advisory: do not inflate. Review each document separately.",
+  "read": [".claude/skills/ux-review/SKILL.md", "design/ux/hud.md", "design/ux/interaction-patterns.md", "design/accessibility-requirements.md", "design/gdd/"],
+  "deliverables": ["production/gemini/runs/ux-review-r2/review.md"],
+  "write": ["production/gemini/runs/ux-review-r2/scratch/"],
+  "output_format": "For each document, in this order (hud.md first, then interaction-patterns.md): a line 'Document: <path>', a line 'Verdict: APPROVED or NEEDS REVISION', a line 'Blocking: N   Advisory: M', then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+  "checks": [
+    {"type": "exists", "path": "production/gemini/runs/ux-review-r2/review.md"}
+  ]
+}
