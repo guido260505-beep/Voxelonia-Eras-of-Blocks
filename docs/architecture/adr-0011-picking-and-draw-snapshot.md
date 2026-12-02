@@ -1,7 +1,7 @@
 # ADR-0011: Picking and the draw snapshot
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -31,10 +31,10 @@ Clicking, box selection and overlays must agree exactly with what is drawn, with
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0001, ADR-0010 |
+| **Depends On** | ADR-0001 |
 | **Enables** | ADR-0009, ADR-0013, Selection & Commands |
 | **Blocks** | Camera & Input and Selection epics |
-| **Ordering Note** | Adopts the proposed snapshot contract of the Camera GDD |
+| **Ordering Note** | Independent of the meshing strategy of ADR-0010 (dependency removed at acceptance, 2026-12-02). Adopts the proposed snapshot contract of the Camera GDD |
 
 ## Context
 

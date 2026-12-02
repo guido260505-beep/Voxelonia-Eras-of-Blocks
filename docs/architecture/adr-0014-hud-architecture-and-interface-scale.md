@@ -1,7 +1,7 @@
 # ADR-0014: HUD architecture and interface scale
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

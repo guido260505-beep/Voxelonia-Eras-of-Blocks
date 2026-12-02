@@ -1,7 +1,7 @@
 # ADR-0001: Simulation / presentation split
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

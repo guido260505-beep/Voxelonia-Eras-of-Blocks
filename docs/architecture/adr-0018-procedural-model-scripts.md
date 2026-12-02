@@ -1,7 +1,7 @@
 # ADR-0018: Procedural model scripts
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

@@ -1,7 +1,7 @@
 # ADR-0006: State hash and `hash32`
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -31,10 +31,10 @@ Simulation Core requires a state hash of at least 64 bits (tests, save integrity
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002, ADR-0003 |
+| **Depends On** | ADR-0002 |
 | **Enables** | ADR-0012 (save integrity), replay tests |
 | **Blocks** | Simulation Core hash stories, Save/Load stories |
-| **Ordering Note** | Algorithm is fixed by this ADR; the exact canonical stream is defined in code and pinned by golden tests |
+| **Ordering Note** | Uses only the export order, not the storage layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Algorithm is fixed by this ADR; the exact canonical stream is defined in code and pinned by golden tests |
 
 ## Context
 

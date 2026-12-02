@@ -1,7 +1,7 @@
 # ADR-0004: Tick scheduler and slot order
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -31,10 +31,10 @@ Several systems change state every tick and the order decides who wins contested
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0001, ADR-0002, ADR-0003 |
+| **Depends On** | ADR-0001, ADR-0002 |
 | **Enables** | ADR-0005, ADR-0015 later |
 | **Blocks** | Every slot-owning epic (movement, jobs, gathering, construction, workplaces, population) |
-| **Ordering Note** | Requires a one-line amendment of `simulation-core.md` Core Rule 3 (Open Question OQ-2) |
+| **Ordering Note** | Does not depend on the storage layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Requires a one-line amendment of `simulation-core.md` Core Rule 3 (Open Question OQ-2) |
 
 ## Context
 

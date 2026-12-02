@@ -1,7 +1,7 @@
 # ADR-0007: Content data format and loader
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

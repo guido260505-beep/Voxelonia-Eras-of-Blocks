@@ -1,7 +1,7 @@
 # ADR-0016: Test strategy and fixtures
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

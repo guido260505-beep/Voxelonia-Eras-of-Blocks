@@ -1,7 +1,7 @@
 # ADR-0013: Input map and UI layering
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

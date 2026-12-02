@@ -1,7 +1,7 @@
 # ADR-0005: Command queue and frame events
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

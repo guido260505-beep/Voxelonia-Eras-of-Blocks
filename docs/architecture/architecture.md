@@ -7,7 +7,7 @@
 - Mode: autonomous, standard workflow, balanced density (decisions below were picked by the recommended option and logged in `production/session-state/active.md`; the owner may reopen any of them through the matching ADR)
 - GDDs Covered: all 20 approved MVP GDDs (simulation-core, content-database, voxel-rendering-models, resources-goods, terrain-biomes-modifiers, world-map-generation, pathfinding-movement, camera-input, time-controls, save-load, selection-commands, villager-jobs, gathering-carrying, storage-stockpiles, construction, housing-population, workplaces-workers, era-progression, hud-era-panel, selection-danger-overlays). Cross-GDD verdict at the time of writing: CONCERNS, 0 blocking (`design/gdd/gdd-cross-review-2026-12-02.md`).
 - Technical Requirements Baseline: 240 requirements, all provisional (`docs/architecture/tr-baseline-provisional.md`, extracted by Codex and spot-checked by Claude). `/architecture-review` turns them into permanent TR-IDs in `tr-registry.yaml`.
-- ADRs Referenced: ADR-0001 to ADR-0018 written 2026-12-02 (status Proposed; ADR-A0N in this document = ADR-000N, same numbering for A09 to A18: ADR-0009 to ADR-0018); ADR-0009 to ADR-0018 written the same day (Proposed).
+- ADRs Referenced: ADR-0001 to ADR-0018 written 2026-12-02 (status Proposed; ADR-A0N in this document = ADR-000N, same numbering for A09 to A18: ADR-0009 to ADR-0018); ADR-0009 to ADR-0018 written the same day. Accepted by the owner (2026-12-02): 0001, 0002, 0004 to 0009, 0011, 0013 to 0016, 0018. Still Proposed: 0003, 0010, 0017 (need the performance spike), 0012 (needs the rename test).
 - TD-ARCHITECTURE: 2026-12-02 — skipped — lean mode
 - LP-FEASIBILITY: 2026-12-02 — skipped — lean mode
 

@@ -1,7 +1,7 @@
 # ADR-0008: Frame driver and time scaling
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

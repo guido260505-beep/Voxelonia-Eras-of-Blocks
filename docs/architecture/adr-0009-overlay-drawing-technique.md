@@ -1,7 +1,7 @@
 # ADR-0009: Overlay drawing technique
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02

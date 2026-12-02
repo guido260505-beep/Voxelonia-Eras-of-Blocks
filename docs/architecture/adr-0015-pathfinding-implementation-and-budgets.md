@@ -1,7 +1,7 @@
 # ADR-0015: Pathfinding implementation and budgets
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -31,10 +31,10 @@ Pathfinding must be exact, deterministic and affordable for 1,000 villagers. We 
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002, ADR-0003, ADR-0004 |
+| **Depends On** | ADR-0002, ADR-0004 |
 | **Enables** | Villager Jobs, Gathering, Construction movement |
 | **Blocks** | Pathfinding & Movement epic |
-| **Ordering Note** | Reconciles the 5 ms search p99 with the 4 ms whole-tick figure (see ADR-0017) |
+| **Ordering Note** | Uses accessor interfaces, not the layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Reconciles the 5 ms search p99 with the 4 ms whole-tick figure (see ADR-0017) |
 
 ## Context
 
