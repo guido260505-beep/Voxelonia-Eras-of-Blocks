@@ -51,3 +51,12 @@ commands:
   run: "godot --path . --windowed --resolution 1280x720"
   smoke: "godot --headless --path . --quit-after 5"
   test: "godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode"
+
+# Performance targets (owner decision 2026-12-02, ADR-0017 Hardware Tiers).
+# Budgets are checked on the Recommended tier; draw-call and memory ceilings stay unset until profiled.
+#   Minimum:     i5-7500 / Ryzen 5 1600, GTX 970 / RX 470, 8 GB RAM, 30 fps
+#   Recommended: i5-11400 / Ryzen 5 5600, RTX 3060 / RX 6600 XT, 16 GB RAM, 60 fps
+#   Owner laptop (i5-1235U, integrated UHD): unsupported stress check below Minimum
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67

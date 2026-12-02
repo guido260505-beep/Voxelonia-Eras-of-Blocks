@@ -38,8 +38,9 @@
 
 ## Performance Budgets
 
-- **Target Framerate**: [TO BE CONFIGURED]
-- **Frame Budget**: [TO BE CONFIGURED]
+- **Target Framerate**: 60 fps on the Recommended tier, 30 fps on the Minimum tier (ADR-0017 Hardware Tiers)
+- **Frame Budget**: 16.67 ms on the Recommended tier
+- **Hardware tiers**: Minimum i5-7500 / Ryzen 5 1600, GTX 970 / RX 470, 8 GB; Recommended i5-11400 / Ryzen 5 5600, RTX 3060 / RX 6600 XT, 16 GB; the owner laptop (i5-1235U, integrated UHD) is an unsupported stress check below Minimum
 - **Draw Calls**: [TO BE CONFIGURED]
 - **Memory Ceiling**: [TO BE CONFIGURED]
 
