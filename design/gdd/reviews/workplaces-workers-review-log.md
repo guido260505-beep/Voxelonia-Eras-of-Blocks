@@ -1,0 +1,8 @@
+# Review Log: Workplaces & Assigned Workers
+
+## Review — 2026-12-02 — Verdict: APPROVED
+Review mode: lean · Workflow: standard · Author: Claude (autonomous mode); reviewer and fixer: Gemini gemini-4-neon-medium via tools/delegate.py.
+Rounds (2): wp-review-r1 (322 s) NEEDS REVISION, 5 blocking, all real (a worker with a full load must deliver before looking for a node; a repeated assign to the same camp is a no-op, not no free place; the bridge onto the Gathering & Carrying phases: queue_route with the node id, stale routes cleared, an adjacent start without a route, an empty load going back to seeking; the unassign validation; the transient putting-down phase cannot be saved); wp-fix-r1 (272 s); wp-review-r2 (269 s) APPROVED, 0 blocking, 4 recommended.
+Final check by Claude: registry clean, no "To be designed", the stray correction text gone, queue_route called with the node id, the saved phase 4 refused, and the radius example recomputed with a script (218 against 400 in range, 490 out of range).
+Open (recommended, left): the full bijection between the workers list and the assigned villagers in the proposed Save/Load validation; the repeated assign matching (kind, target) instead of set_job's (kind, target, goal); the wording of the waiting worker; an explicit in-range precondition in AC 9.
+Pending upstream / proposed contracts: the goal field used for the node tile and the alignment of the assigned kind (Villager Jobs), the workers list in the building record and its validation (Construction, Save/Load), the event workers skipped (Simulation Core), the HUD panel, the Era Progression count of workplaces.

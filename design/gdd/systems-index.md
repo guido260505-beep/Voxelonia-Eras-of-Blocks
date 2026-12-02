@@ -41,7 +41,7 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | 10 | Construction | Gameplay | MVP | Approved | design/gdd/construction.md | Villager Jobs, Storage & Stockpiles, Resources & Goods, World & Map Generation, Terrain, Biomes & Modifiers, Content Database |
 | 11 | Storage & Stockpiles | Gameplay | MVP | Approved | design/gdd/storage-stockpiles.md | Resources & Goods, Content Database |
 | 12 | Housing & Population Growth | Gameplay | MVP | Approved | design/gdd/housing-population.md | Construction, Storage & Stockpiles, Resources & Goods, Content Database |
-| 13 | Workplaces & Assigned Workers | Gameplay | MVP | Not Started | — | Villager Jobs, Construction, Resources & Goods, Content Database |
+| 13 | Workplaces & Assigned Workers | Gameplay | MVP | Approved | design/gdd/workplaces-workers.md | Villager Jobs, Construction, Resources & Goods, Content Database |
 | 14 | Resources & Goods (inferred) | Economy | MVP | Approved | design/gdd/resources-goods.md | Simulation Core, Content Database |
 | 15 | Production & Recipes | Economy | Vertical Slice | Not Started | — | Workplaces & Assigned Workers, Resources & Goods, Content Database |
 | 16 | Transport & Automation | Economy | Alpha | Not Started | — | Pathfinding & Movement, Resources & Goods, Production & Recipes |
@@ -199,10 +199,10 @@ Systems marked "(inferred)" are not named in the concept; they are implied by it
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 16 |
-| Design docs reviewed | 16 |
-| Design docs approved | 16 |
-| MVP systems designed | 16/20 |
+| Design docs started | 17 |
+| Design docs reviewed | 17 |
+| Design docs approved | 17 |
+| MVP systems designed | 17/20 |
 | Vertical Slice systems designed | 0/5 |
 
 ---

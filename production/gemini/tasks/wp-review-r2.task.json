@@ -1,0 +1,26 @@
+{
+ "id": "wp-review-r2",
+ "type": "doc-review",
+ "instruction": "Review design/gdd/workplaces-workers.md as an independent reviewer. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Check the document against its sibling documents by section and recompute every number and fixture you can (small Python scripts only inside the scratch folder). Blocking = a wrong number or example, a contradiction, a false claim about a sibling document, a rule that cannot be implemented or tested, or an invariant that is not guaranteed. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. This is a NEW document written by Claude. Recompute every number (the half-tile radius test: camp anchor (20,20) 2x2, centre (41,41), node (27,24) gives 218 <= 400 and node (31,24) gives 490 > 400; the assign example with 6 units and 4 places). Check especially the claims about Villager Jobs (the assigned kind in its Table of kinds, set_job, end_job, queue_route, the place release rule in Core Rules 3 and 5, the job record fields incl. goal), Gathering and Carrying (the gather phases and Core Rules 4 to 11 reused here, the phase numbering shift, take_unit and deposit, unit_ticks), Selection and Commands (assign and unassign, Core Rules 8 and 11, the refusals), Construction (the building record, built, Core Rules 1, 8, 15), Content Database (Gatherers Camp 4 workers, radius 10, the building table fields), Simulation Core (the tick order and workplaces slot, nodes as state, events), Save/Load (validation), Storage and Stockpiles, Resources and Goods, the prototype files src/sim/systems/camps.ts and commands.ts, and the Dependencies. Do NOT read design/gdd/reviews/, production/gemini/runs/ or production/gemini-trial/.",
+ "read": [
+  "design/gdd/workplaces-workers.md",
+  ".claude/skills/design-review/SKILL.md",
+  "design/gdd/",
+  "design/registry/entities.yaml",
+  "src/sim/systems/camps.ts",
+  "src/sim/systems/commands.ts"
+ ],
+ "deliverables": [
+  "production/gemini/runs/wp-review-r2/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/wp-review-r2/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/wp-review-r2/review.md"
+  }
+ ]
+}

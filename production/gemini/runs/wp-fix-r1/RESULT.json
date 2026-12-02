@@ -1,0 +1,26 @@
+{
+  "id": "wp-fix-r1",
+  "type": "doc-fix",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 272,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "design/gdd/reviews/workplaces-workers-auto-decisions.md",
+    "design/gdd/workplaces-workers.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists design/gdd/workplaces-workers.md: True"
+    }
+  ]
+}
