@@ -20,8 +20,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 | Pattern | Category | One line |
 |---|---|---|
 | Orbit camera | Navigation | Pan, rotate, tilt and zoom around a ground target, all from keys or mouse |
-| Click select | Input | Left click selects the nearest own unit within a tolerance |
-| Box select | Input | Left drag past a threshold selects the units inside |
+| Click select and box select | Input | Left click selects the nearest own unit within a tolerance; a left drag past a threshold selects the units inside |
 | Group order | Input | Right click gives the selection an order; Enter does the same from the keyboard |
 | Placement ghost | Input / Overlay | A building ghost follows the tile under the cursor with a valid or invalid mark and a reason |
 | Command feedback | Feedback | Every order shows accepted (marker) or refused (marker and reason text) |
@@ -54,6 +53,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 - Keyboard route: `select_next` / `select_prev` (Tab / Shift+Tab) cycle own units in id order (Rule 7).
 - Selected units show a ring (shape cue, not colour only).
 - Click and box need no hold of more than the drag; a keyboard way exists for every selection.
+**When to Use**: Choosing which own units, or one building, the next order or the selection panel applies to.
 **When NOT to Use**: Not for ordering; selecting never changes game state (interface state only).
 
 ### Group order
@@ -64,6 +64,8 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 - Keyboard route: `order_at_center` (Enter) orders at the screen centre target (Rule 9).
 - Orders use exact picks, no click tolerance.
 - A pre-check runs before submit; a refusal shows the Refusal message pattern.
+**When to Use**: Sending the current selection to a ground tile, a resource node, a building or a workplace.
+**When NOT to Use**: Not with an empty selection (it does nothing), not on rivals' entities (those are inspected only), not while a text field or modal has the input.
 
 ### Placement ghost
 **Category**: Input / Overlay
@@ -72,6 +74,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Specification**:
 - Rotate with the rotate action; confirm with left click or Enter; cancel with Escape or right click.
 - Valid or invalid is shown by an icon (tick or cross) and text, not by tint alone.
+**When to Use**: Whenever the player chooses a building to construct from the build menu.
 **When NOT to Use**: Do not use for moving existing buildings (not in M1).
 
 ### Command feedback
@@ -79,36 +82,48 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Used In**: All orders
 **Description**: Every order shows what happened: accepted gives a marker on the target; refused gives a marker with a shape backup and a short reason (Selection & Commands Rule 14).
 **Specification**: Markers last long enough to see; no flashing; messages with actions stay at least 5 seconds or until dismissed.
+**When to Use**: After every order, accepted or refused.
+**When NOT to Use**: Not for the silent events listed in the HUD GDD (goods deposited, arrived, and so on); the world already shows those.
 
 ### Selection and danger overlays
 **Category**: Overlay
 **Used In**: World view
 **Description**: Rings, dashed rings, diamonds, plain rings, corner brackets and centre-dot rings each mean a different state, in addition to colour (Selection & Danger Overlays accessibility paragraph).
 **Specification**: Drawn batched (ADR-0009); thicker lines and a stronger edge as a later high-contrast setting.
+**When to Use**: To mark selection, hover, ranges, the placement ghost and danger in the world.
+**When NOT to Use**: Not for numbers or commands (those live in the HUD), and never with colour as the only cue.
 
 ### Time controls
 **Category**: Input
 **Used In**: HUD and keyboard
 **Description**: Pause and 1x, 2x, 3x speed; the pause reason (player, menu, focus, alert) is shown in a short word (Time Controls; HUD & Era Panel).
 **Specification**: Space toggles pause; number keys select speed; all remappable; pause is always available.
+**When to Use**: Any time the player wants to stop, slow or speed up the village.
+**When NOT to Use**: Never hide or disable it, even in a modal state; a modal pauses with its own reason instead.
 
 ### Panel over world
 **Category**: Modal / Navigation
 **Used In**: Every HUD panel and menu
 **Description**: Clicks and wheel over a panel are consumed by the panel. Modals take all keys and mouse and pause the game (Camera & Input Rule 13).
 **Specification**: Focus order is logical; Escape closes the topmost modal or panel; Godot dual focus behaviour (4.6) must be checked per screen.
+**When to Use**: Every HUD panel and every menu that sits above the world.
+**When NOT to Use**: Not for the always-visible bars, which never take focus away from the world unless `hud_focus` (F6) is pressed.
 
 ### Resource readout
 **Category**: Data display
 **Used In**: HUD
 **Description**: Icon, number and a text label for each resource; changes shown with an arrow and a sign, never by tint alone.
 **Specification**: Text at least 16 px at 1080p, contrast at least 4.5:1, scales 100 / 125 / 150 % (ADR-0014).
+**When to Use**: Any number the player reads between actions (stocks, population, era progress).
+**When NOT to Use**: Not for facts the world already shows (a stack at the store, a load on a back).
 
 ### Refusal message
 **Category**: Feedback
 **Used In**: Orders, placement, save and load
 **Description**: A short sentence with the reason (for example not enough wood, tile blocked), next to the cursor or in the alert log.
 **Specification**: Never auto-dismisses actionable text in under 5 seconds; recent messages can be reopened from an alert log.
+**When to Use**: When an order, a placement, a save or a load is refused, or when something needs the player's attention.
+**When NOT to Use**: Not for routine success (use a short information message or nothing); not as an alarm, no flashing and no sound-only alerts.
 
 ---
 
