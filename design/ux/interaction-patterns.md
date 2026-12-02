@@ -17,6 +17,8 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 
 ## Pattern Catalog
 
+This catalog indexes the game and HUD patterns. The standard controls have their own table (Standard Control Patterns) and share the states in the section on pattern states.
+
 | Pattern | Category | One line |
 |---|---|---|
 | Orbit camera | Navigation | Pan, rotate, tilt and zoom around a ground target, all from keys or mouse |
@@ -64,7 +66,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 ### Group order
 **Category**: Input
 **Used In**: World view
-**Description**: Right click on a target (ground, resource, building) orders the selection; a right press that moves is a map drag, not an order (Selection & Commands Core Rule 8; Camera & Input Rule 14).
+**Description**: Right click on a target (ground, resource, building) orders the selection; a right press that moves past `drag_px_scaled` is a map drag, not an order (Selection & Commands Core Rule 8; Camera & Input Rule 14).
 **Specification**:
 - Keyboard route: `order_at_center` (Enter) orders at the screen centre target (Rule 9).
 - Accessibility: every order has a keyboard route; the refusal and acceptance markers use shapes plus text (Command feedback).
@@ -79,7 +81,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 **Description**: Choosing a building in the HUD build menu enters placement mode: a ghost follows the tile under the cursor, snapped to the grid, with a valid or invalid mark and a reason line (Selection & Commands Rule 15; Selection & Danger Overlays).
 **Specification**:
 - Rotate with `placement_rotate` (R); confirm with left click or Enter (`order_at_center`); cancel with Escape or a right click. A right drag pans the map without leaving the mode (Selection & Commands Core Rule 15).
-- Valid or invalid is shown by an icon (tick or cross) and text, not by tint alone.
+- Accessibility: valid or invalid is shown by an icon (tick or cross) and text, not by tint alone.
 **When to Use**: Whenever the player chooses a building to construct from the build menu.
 **When NOT to Use**: Do not use for moving existing buildings (not in M1).
 
@@ -145,8 +147,8 @@ Controls used in Milestone 1 are specified in full here; controls needed only by
 
 | Control | M1 use | Specification | Accessibility | Status |
 |---|---|---|---|---|
-| Button | Time controls, Advance, Unassign, build entries, idle | Text or icon plus word; hit target at least 32 px at 100 % scale; disabled buttons stay visible and show the reason (for example "10 stone short") | Enter or Space activates when focused; never colour alone | Full |
-| Toggle | Panel buttons (era, build, help) | Shows open or closed by shape and word | Same keys as a button | Full |
+| Button | Time controls, Advance, Unassign, build entries, idle | Text or icon plus word; hit target at least 32 px at 100 % scale; disabled buttons stay visible and show the reason (for example "10 stone short") | Only Enter activates a focused HUD control (HUD GDD Core Rule 12); Space always stays `time_pause_toggle`; never colour alone | Full |
+| Toggle | Panel buttons (era, build, help) | Shows open or closed by shape and word | Same as a button: Enter only | Full |
 | List | Build menu, selection group list | One row per item, rows keep a stable order, disabled rows show the shortfall | Up and Down move focus once the list has focus; scrolls to the focused row | Full |
 | Progress bar | Resource fill, requirement percent, build progress | Fill follows its value over 150 to 250 ms, clamped at 100 %; always with the numbers | Numbers carry the meaning | Full |
 | Toast (message) | Message line | See Refusal message | See Refusal message | Full |
@@ -161,7 +163,7 @@ Controls used in Milestone 1 are specified in full here; controls needed only by
 **Category**: Feedback
 **Used In**: HUD counters, truncated messages, build entries, later terrain modifiers
 **Description**: A small text box with extra detail about the element under the pointer or holding keyboard focus.
-**Specification**: Appears after a short pointer delay (provisional 0.5 s) or at once on keyboard focus; stays while the element is hovered or focused; at most 2 lines; text scales with the interface scale (up to 24 px at 150 %) and the box stays inside the screen; Leaving the element hides it; Esc hides the tooltip first and does nothing else on that press (a second Esc follows the Panel over world rule).
+**Specification**: Appears after a short pointer delay (provisional 0.5 s) or at once on keyboard focus; stays while the element is hovered or focused; at most 2 lines; text scales with the interface scale (up to 24 px at 150 %) and the box stays inside the screen; Leaving the element, moving focus away, or closing its panel hides it. A tooltip never consumes Esc: Esc follows the Panel over world rule and the tooltip disappears with the focus or panel change.
 **Accessibility**: the same information is reachable by keyboard focus, never hover only; at least 4.5:1 contrast.
 **When to Use**: Full names, exact values behind shortened numbers, the full text of a message truncated at 90 characters.
 **When NOT to Use**: Never for information the player needs to act (put it in the panel or message line).
