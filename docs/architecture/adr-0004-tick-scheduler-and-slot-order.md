@@ -10,10 +10,10 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
-Several systems change state every tick and the order decides who wins contested goods and what is visible when. We decide on one tick procedure (increment, apply commands, then six ordered slots, then tick-end lifecycle) declared in a single data list, including the `jobs` slot that Villager Jobs requires and Simulation Core Rule 3 does not yet list. (Architecture document: ADR-A04.)
+Several systems change state every tick and the order decides who wins contested goods and what is visible when. We decide on one tick procedure (increment, apply commands, then six ordered slots, then tick-end lifecycle) declared in a single data list, including the `jobs` slot that Villager Jobs requires (Simulation Core Rule 3 lists it since the 2026-12-02 amendment). (Architecture document: ADR-A04.)
 
 ## Engine Compatibility
 
@@ -34,7 +34,7 @@ Several systems change state every tick and the order decides who wins contested
 | **Depends On** | ADR-0001, ADR-0002 |
 | **Enables** | ADR-0005, ADR-0015 later |
 | **Blocks** | Every slot-owning epic (movement, jobs, gathering, construction, workplaces, population) |
-| **Ordering Note** | Does not depend on the storage layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Requires a one-line amendment of `simulation-core.md` Core Rule 3 (Open Question OQ-2) |
+| **Ordering Note** | Does not depend on the storage layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). The amendment of `simulation-core.md` Core Rule 3 is done (it lists `jobs`) |
 
 ## Context
 
@@ -61,6 +61,7 @@ One tick, in this order:
 - The slot order is a constant array `TICK_SLOTS` in one file (`sim/core/slots.gd`); each system registers a `run(sim)` callable for its slot; nobody calls another system's slot.
 - New slots may only be appended after `population`, or inserted by an ADR amendment that lists every contested-goods and visibility rule affected.
 - Frame events are appended inside slots in tick order.
+- **Game start and replacement order (outside ticks):** content is loaded and validated; `build_map(seed)` runs synchronously and outside any tick; then the state is built (`new_game(seed)`, or the staged import on a load, ADR-0012 Decision 5 step 6); then Time Controls starts paused with the `player` reason and a zero accumulator. The map arrays are immutable, rebuilt from the seed, and never saved or hashed (architecture.md, Data Flow 4).
 
 ### Key Interfaces
 ```gdscript

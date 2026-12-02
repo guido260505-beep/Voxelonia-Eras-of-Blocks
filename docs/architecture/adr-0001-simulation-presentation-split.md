@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode, recommended option); owner approval pending (`/architecture-decision accept ADR-0001`).
+Claude (author, autonomous mode, recommended option); accepted by the owner on 2026-12-02.
 
 ## Summary
 The game must be a deterministic, testable, saveable simulation that also draws a voxel world at 60 fps. We decide that all game state and rules live in scene-free `sim/` code (`RefCounted`, typed arrays), all drawing and input live in `present/` code with nodes, and one autoload `frame_driver` is the only bridge. (Architecture document: ADR-A01.)
@@ -32,7 +32,7 @@ The game must be a deterministic, testable, saveable simulation that also draws 
 | Field | Value |
 |-------|-------|
 | **Depends On** | None |
-| **Enables** | ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008 |
+| **Enables** | every later ADR (the split is the base of all of them) |
 | **Blocks** | Every implementation epic |
 | **Ordering Note** | Write and accept first |
 

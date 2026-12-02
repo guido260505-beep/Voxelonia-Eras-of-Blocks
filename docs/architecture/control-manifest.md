@@ -3,8 +3,8 @@
 > **Engine**: Godot 4.7.2 (GDScript)
 > **Last Updated**: 2026-12-02
 > **Manifest Version**: 2026-12-02
-> **ADRs Covered**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0013, ADR-0014, ADR-0015, ADR-0016, ADR-0018
-> **ADRs Left Out (not Accepted)**: ADR-0003 entity and state storage (Proposed, spike done, waits for the owner), ADR-0010 voxel rendering strategy (Proposed, spike done, waits for the owner), ADR-0012 save format, IO and threading (Proposed, rename test done; waits for ADR-0003 and the owner), ADR-0017 performance envelope (Proposed, rows still to be measured on the Recommended tier). Rules from these four ADRs are NOT in this manifest; regenerate it when each is Accepted.
+> **ADRs Covered**: all 18 (ADR-0001 to ADR-0018, all Accepted)
+> **ADRs Left Out**: None
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` is the date this manifest was generated. Stories embed it when they are written, and `/story-readiness` compares a story's version with this one to find stories written against old rules. It always equals `Last Updated`.
@@ -85,9 +85,47 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Each GDD acceptance criterion maps to a test or an evidence file; the mapping lives in the story.** — source: ADR-0016
 - **Tests must not depend on real time, files outside a `user://` temp folder, or unfixed random seeds, each test is independent, and tests are named per the engine rule in `.claude/rules/test-standards.md`.** — source: ADR-0016
 
+**Entity and state storage (ADR-0003)**
+- **Callers use accessors only (`villager(id)`, `for_each_villager()`, field getters and setters through the module that owns the field); nobody indexes the storage directly. The interface is the contract, the storage is a detail.** — source: ADR-0003
+- **Default layout: per entity kind one `Array[Record]` of typed record classes extending `RefCounted`, kept in ascending id order (ids are appended in creation order), plus one `Dictionary` id to index rebuilt after removals at tick end (removals are batched there).** — source: ADR-0003
+- **Factions, buildings and nodes are record classes. Villagers are record classes too: the 2026-12-02 spike showed they meet the budget (1,000 villagers: 0.96 ms mean, 1.90 ms p99 against 4 ms), so struct-of-arrays is optional.** — source: ADR-0003
+- **Allowed later upgrade: the villager table may become struct-of-arrays (one `PackedInt32Array` per hot field such as `x`, `z`, `prev_x`, `prev_z`, `speed`, `job_kind`, `job_phase`, `timer`; dense slots; ids map to slots) only if a later measurement of the full tick fails the budget, and only behind the same accessors. Writes to packed arrays are per element in module code; no invariant lives in a property setter (4.7).** — source: ADR-0003
+- **Content ids are `StringName` at module boundaries; interned small ints inside hot tables only if a measurement shows `StringName` comparison is a cost (ADR-0007 owns the id representation).** — source: ADR-0003
+- **Export order for save and hash (ADR-0006 and ADR-0012 mirror it): scalar header (`seed`, `tick`, `rng_state`, `next_id`, `occupancy_version`), then factions, nodes, buildings, villagers, pending search records, command queue, each as a row count followed by its rows. Rows are in ascending id (queue: by tick, then arrival). Each villager row ends with its movement record: `dest` (tile index or -1), `path` (length then tiles), `result` (0 none, 1 arrived, 2 blocked, 3 unreachable); the job record fields (including `route_goal` and `requested_at`) come before it, in the order of the job record definition. `none` is -1 everywhere in the export.** — source: ADR-0003
+- **`route_goal` is one integer: a tile is its `tile_index` (`z * MAP_SIZE + x`), an entity id is `MAP_SIZE * MAP_SIZE + entity_id`, none is -1.** — source: ADR-0003
+- **`occupancy_version` is a non-negative integer in Simulation Core state, read through `occupancy_version()` and raised only through `bump_occupancy_version()` (adds exactly 1). The module that changes tile walkability or occupancy (placing or removing a building, depleting a node) calls it once per change (one placement is one change, whatever its footprint). It is saved and hashed.** — source: ADR-0003
+- **A `SearchRecord` is a `RefCounted` record of six integer fields `(villager, route_goal, class, requested_at, expansions_done, started_version)`, in one table in ascending villager id with a villager-to-index dictionary; at most one per villager. It is not an entity (no entity id, `next_id` untouched). Records are created, replaced and removed only through `search_record`, `search_record_ids`, `put_search_record` (replaces any record of that villager) and `remove_search_record`; a record is removed at once when its search ends or is cancelled and its scratch slot is freed at the same time (the tick-end removal rule is for entities only).** — source: ADR-0003
+- **Entity creation (`create_villager`) is visible from the next tick; `remove_entity` only marks, removal is applied at tick end. Never keep a record reference across a tick end (removal may invalidate indexes). Never reuse an id; `next_id` is saved and hashed.** — source: ADR-0003
+- **Do not store values the GDDs say are derived (activity, `population`, `housing`, `stack_level`, `prev_pos`).** — source: ADR-0003
+
+**Save format, IO and threading (ADR-0012)**
+- **A save is UTF-8 JSON `{ header: {format, generator_version, content_version, seed, tick, hash, autosave_seq?, saved_at, ...}, state: {...}, view?: {camera...} }`. `state` holds the scalars `seed`, `tick`, `rng_state`, `next_id`, `occupancy_version` in that order, then the arrays `factions`, `nodes`, `buildings`, `villagers`, `search_records`, `queue` (ADR-0003 export order). Each villager row carries its job record and its movement record (`dest`, `path`, `result`) last. Each `search_records` row is exactly the six integers of ADR-0003, one per villager at most, ascending by villager id. The file stores the same integer values as the hash stream (none is -1; `result` is 0 to 3). The search heap, scratch arrays and slot indices are never saved.** — source: ADR-0012
+- **Write the state with the same canonical writer as the hash (ADR-0006) so field order cannot differ.** — source: ADR-0012
+- **The header `hash` is a string of exactly 16 lowercase hexadecimal digits of the unsigned 64-bit value; parsing is strict (anything else is a damaged save). Any other integer that can exceed 2^53 is also stored as a string.** — source: ADR-0012
+- **JSON numbers are read as floats: every other number from the file goes through a checked int cast (finite, integral, inside the domain of its field), else the load is refused as damaged. Never round, mask or wrap silently; never `int(float)`.** — source: ADR-0012
+- **Slots are `user://saves/<name>.json` plus a kind (manual, quick, autosave). Autosave rotation uses `autosave_seq`, its high-water mark stored outside state in `user://saves/index.json`.** — source: ADR-0012
+- **Slot names (`resolve_slot_name(name) -> {ok, file_name, reason}`): 1 to 48 characters before normalisation; forbidden file characters become underscores; leading spaces and trailing dots and spaces are stripped; an empty result is refused; `Quick save` and `Autosave 1` to `Autosave 9` are reserved (case-insensitive); reserved Windows device names `CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9` are refused with or without an extension, in any case. Names are compared case-folded: two names that fold to the same filename are one slot and ask for the overwrite confirmation.** — source: ADR-0012
+- **Save path: the main thread exports the canonical dictionary and hash between ticks as a deep-copied detached snapshot. A `WorkerThreadPool` task then encodes the JSON; writes `<name>.json.tmp` in the same folder as the live file; flushes and closes it; re-reads it and verifies header and state hash; renames an existing live file to `<name>.json.bak`, replacing any older `.bak`; renames the temp file to live. If the second rename fails the `.bak` is renamed back to live; if that fails the complete `.bak` is kept and its recovery location is reported. The temp file is removed on any failure and the reason is reported.** — source: ADR-0012
+- **The `.bak` stays after a successful save as the previous version (shown as "previous version of [name]") until the next save of that slot; it is deleted only with the slot when the player deletes the save.** — source: ADR-0012
+- **Requests are serialised: manual and quick saves keep submission order and are never dropped; a redundant autosave is dropped while another autosave is running or queued or a manual or quick request is pending.** — source: ADR-0012
+- **Load path, stopping at the first failure: (1) read and parse; (2) format version; (3) required fields and types, unknown STATE fields refused, seed and tick; (4) every content id through `Content.has_id`, even at equal content versions; (5) generator version; (6) `build_map(seed)`; (7) state validity (every integer against its domain, ids, positions, jobs, movement records, and the search records and `occupancy_version`: existing villager, `class` 1 to 3, `requested_at` 0 to saved tick, `expansions_done` 0 to `MAP_SIZE * MAP_SIZE - 1`, `started_version` 0 to `occupancy_version`, valid `route_goal`, at most one per villager, a class-3 record agreeing with its job's `route_goal` and `requested_at`, a matching-version record whose replay ends at or before its `expansions_done`-th expansion refused, and at most `MAX_PARTIAL_SEARCHES` records with `expansions_done > 0`); (8) the hash recomputed from the loaded state equals the header's.** — source: ADR-0012
+- **At load, for every record with `started_version == occupancy_version` replay the first `expansions_done` expansions on the staged state (at most 4 x 63 ms = 252 ms, once). The commit replaces the active game and map on the main thread between frames; success clears events, equalises `prev_pos` to `curr_pos`, leaves the game paused with the `player` reason and resumes the services from the restored movement and search records; failure adds the `player` pause and keeps the old game.** — source: ADR-0012
+- **Dirty tracking clears only for successfully committed snapshots.** — source: ADR-0012
+- **Startup recovery (`recover_at_startup()`), run before the slot list is built: a leftover `.tmp` is removed; if the live file is missing and a `.bak` exists, the `.bak` is renamed to live; a surviving `.bak` next to a live file stays and is listed as the previous version. Atomicity and power-loss durability of rename are not proven and not claimed: the guarantee is the recovery path.** — source: ADR-0012
+- **`DirAccess.rename` over an existing file replaces it on Windows 11, NTFS, Godot 4.7.2 (measured). Other operating systems are untested: where rename refuses an existing target, amend ADR-0012 before release there.** — source: ADR-0012 (Engine Compatibility, Decision 7)
+- **The worker thread never touches `Sim`; only the detached dictionary crosses. The temp file lives in the same folder as the live save.** — source: ADR-0012
+- **`FileAccess.store_*` return `bool` since 4.4: check the result.** — source: ADR-0012 (Engine Compatibility)
+
+**Performance envelope (ADR-0017)**
+- **The envelope is per rendered frame at the 60 fps target (16.6 ms); its table is in Global Rules, Performance Budgets. Ticks run at 10 Hz times the speed, so at 60 fps a frame runs 0 or 1 tick at 1x and at 3x; the worst normal frame (1 tick + 6 + 1 + 1 = 12 ms) must stay at most 16.6 ms at both speeds. A frame with more than 1 tick is a catch-up frame after a hitch (at most `MAX_TICKS_PER_FRAME` 8 ticks, 8 x 4 + 8 = 40 ms), and the next frame must be back on the normal line.** — source: ADR-0017
+- **Each system's profiling story records mean and p99 on the Recommended tier (and, as a stress check, on the Minimum tier or the owner laptop). Run `/perf-profile` for each hot path before its story closes, and record machine description, build mode and numbers in `production/qa/evidence/`.** — source: ADR-0017
+- **Budgets are checked on the Recommended tier; the Minimum tier must reach 30 fps. The owner laptop (i5-1235U, integrated UHD, below Minimum) is a harsher stress case: a miss there is not by itself a failure. That a fit there implies a fit on the Recommended tier is sound for the GPU but not sourced for single-thread CPU speed, so the Recommended-tier numbers must come from a real machine of that class before Pre-Production exit. Players must be told it is unsupported.** — source: ADR-0017 (Decision rule 3, Hardware Tiers)
+- **A failed budget opens a performance bug and a decision (optimize, relax, or native extension) recorded in an ADR amendment.** — source: ADR-0017
+- **The route-search pool may be raised only together with a revised tick row (see Guardrails). Search throughput is an open item: the first gather-loop profile and an owner statement on acceptable wait times decide whether the pool is raised or trips share destinations.** — source: ADR-0017
+
 ### Forbidden Approaches
 
-- **Never put game logic or state on nodes (villagers and buildings as scenes with scripts)** — update order depends on the scene tree, hard to hash and save, needs a window to test — source: ADR-0001
+- **Never put game logic or state on nodes (villagers and buildings as scenes with scripts)** — update order depends on the scene tree, hard to hash and save, needs a window to test — source: ADR-0001, ADR-0003
 - **Never hold a node reference in `sim/`, and never emit a Godot `signal` as simulation truth** — signal order depends on connections, is not hashable and is fragile across ticks in one frame — source: ADR-0001, ADR-0005
 - **`sim/` must never reference `Node`, `SceneTree`, `Viewport`, `Input`, `Time`, `OS`, `DisplayServer`, `randf*`, `randi*`, `RandomNumberGenerator`, `PhysicsServer*`, `NavigationServer*`, `shuffle`, `pick_random`, or anything under `present/`** — source: ADR-0001, ADR-0002
 - **Never start the simulation in a GDExtension from day one** — premature; the split keeps the option open — source: ADR-0001
@@ -105,13 +143,28 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never drive ticks from `_physics_process`, and never pass the real `delta` as simulation time** — it couples the simulation to physics settings and contradicts Time Controls Rule 5 — source: ADR-0008
 - **Never run the simulation on a thread yet** — revisit only if the budget fails — source: ADR-0008
 - **Never use a custom GDScript test runner or rely on manual playtests only** — gdUnit4 is the project standard; determinism needs automated hashes — source: ADR-0016
+- **Never store entities as a Dictionary of Dictionaries (id to fields)** — slow, untyped, easy to typo fields, large memory per entity; too slow for 1,000 villagers — source: ADR-0003
+- **Never write `occupancy_version` or a search record except through the accessors; never put the search heap or scratch arrays into a record or into the state** — source: ADR-0003
+- **Never export, save or hash the search heap, the `g`, parent and open-flag scratch arrays or their generation stamps, `prev_pos`, events or map arrays** — a loaded game rebuilds the search state by replaying `expansions_done` expansions — source: ADR-0003
+- **Never save with Godot `ResourceSaver` or binary `var_to_bytes`** — opaque, version-fragile, hard to diff or validate; the GDD chooses readable canonical JSON with strict validation — source: ADR-0012
+- **Never save synchronously on the main thread** — frame hitches; violates the background-write rule — source: ADR-0012
+- **Never touch `Sim` from the worker thread, never accept a load without validating every id with `Content.has_id`, and never skip the hash recomputation check** — source: ADR-0012
+- **Never plan against one per-system budget in isolation** — the GDD figures alone do not sum and cannot be gate-checked; use the ADR-0017 envelope — source: ADR-0017
+- **Never relax the target to a fixed 30 fps for the Recommended tier** — it contradicts the 60 fps target of the GDDs (30 fps is only the Minimum tier target) — source: ADR-0017
 
 ### Performance Guardrails
 
 - **Ticks per frame**: at most `MAX_TICKS_PER_FRAME` = 8 (3x speed); the backlog is discarded beyond it — source: ADR-0008
 - **Command queue**: at most 4,096 queued commands — source: ADR-0005
-- **State hash and save export**: linear in state size; inside the 50 ms save snapshot budget with the export (provisional, ADR-0017 not yet Accepted) — source: ADR-0006
-- **Profiling tests** record mean and p99 and are advisory until ADR-0017 is Accepted; budgets are checked on the Recommended tier (ADR-0017 Hardware Tiers), the owner laptop is only a stress check — source: ADR-0016
+- **State hash and save export**: linear in state size; inside the 50 ms p99 save snapshot budget with the export — source: ADR-0006, ADR-0017
+- **Profiling tests** record mean and p99; budgets are checked on the Recommended tier (ADR-0017 Hardware Tiers), the owner laptop is only a stress check — source: ADR-0016, ADR-0017
+- **Simulation tick**: 4 ms per tick at 1x (gate: p99; the mean is lower) (includes route service and the A* share), checked at 1,000 villagers; the spike measured 0.96 ms mean and 1.90 ms p99 with record classes (movement only, toy loop; full tick still to measure) — source: ADR-0017, ADR-0003
+- **Simulation at 3x**: 30 ticks per second, so 0 or 1 tick per frame at 60 fps (worst frame 4 + 8 = 12 ms, the same pass line as 1x; mean 10 ms) and 1 tick per frame at 30 fps (12 ms of 33.3 ms) — source: ADR-0017
+- **Catch-up after a stall**: at most 8 ticks in a frame (8 x 4 + 8 = 40 ms, not held to 16.6 ms); backlog beyond 8 is discarded and the game slows rather than stutters; the next frame returns to the normal line — source: ADR-0017, ADR-0008
+- **Route search service**: 400 expansions per tick (about 1.5 ms at 3.85 microseconds per expansion, measured on the stress machine), not additive to the tick row; raising the pool (safe maximum 2,000, about 7.7 ms per tick, above the 4 ms row) needs a revised tick row — source: ADR-0017
+- **Save snapshot (export + hash)**: 50 ms p99 on the main thread, between ticks, once per save; the autosave schedule avoids busy frames — source: ADR-0017, ADR-0012
+- **Load replay**: at most 4 x 63 ms = 252 ms, once; one extra snapshot copy of memory during a save; JSON encode and file write are off the main thread — source: ADR-0012
+- **Not yet verified (ADR-0012)**: use of `FileAccess` and `JSON` from a `WorkerThreadPool` task, and the 50 ms p99 export plus hash at 1,000 villagers: verify before relying on them — source: ADR-0012 (Engine Compatibility)
 
 ---
 
@@ -137,7 +190,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 **Pathfinding (ADR-0015)**
 - **A* on integer arrays (`PackedInt32Array` for `g`, parent, open flag); Manhattan heuristic; entering cost from `move_cost_pct_from`; expansion order N, W, E, S; parent replaced only on strictly lower cost.** — source: ADR-0015
 - **The open list is a binary heap with the key `(f, h, tile_index)` packed into one integer.** — source: ADR-0015
-- **A single search expands at most 16,384 tiles, then returns `unreachable`. Searches are sliced: one service per tick in the `jobs` slot spends at most `ROUTE_BUDGET_EXPANSIONS` (400) expansions, counted in expansions never milliseconds, ordered by class (replan, command, automatic) then `(requested_at, villager_id)`; an unfinished search continues next tick, restarts from zero if `occupancy_version` changed, and is saved with `expansions_done` and `started_version`.** — source: ADR-0015
+- **A single search expands at most 16,384 tiles, then returns `unreachable`. Searches are sliced: one service per tick in the `jobs` slot spends at most `ROUTE_BUDGET_EXPANSIONS` (400, provisional, safe range 100 to 2,000) expansions, counted in expansions never milliseconds, ordered by class (replan, command, automatic) then `(requested_at, villager_id)`; an unfinished search continues next tick, restarts from zero if `occupancy_version` changed, and is saved with `expansions_done` and `started_version`.** — source: ADR-0015
 - **At most `MAX_PARTIAL_SEARCHES` (4, provisional, safe range 1 to 16) records may be partly done (`expansions_done > 0`) at once. A pool of that many scratch slots is allocated once; the service skips starting a new record while the pool is full and keeps spending the budget on partly done records in order; a slot is freed when its record ends or is cancelled; a restart on an `occupancy_version` change keeps the slot. A loaded state with more partly done records than the bound is refused.** — source: ADR-0015
 - **Multi-goal (stand-next-to) searches seed a goal set; own-tile and off-centre cases follow the GDD rules.** — source: ADR-0015
 - **Scratch arrays belong to the pool slots (not to records), are allocated once and cleared by a per-slot generation counter. Identical inputs must give identical paths on any machine; replan at most once per blocked step.** — source: ADR-0015
@@ -148,6 +201,18 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Rotation is quarter turns of the cube grid (width and depth swap for odd turns; anchor at the north-west tile). Variation is a pure function of entity id and model seed. Use palette indices, never hardcoded colours.** — source: ADR-0018
 - **Helper shape blocks (box, wall, roof, log, rock) are reused and parts are built once and shared.** — source: ADR-0018
 - **Units animate named parts with code transforms (walk-angle formula); no `AnimationPlayer` in M1.** — source: ADR-0018
+
+**Voxel rendering strategy (ADR-0010)** (rendering rules; the ADR's layer is Core)
+- **Ground is built once from `column_height` into static `ArrayMesh` chunks (initial 16 x 16 tiles; change the size only from profiling numbers), faces merged per column, only visible faces emitted, water as a separate surface, vertex colours from the terrain palette, one `StandardMaterial3D` with vertex colours enabled.** — source: ADR-0010
+- **Buildings: one merged `ArrayMesh` per (model id, rotation), cached and shared by `MeshInstance3D`s; construction progress reveals parts by the clip or part-visibility rule of the Rendering GDD.** — source: ADR-0010
+- **Resource nodes: one `MultiMesh` per node model; instance colour and variation derived from entity id.** — source: ADR-0010
+- **Units: `MultiMesh` per model with per-instance transform arrays is the recommended mode near 1,000 units and the one to build first for the full-size scene. One `MeshInstance3D` per body part sharing part meshes may be used below about 500 units where its simpler code helps. Both are animated by transforms from the walk-angle formula; the simulation contract does not change.** — source: ADR-0010
+- **Gate: if 1,000 units with real cube-grid parts miss 60 fps on the Recommended tier, add one merged mesh per unit "pose bucket".** — source: ADR-0010
+- **One shared 144-entry palette and a small fixed set of materials; no per-entity material instances. Ambient occlusion is baked into vertex colours at mesh build, scaled by `AO_BRIGHTNESS`.** — source: ADR-0010
+- **No distance LOD for models (GDD); culling by Godot's frustum culling only.** — source: ADR-0010
+- **`STEP_LENGTH`, `WALK_SPEED_MIN`, `BLEND_RATE`, `AO_BRIGHTNESS`, `TURN_RATE` come from the validated presentation settings file (ADR-0007).** — source: ADR-0010
+- **Interfaces: `build_ground(world)`, `model_for(content_id, rotation) -> ArrayMesh`, `update_frame(sim, alpha, presentation_speed)`, `build_draw_snapshot()`.** — source: ADR-0010
+- **Derive visual variation from entity id and model seed only (no stored presentation state); snap to `curr_pos` when displacement exceeds `MAX_STEP`.** — source: ADR-0010
 
 ### Forbidden Approaches
 
@@ -161,12 +226,18 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never allocate arrays per search or per record, never exceed `MAX_PARTIAL_SEARCHES` partly done searches, and never use flow fields or hierarchical pathfinding unless measurements demand it** — source: ADR-0015
 - **Never import 3D models (glTF from AI image-to-3D) or hand-authored `.vox` files for world models** — project art direction; code-first approach decided by the owner — source: ADR-0018
 - **Never keep nodes in model scripts** — they must run headless — source: ADR-0018
+- **Never use a `GridMap` or `VoxelTools` addon for the world** — dependency risk on 4.7 and it does not match the shared-palette and AO rules; own meshes are simple enough and under control — source: ADR-0010
+- **Never use GPU instancing with one instance per cube** — huge instance counts, no face culling — source: ADR-0010
+- **Never allocate meshes or materials per frame** — source: ADR-0010
 
 ### Performance Guardrails
 
 - **A* search**: at most 16,384 expansions per search; route service at most 400 expansions per tick (about 1.5 ms, measured on a stress machine below the Minimum tier), at most 4 partly done searches and about 3 MB of scratch arrays (4 slots); load-time replay at most about 0.25 s — source: ADR-0015
 - **Picking** runs only on input frames; the snapshot is built every frame — source: ADR-0011
 - **Models** are built once and cached — source: ADR-0018
+- **Units rendering**: both modes fit 16.6 ms at 1,000 units x 8 parts in the spike (stress machine, 8-box units, no AO, shadows or HUD). One `MeshInstance3D` per part took 12.05 ms mean at 720p and 14.70 ms at 1080p with p99 16.67 ms (no margin at 1080p). Still to verify with `/perf-profile` on the Recommended tier: draw calls, triangles, memory and frame time with real cube-grid parts, the whole-map ground and the simulation in the same frame; chunk size chosen from numbers — source: ADR-0010
+- **Presentation (render update, snapshot, picking, camera)**: 6 ms, measured with 1,000 units — source: ADR-0017
+- **Ground** is built once at game start; unit transforms are the only per-frame update, ground and buildings are static — source: ADR-0010
 
 ---
 
@@ -207,8 +278,9 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 
 ### Performance Guardrails
 
-- **Overlays**: under 1 ms for 1,000 selected units (provisional target) — source: ADR-0009
-- **HUD**: view models once per frame; the HUD frame-time ceiling is set by ADR-0017 (not yet Accepted) — source: ADR-0014
+- **Overlays**: under 1 ms for 1,000 selected units (provisional `OVERLAY_MS`) — source: ADR-0009, ADR-0017
+- **HUD**: view models once per frame; 1 ms per frame (new figure, still to be measured) — source: ADR-0014, ADR-0017
+- Rendering of ground, buildings, nodes and units (ADR-0010) is listed under the Core layer, the ADR's layer.
 
 ---
 
@@ -229,7 +301,24 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 
 ### Performance Budgets
 
-Not set in `project.yaml` or technical preferences. The Proposed envelope (ADR-0017: 16.6 ms per frame, 4 ms mean per tick, checked on the Recommended tier) is NOT yet binding. Binding limits are only those listed per layer above.
+`performance.*` is not set in `project.yaml` or technical preferences, so the budgets come from ADR-0017 (Accepted). Per rendered frame at the 60 fps target (16.6 ms). The ADR labels the envelope "provisional" in its Decision heading; its own explicit marks are noted per row. Budgets are checked on the Recommended tier; the owner laptop is a stress check below Minimum.
+
+| Part | Budget | Note | Source |
+|---|---|---|---|
+| Framerate | 60 fps, 16.6 ms per frame (Recommended); Minimum tier must reach 30 fps | full map, 1,000 villagers | ADR-0017 |
+| Simulation ticks at 1x | 4 ms per tick (gate: p99; the mean is lower) | 10 ticks per second: 0 or 1 tick per frame at 60 fps, worst frame 12 ms, mean 8.7 ms; includes route service and the A* share | ADR-0017 |
+| Simulation at 3x | 30 ticks per second: 0 or 1 tick per frame at 60 fps; worst frame 4 + 8 = 12 ms (same pass line as 1x), mean 10 ms | 1 tick per frame at 30 fps: 12 ms of 33.3 ms | ADR-0017, ADR-0008 |
+| Catch-up after a stall | at most 8 ticks: 8 x 4 + 8 = 40 ms for that frame | not held to 16.6 ms; the next frame is back on the normal line; backlog beyond 8 is discarded, the game slows rather than stutters | ADR-0017, ADR-0008 |
+| Route search service | 400 expansions per tick, about 1.5 ms | not additive; pool raise needs a revised tick row | ADR-0017, ADR-0015 |
+| Presentation (render update, snapshot, picking, camera) | 6 ms | a budget share, not a measurement (the spike measured units plus ground only) | ADR-0017 |
+| Overlays | 1 ms | provisional (`OVERLAY_MS`) | ADR-0017 |
+| HUD | 1 ms | new figure, to be measured | ADR-0017 |
+| Save snapshot (export + hash) | 50 ms p99, main thread, between ticks | once per save | ADR-0017 |
+| Sum at 1x | 4 + 6 + 1 + 1 = 12 ms, must stay under 16.6 ms | | ADR-0017 |
+
+Hardware tiers (owner decision 2026-12-02): Minimum = i5-7500 / Ryzen 5 1600, GTX 970 / RX 470, 8 GB, 30 fps, full map, 1,000 villagers. Recommended = i5-11400 / Ryzen 5 5600, RTX 3060 / RX 6600 XT, 16 GB, 60 fps, full map, 1,000 villagers. The owner laptop (i5-1235U, integrated UHD) is below Minimum: it should at least start there, and players must be told it is unsupported. — source: ADR-0017 (Hardware Tiers)
+
+Not yet measured (ADR-0017 Engine Compatibility): save snapshot, overlays, HUD, the integrated frame, the 3x case, memory. Each row is checked on the Recommended tier when its story closes. No memory ceiling or draw-call limit is set anywhere (NOT SOURCEABLE: `performance.draw_call_limit` and `performance.memory_ceiling_mb` are unset and no ADR states them).
 
 ### Approved Libraries / Addons
 - **gdUnit4** — approved for tests — source: ADR-0016 (installed in `addons/gdUnit4`)

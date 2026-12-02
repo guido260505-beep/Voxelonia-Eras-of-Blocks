@@ -1,6 +1,6 @@
 # Terrain, Biomes & Modifiers
 
-> **Status**: In Design
+> **Status**: Approved
 > **Author**: user + Claude (autonomous mode)
 > **Last Updated**: 2026-12-01
 > **Last Verified**: 2026-11-30

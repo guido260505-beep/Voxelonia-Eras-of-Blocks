@@ -1,7 +1,7 @@
 # ADR-0003: Entity and state storage
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -10,7 +10,7 @@ Proposed
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending. **Contains a measurement gate**: the storage layout is confirmed or replaced after the Pre-Production spike.
+Claude (author, autonomous mode); Accepted by the owner on 2026-12-02; measurement gate passed (spike 2026-12-02).
 
 ## Summary
 The simulation must hold 1,000 villagers, nodes, buildings and factions as plain, id-ordered, hashable data and still tick in about 4 ms. We decide that every entity kind is a table of records addressed by a monotonically increasing integer id, stored as typed `RefCounted` record classes in id-ordered arrays with an id-to-index lookup, and that the record layout is the chosen layout (the 2026-12-02 spike showed it meets the budget); struct-of-arrays stays an optional later upgrade behind the same query interface. The ADR also fixes where the sliced-search state (pending search records and `occupancy_version`) and the movement records live and in which order everything is exported. (Architecture document: ADR-A03.)
@@ -32,9 +32,9 @@ The simulation must hold 1,000 villagers, nodes, buildings and factions as plain
 | Field | Value |
 |-------|-------|
 | **Depends On** | ADR-0001, ADR-0002 |
-| **Enables** | ADR-0012 (state shape), Simulation Core, Villager Jobs and Pathfinding stories (ADR-0004, 0005 and 0006 do not depend on the layout; see their Ordering Notes) |
+| **Enables** | ADR-0006 (hash stream order), ADR-0012 (state shape), ADR-0015 (search record accessors), Simulation Core, Villager Jobs and Pathfinding stories |
 | **Blocks** | Simulation Core, Villager Jobs, Pathfinding epics |
-| **Ordering Note** | Accept after the spike numbers exist; the interface part can be accepted earlier |
+| **Ordering Note** | Accepted 2026-12-02 after the spike numbers existed |
 
 ## Context
 
@@ -156,4 +156,4 @@ Measured: 1,000 villagers tick in 0.96 ms mean / 1.90 ms p99 with record classes
 
 The spike loop is a toy movement loop (8 fields, straight-line steps), so the numbers are a lower bound for the full tick; the margin of about 4 times under the mean budget makes the layout decision safe. Decision 3 records the outcome: records meet the budget, struct-of-arrays is optional.
 
-Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). Status stays Proposed until the owner accepts.
+Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). Accepted by the owner on 2026-12-02.

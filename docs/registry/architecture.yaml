@@ -103,6 +103,30 @@ state_ownership:
 #     added: 2026-03-26
 #     revised: ""
 
+  - state: search_records
+    status: active
+    owner_system: pathfinding
+    adr: docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md
+    interface: "Table in Simulation Core state (ADR-0003 accessors search_record, put_search_record, remove_search_record); logic and the service serve_routes belong to Pathfinding and run in the jobs slot; saved and hashed after the villager table"
+    write_access: pathfinding-and-villager-jobs-through-accessors
+    referenced_by:
+      - docs/architecture/adr-0003-entity-and-state-storage.md
+      - docs/architecture/adr-0006-state-hash-and-hash32.md
+      - docs/architecture/adr-0012-save-format-io-and-threading.md
+    added: 2026-12-02
+    revised: ""
+  - state: occupancy_version
+    status: active
+    owner_system: sim_core
+    adr: docs/architecture/adr-0003-entity-and-state-storage.md
+    interface: "occupancy_version() read; bump_occupancy_version() adds exactly 1, called once per walkability or occupancy change by the building and node owners; saved and hashed after next_id"
+    write_access: occupancy-changing-owners-through-bump
+    referenced_by:
+      - docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md
+      - docs/architecture/adr-0006-state-hash-and-hash32.md
+      - docs/architecture/adr-0012-save-format-io-and-threading.md
+    added: 2026-12-02
+    revised: ""
 
 # ─── INTERFACE CONTRACTS ──────────────────────────────────────────────────────
 # How systems are required to communicate with each other.
@@ -198,9 +222,46 @@ performance_budgets:
     status: active
     budget_ms: 4.0
     adr: docs/architecture/adr-0003-entity-and-state-storage.md
-    notes: "Provisional (Simulation Core): mean and p99 per tick at 1,000 villagers; reference hardware not yet named (OQ-3); confirmed by the spike"
+    notes: "Provisional (Simulation Core): mean and p99 per tick at 1,000 villagers; checked on the Recommended tier (ADR-0017 Hardware Tiers; OQ-3 answered); spike on a stress machine: 0.96 ms mean, 1.90 ms p99 (toy loop)"
     referenced_by:
       - docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
+  - system: route_search_service
+    status: active
+    budget_ms: 1.54
+    adr: docs/architecture/adr-0015-pathfinding-implementation-and-budgets.md
+    notes: "400 expansions per tick x 3.85 microseconds; INSIDE the simulation_tick row, not additive; stress-machine measurement, checked on the Recommended tier (ADR-0017)"
+    referenced_by:
+      - docs/architecture/adr-0017-performance-envelope.md
+    added: 2026-12-02
+    revised: ""
+  - system: presentation
+    status: active
+    budget_ms: 6.0
+    adr: docs/architecture/adr-0017-performance-envelope.md
+    notes: "Budget share (render update, snapshot, picking, camera) with 1,000 units; not yet measured as a whole"
+    added: 2026-12-02
+    revised: ""
+  - system: overlays
+    status: active
+    budget_ms: 1.0
+    adr: docs/architecture/adr-0017-performance-envelope.md
+    notes: "Provisional OVERLAY_MS; not yet measured"
+    added: 2026-12-02
+    revised: ""
+  - system: hud
+    status: active
+    budget_ms: 1.0
+    adr: docs/architecture/adr-0017-performance-envelope.md
+    notes: "New figure; not yet measured"
+    added: 2026-12-02
+    revised: ""
+  - system: save_snapshot
+    status: active
+    budget_ms: 50.0
+    adr: docs/architecture/adr-0017-performance-envelope.md
+    notes: "p99, export plus hash on the main thread between ticks, once per save (not per frame); not yet measured"
     added: 2026-12-02
     revised: ""
 

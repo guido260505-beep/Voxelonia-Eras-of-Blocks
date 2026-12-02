@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02; the sliced-search amendment and Decision 5d were confirmed by the owner on 2026-12-02.
 
 ## Summary
 Pathfinding must be exact, deterministic and affordable for 1,000 villagers. We decide on a custom tile-array A* with a binary heap ordered by `(f, h, tile_index)`, a hard expansion cap of 16,384 per search, **time-sliced searches served from one per-tick pool of 400 expansions (about 1.5 ms in GDScript, measured on the owner laptop as a stress check) with at most 4 partly done searches at a time**, and no use of `NavigationServer`. (Architecture document: ADR-A15.)
@@ -31,10 +31,10 @@ Pathfinding must be exact, deterministic and affordable for 1,000 villagers. We 
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002, ADR-0004 |
+| **Depends On** | ADR-0002, ADR-0003, ADR-0004 |
 | **Enables** | Villager Jobs, Gathering, Construction movement |
 | **Blocks** | Pathfinding & Movement epic |
-| **Ordering Note** | Uses accessor interfaces, not the layout of ADR-0003 (dependency removed at acceptance, 2026-12-02). Amended 2026-12-02 after the spike: the 5 ms single-search figure and the 20,000-expansion route budget are replaced by the sliced search below (400 expansions per tick, PROVISIONAL until ADR-0017 is accepted); the algorithm, the 16,384 cap and the ordering rules do not depend on that outcome |
+| **Ordering Note** | Uses the accessor interfaces, record shape and export order of ADR-0003, not its storage layout (the dependency was removed at acceptance and restored on 2026-12-02 for the search record and `occupancy_version` accessors). Amended 2026-12-02 after the spike: the 5 ms single-search figure and the 20,000-expansion route budget are replaced by the sliced search below (400 expansions per tick, PROVISIONAL until measured on the Recommended tier (ADR-0017, Accepted)); the algorithm, the 16,384 cap and the ordering rules do not depend on that outcome |
 
 ## Context
 
@@ -65,7 +65,7 @@ Pathfinding Rules 1 to 11 define 4-neighbour A* over map walkability plus live o
     - When `occupancy_version` changes and a partly done record restarts (5b), it **keeps its slot**; the slot's arrays are cleared by a new generation.
     - A higher class may be served first (class order), so a partly done lower-class record can wait several ticks; it is never discarded for that, it resumes from its saved heap and arrays.
     - A state loaded from a save that holds more than `MAX_PARTIAL_SEARCHES` records with `expansions_done > 0` is refused (ADR-0012 Decision 5). Slot identity is not state: it is not saved or hashed and does not change any result.
-    - Bounds this gives: at most 4 sets of arrays in memory (each slot: `g`, parent, open-flag and generation-stamp arrays of 16,384 four-byte entries = 4 x 64 KB = 256 KB, plus a heap of 4 x 16,384 = 65,536 eight-byte entries = 512 KB, so 768 KB per slot and 3 MB for 4); load-time replay of at most 4 x 16,383 expansions, about 4 x 63 ms = 252 ms at 3.85 microseconds per expansion (a one-off cost at load, never per frame).
+    - Bounds this gives: at most 4 sets of arrays in memory (each slot: `g`, parent, open-flag and generation-stamp arrays of 16,384 four-byte entries = 4 x 64 KB = 256 KB, plus a heap of 4 x 16,384 = 65,536 eight-byte entries = 512 KB, so 768 KB per slot and 3 MB for 4); load-time replay of at most 4 x 16,383 expansions, about 4 x 63 ms = 252 ms at 3.85 microseconds per expansion, or about 300 ms at the 4.57 microseconds of the spike's worst case (65.7 ms for 14,377 expansions), a one-off cost at load, never per frame.
 6. **Scratch arrays belong to the pool slots of Decision 5d.** They are allocated once at start (never per search, never per record) and cleared by a per-slot generation counter, not by refilling. A search record does not own arrays; it holds a slot index while it is partly done.
 7. **No NavigationServer or `AStarGrid2D`** (its tie-breaking and costs would not match the GDD).
 
@@ -152,4 +152,4 @@ New code.
 
 Measured: about 1,300 expansions cost about 5 ms in GDScript; a worst-case 14,377-expansion search took 65.7 ms. The old budgets (one search up to 16,384 expansions, 20,000 per tick) were not achievable in GDScript. Owner decision 2026-12-02: sliced search (Decision 5 to 5c), 400 expansions per tick; the 16,384 per-search cap stays. The bound of 4 partly done searches (Decision 5d) answers the architecture review of the same day. GDDs amended and independently reviewed (production/gemini/runs/sliced-search-review-r1 to r3, APPROVED in round 3).
 
-Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). This ADR was Accepted before the spike; the amendment above was approved by the owner in chat on 2026-12-02. Decision 5d and the rewrite of Decision 6 are later amendments that wait for the owner's confirmation.
+Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). This ADR was Accepted before the spike; the amendment above was approved by the owner in chat on 2026-12-02. Decision 5d (MAX_PARTIAL_SEARCHES = 4) and the rewrite of Decision 6 were confirmed by the owner in chat on 2026-12-02.

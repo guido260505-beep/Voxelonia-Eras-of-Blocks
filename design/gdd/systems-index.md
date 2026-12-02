@@ -197,7 +197,7 @@ Minimap is a Vertical Slice presentation system, scheduled after Camera & Input 
 | System | Risk Type | Risk Description | Mitigation |
 |--------|-----------|-----------------|------------|
 | Simulation Core | Technical | Port a deterministic 10 Hz sim from TypeScript to GDScript without losing its guarantees (seeded RNG, integer positions, ID-ordered iteration) | Port and test it against the web sim's results early; keep it free of scene nodes |
-| Voxel Rendering & Models | Technical | Per-part unit meshes (8-19 draw calls each) will not reach about 1000 units at 60 fps | Profile (`/perf-profile`); move to about one draw call per unit or shared batches |
+| Voxel Rendering & Models | Technical | Per-part unit meshes (8-19 draw calls each) will not reach about 1000 units at 60 fps (Recommended tier; 30 fps on Minimum, ADR-0017) | Profile (`/perf-profile`); move to about one draw call per unit or shared batches |
 | Transport & Automation | Design | The hook of the game (hand-carried goods turning into belts) is unproven | Prototype one hand-to-cart step early |
 | Rival Village AI | Design | Utility-score AI must feel alive without an LLM | Prototype a minimal rival in the Vertical Slice |
 | Co-op Networking | Scope | Network co-op is the hardest feature for a first game | Keep single-player first; rely on determinism and the shared command API |

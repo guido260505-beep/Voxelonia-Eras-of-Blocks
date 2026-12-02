@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Mouse, keyboard and HUD must share input without conflicts and with rebinding. We decide on named `InputMap` actions grouped by context, a fixed priority (modal or text, HUD, camera/world selection), focus-loss clearing, and identification of events by type (never device id 0), tested with both mouse focus and keyboard focus. (Architecture document: ADR-A13.)
@@ -105,7 +105,7 @@ func consume_right_drag() -> bool
 |------------|-------------|--------------------------|
 | camera-input.md | Core Rules 11 to 14 | Decisions 1 to 5 |
 | time-controls.md | Core Rule 4: shared actions for HUD and keyboard | Action table |
-| hud-era-panel.md | Core Rule 8, 12: key reminders, `hud_focus` | Decisions 1, 2 |
+| hud-era-panel.md | Core Rule 10, 12: key reminders, `hud_focus` | Decisions 1, 2 |
 | selection-commands.md | Core Rules 17, 18: real-time input, `CLICK_RADIUS_PX`, `DRAG_PX` | Decision 5 |
 
 ## Performance Implications

@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 The GDDs are full of testable acceptance criteria that need a deterministic harness. We decide on gdUnit4 run headless, small fixture databases injected through the real validation path, a fake clock, golden hashes, a replay test for every slot (equal hashes across frame batching, speed and save/load), a `sim/` dependency test, and retained screenshots for visual and UI stories. (Architecture document: ADR-A16.)
@@ -58,7 +58,7 @@ Coding standards require tests first for gameplay systems, deterministic tests, 
 6. **Replay test** for every slot: run N ticks in different frame batches, at different speeds and with save/load in the middle; hashes must be equal at equal ticks.
 7. **Dependency test:** scan `sim/` for forbidden identifiers (ADR-0001, ADR-0002).
 8. **Coverage rule:** each GDD acceptance criterion maps to a test or an evidence file; the mapping lives in the story.
-9. **Profiling tests** record mean and p99 and are advisory until ADR-0017 is Accepted; budgets are checked on its Recommended tier.
+9. **Profiling tests** record mean and p99 and are advisory until the first profile on the Recommended tier of ADR-0017 (Accepted) exists; budgets are checked there.
 
 ### Key Interfaces
 Test helpers in `tests/helpers/` (`make_sim(fixture)`, `run_ticks(sim, n)`, `assert_same_hash(a, b)`).

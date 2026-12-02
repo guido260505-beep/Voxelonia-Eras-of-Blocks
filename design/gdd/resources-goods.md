@@ -1,6 +1,6 @@
 # Resources & Goods
 
-> **Status**: Designed
+> **Status**: Approved
 > **Author**: project owner + Claude
 > **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-30

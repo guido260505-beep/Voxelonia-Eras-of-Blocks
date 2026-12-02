@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Selection rings, building outlines, order markers, placement ghosts and danger outlines must draw in the 3D world without per-unit cost growth and with explicit stroke widths. We decide on batched passes: one `MultiMesh` (or one rebuilt `ArrayMesh`) per overlay kind in a dedicated overlay layer, opaque strokes with shape cues, no `CanvasItem` lines for world-anchored shapes. (Architecture document: ADR-A09.)
@@ -118,6 +118,7 @@ New code.
 **Rollback plan**: Switch the stroke builder to another batching without changing the interface.
 
 ## Validation Criteria
+- Measured gate (the spike did not measure overlays): rebuilding the ring strip with 1,000 selected moving units must cost at most `OVERLAY_MS` 1 ms on the Recommended tier; if it does not, switch the rings to an instanced ring (MultiMesh) as ADR-0010 did for units.
 - Overlay timing test with 1,000 selected units; contrast and screenshot evidence.
 
 ## Related

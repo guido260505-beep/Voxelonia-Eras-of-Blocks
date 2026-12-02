@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Buildings, units, resources and nodes are built from voxel shape code in Godot, with no imported 3D models. We decide that each model is a GDScript shape function over a cube grid registered by content id, producing a cube list that the renderer meshes, with shared shape blocks, deterministic variation from entity id, and a placeholder model for missing entries outside tests. (Architecture document: ADR-A18.)

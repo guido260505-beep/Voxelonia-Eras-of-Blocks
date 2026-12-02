@@ -1,0 +1,24 @@
+{
+ "id": "gdd-recheck-r8",
+ "type": "doc-review",
+ "instruction": "ROUND 8, final GDD/architecture consistency check before a fresh architecture-review. Since the last APPROVED round these changed: all 18 ADRs are Accepted (ADR-0003, 0010, 0012, 0017 accepted by the owner today; ADR-0015 Decision 5d confirmed by the owner); docs/architecture/requirements-traceability.md counts (expected 150 covered, 92 partial, 6 gaps = 248; verify by counting rows, and that no row says Proposed); docs/architecture/architecture.md and docs/registry/architecture.yaml statuses; tr-registry.yaml entries added for occupancy_version, search records and envelope rows (ids unique, none renumbered); design/gdd/construction.md Rule 13 and AC 18, gathering-carrying.md node-depleted edge case and AC 20, simulation-core.md removal edge case and AC 41 (bump_occupancy_version obligation: exactly one bump per walkability/occupancy change; check these agree with design/gdd/pathfinding-movement.md Core Rule 13 and ADR-0003 Decisions 6 to 8); GDD header statuses agree with design/gdd/systems-index.md (content-database.md is deliberately still 'Designed, re-review pending'); save-load.md AC 15 points to the Recommended tier of ADR-0017. Also grep docs/ and design/ for any remaining text that calls ADR-0003, 0010, 0012 or 0017 Proposed, or the owner laptop the reference machine, or shows the old 20,000 / 5 ms / synchronous rules as current. Blocking = contradiction, wrong number, wrong status, stale rule shown as current. Advisory otherwise; do not inflate. Quote lines with file and section.",
+ "read": [
+  "docs/architecture/",
+  "docs/registry/",
+  "design/gdd/",
+  "production/qa/evidence/perf-spike-m1-2026-12-02.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/gdd-recheck-r8/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/gdd-recheck-r8/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/gdd-recheck-r8/review.md"
+  }
+ ]
+}

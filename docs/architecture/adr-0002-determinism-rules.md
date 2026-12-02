@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Same seed and same commands must give identical state on every machine and every frame batching. We decide on integer-only state, one saved `mulberry32` generator with explicit 32-bit masking, ascending-id iteration, and explicit ordering for every dictionary walk, enforced by lint-style tests. (Architecture document: ADR-A02.)

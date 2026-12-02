@@ -1,8 +1,8 @@
 # Simulation Core
 
-> **Status**: Designed (revised 2026-11-30 for mountains, biomes and terrain modifiers; needs a re-review)
+> **Status**: Approved
 > **Author**: project owner + Claude
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-02 (sliced-search state, command latency and AC 26 amended; reviews APPROVED 2026-11-29 and 2026-11-30)
 > **Last Verified**: 2026-11-29
 > **Implements Pillar**: Direct control, then delegation; Physical logistics; Slow progression
 
@@ -158,7 +158,7 @@ The **render interpolation** formula is defined as:
 - **If the speed changes**: it takes effect from the next frame; there are no partial ticks.
 - **If two systems draw random numbers in the same tick**: they draw in the declared system order, so the sequence is the same every run. Adding or reordering a system changes every later random result, which makes old saves load correctly but continue differently.
 - **If an entity is created during a tick**: it gets the next id, is placed in id order, has `prev_pos = curr_pos`, and is first updated on the next tick, so the result does not depend on which system created it.
-- **If an entity is removed during a tick**: it is removed at the end of that tick, after all systems have run. Ids are never reused.
+- **If an entity is removed during a tick**: it is removed at the end of that tick, after all systems have run. Ids are never reused. Removing a resource node or a building changes occupancy, so the removal calls `bump_occupancy_version()` once per removed node or building (ADR-0003 Decision 7), because a pending route search restarts when `occupancy_version` changes (Pathfinding & Movement Core Rule 13).
 - **If a save has an unknown or newer version**: the load is refused with a clear message and the current game is kept; the core never guesses.
 - **If a loaded state is invalid** (ids out of order, a negative position or stock, a stored hash that does not match): the load is refused and the current game is kept.
 - **If any load is refused** (unknown version, invalid state, hash mismatch, changed map generator): the previous state is kept, a clear message is shown, and the game is **Paused** at the previous state's tick, even if it was Running when the load started. If there was no previous state (the state was No game), it stays No game and no tick can run.
@@ -265,7 +265,7 @@ Type: **A** = automated test (gdUnit4), **R** = review or profiling, **N** = pro
 | 18 | GIVEN an entity created during tick 10, WHEN tick 10 finishes, THEN it has not been updated; its first update is on tick 11. | A |
 | 19 | GIVEN Time Controls driven by a fake clock (no real time), WHEN one second passes at 3x as 60 frames of 1/60 s, THEN exactly 30 ticks ran and the state hash equals that of a 1x game run for the same 30 ticks. This criterion moves to the Time Controls GDD when it is written. | A |
 | 20 | GIVEN a game saved at tick 500 and loaded, WHEN 100 more ticks run, THEN its hash equals that of an uninterrupted game at tick 600 (the hash covers current positions only, so the missing previous positions do not matter). | A |
-| 21 | GIVEN a game with the Milestone 1 content, and 1,000 villagers, WHEN 1,000 ticks are timed headless, THEN the 99th-percentile cost of one tick is at most 4 ms (provisional ceiling, so that a 3x game keeps about 12 ms of each 60 fps frame free) and the mean and p99 are written to the profiling report; the ceiling is revisited with `/perf-profile` once real numbers exist. | R |
+| 21 | GIVEN a game with the Milestone 1 content, and 1,000 villagers, WHEN 1,000 ticks are timed headless, THEN the 99th-percentile cost of one tick is at most 4 ms (provisional ceiling, so that a 3x game keeps about 12 ms of each 60 fps frame free, checked on the Recommended tier of ADR-0017 Hardware Tiers; the owner laptop is only a stress check below Minimum) and the mean and p99 are written to the profiling report; the ceiling is revisited with `/perf-profile` once real numbers exist. | R |
 | 22 | GIVEN no game exists, WHEN a new game is created, THEN it is Paused at tick 0 and no tick runs until Time Controls steps one; GIVEN a Running game, WHEN a save is loaded, THEN the game is Paused at the saved tick. | A |
 | 23 | GIVEN a cleared events buffer and one tick in which a command is applied, a command is rejected and an entity is created, WHEN that tick ends, THEN the events list holds exactly those three entries, each carrying that tick's number; WHEN the buffer is cleared and the next tick runs with none of them, THEN the list is empty; reading the list leaves the state hash unchanged and the written-out state contains no events. | A |
 | 24 | GIVEN an entity removed during tick 10, WHEN tick 10 runs, THEN it is still present while the systems run and gone when the tick ends; WHEN a new entity is created later, THEN its id is greater than every earlier id, including the removed one. | A |
@@ -285,6 +285,7 @@ Type: **A** = automated test (gdUnit4), **R** = review or profiling, **N** = pro
 | 38 | GIVEN a map with deep water, a peak tile and the map edge, WHEN a move command targets a deep-water tile, a peak tile and a tile outside the map, and its tick runs (and the pre-check is run for the same command), THEN each is rejected with the reason "not walkable" and the world hash equals that of an identical game without the command; a move to a walkable tile is not rejected for this reason. | A |
 | 39 | GIVEN a map with a river, its ford and peaks, WHEN villagers are ordered across the ford and over hills for 2,000 ticks, THEN after every tick the tile of every unit (floor of its position) is walkable (`is_walkable`), and no unit moves 256 or more sub-tile units in one tick. | N |
 | 40 | GIVEN a save made with generator version V and a build whose generator version is not V, WHEN it is loaded, THEN the load is refused with a message, the current game's hash is unchanged and the game is Paused (or still No game if there was none). The check itself is Save/Load's (provisional until its GDD decides; World & Map Generation, Core Rule 12). | A |
+| 41 | GIVEN a game with `occupancy_version` v, WHEN a resource node or a building is removed at the end of a tick, THEN `occupancy_version` is v + 1 for each such removal (v + 2 for two) and is part of the state hash; WHEN a tick removes nothing that changes occupancy, THEN it is unchanged. | A |
 
 Coverage: criteria 1-10 cover core rules 1-10 and 23 and 32 cover rule 11, 11-14 cover the four formulas, 15-18 and 24-25 cover edge cases that could ship broken, 19-20 check interaction with Time Controls and Save/Load, 22 and 27 cover States and Transitions, 26 covers the Game Feel latency, 28-29 and 33 cover command rejection (Core Rule 4), 30 covers the derived previous position (Core Rule 10) and 31 the `max` precondition of the generator. 34 and 36 cover Core Rule 13 (movement by effective speed and its determinism), 35 and 37 cover Core Rule 12 (the map and terrain data are not state), 38 covers the move-command rejection of Core Rule 12 and 39 the guarantee of Core Rule 13 that movement never enters a non-walkable tile; 40 covers the generator-version edge case. Criteria 34, 36 and 39 are type N until Pathfinding & Movement exists. "No other system keeps game state outside the core" is not testable on its own; it is checked in `/architecture-review`.
 

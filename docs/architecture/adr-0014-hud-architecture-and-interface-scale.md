@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 The HUD must show state and events without owning gameplay and must scale for readability. We decide on a `Control` tree driven by pure view-model objects built each frame from queries, one canonical `interface_scale` (100, 125, 150 percent) stored in settings, an explicit stretch policy (not the 4.7 new-project default), and a message queue in real time. (Architecture document: ADR-A14.)

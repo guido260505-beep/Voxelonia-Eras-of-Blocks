@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 All outside changes (player, rival AI, later network) must enter one way, and presentation must learn what happened without breaking determinism. We decide on a timestamped command queue with a read-only pre-check plus apply-time validation, and a per-frame, tick-stamped event buffer that is not saved or hashed; Godot signals never carry simulation truth. (Architecture document: ADR-A05.)
@@ -110,7 +110,7 @@ var frame_events: Array[Dictionary]             # read-only for consumers
 | selection-commands.md | Rule 11, 14: catalog and feedback routing | Catalog, events, reason strings |
 | era-progression.md | Rule 5: `advance_era` through the normal path | Catalog entry |
 | hud-era-panel.md | Rule 1, 11: events read once per frame; message catalog | Event schema table |
-| pathfinding-movement.md | Rule 10: refusal order | Reason strings registered |
+| pathfinding-movement.md | Rule 10: immediate refusal order `target gone`, `not owner`, `not walkable`, `blocked`; `unreachable` is not a command rejection, it arrives as the movement record `result` when the sliced search ends (ADR-0015) | Reason strings registered |
 
 ## Performance Implications
 - **CPU**: Negligible; queue length is small.

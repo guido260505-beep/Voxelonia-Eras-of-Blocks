@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Clicking, box selection and overlays must agree exactly with what is drawn, without engine physics. We decide on our own ray traversal over the ground columns and filled voxel cubes, driven by a per-frame immutable `DrawSnapshot` produced by the renderer and read by camera picking, selection and overlays. (Architecture document: ADR-A11.)

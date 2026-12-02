@@ -1,0 +1,24 @@
+{
+ "id": "arch-recheck-r9",
+ "type": "doc-review",
+ "instruction": "ROUND 9. A fresh architecture review (docs/architecture/architecture-review-2026-12-02-r4.md) found 2 blocking issues, now fixed: B1 the 3x frame arithmetic in ADR-0017 and the control manifest (tick is 10 Hz at 1x, 30 ticks/s at 3x = 0.5 tick per frame at 60 fps; one tick plus presentation 6 ms, overlays 1 ms, HUD 1 ms with a 4 ms tick gives a worst frame of 12 ms; stall catch-up of at most 8 ticks = 8 x 4 + 8 = 40 ms for that frame only; check ADR-0008 agrees on 10 Hz and MAX_TICKS_PER_FRAME 8); B2 the hardware wording in design/art/art-bible.md, design/gdd/voxel-rendering-models.md (Rule 14, AC 17, AC 34), content-database.md AC 22, simulation-core.md AC 21, selection-danger-overlays.md AC 10 and systems-index.md (Minimum 30 fps, Recommended 60 fps, owner laptop = unsupported stress check below Minimum). Verify both are fixed and recompute every number in the ADR-0017 pass lines. Also verify the registry/matrix: docs/architecture/tr-registry.yaml now should have 251 TRs, matrix 152 covered, 94 partial, 5 gaps (count rows; ids unique; TR-simulation-core-009 closed by ADR-0004 must really be covered by ADR-0004's Decision; the 3 new TRs and the 2 regraded rows are justified). Then grep docs/ design/ for leftover 'integrated GPU, 60 fps', '3 ticks per frame', 'reference machine' (as the owner laptop) or 'minimum-spec' shown as current. Blocking = contradiction, wrong number, stale rule shown as current, unjustified coverage claim. Advisory otherwise; do not inflate. Quote lines with file and section.",
+ "read": [
+  "docs/architecture/",
+  "docs/registry/",
+  "design/gdd/",
+  "production/qa/evidence/perf-spike-m1-2026-12-02.md"
+ ],
+ "deliverables": [
+  "production/gemini/runs/arch-recheck-r9/review.md"
+ ],
+ "write": [
+  "production/gemini/runs/arch-recheck-r9/scratch/"
+ ],
+ "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+ "checks": [
+  {
+   "type": "exists",
+   "path": "production/gemini/runs/arch-recheck-r9/review.md"
+  }
+ ]
+}

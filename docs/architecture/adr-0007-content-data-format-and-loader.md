@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Costs, rates, eras, buildings, terrain and map parameters must be data, validated all at once at load. We decide on one JSON file per definition table under `data/content/`, parsed with Godot's `JSON`, validated atomically with the GDD checks (V1 to V13, W1 to W17), held immutable, with `StringName` ids at the boundary. (Architecture document: ADR-A07.)

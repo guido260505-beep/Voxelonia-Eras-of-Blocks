@@ -132,6 +132,13 @@ requirements:
   created: 2026-12-02
   revised: ""
   status: active
+- id: TR-simulation-core-014
+  system: simulation-core
+  gdd: design/gdd/simulation-core.md
+  requirement: "At tick end, removing a resource node or a building shall raise `occupancy_version` by 1 per removal, and a tick that removes nothing that changes occupancy shall leave it unchanged; the value is part of the state hash."
+  created: 2026-12-02
+  revised: ""
+  status: active
 - id: TR-content-database-001
   system: content-database
   gdd: design/gdd/content-database.md
@@ -1189,6 +1196,13 @@ requirements:
   created: 2026-12-02
   revised: ""
   status: active
+- id: TR-gathering-carrying-013
+  system: gathering-carrying
+  gdd: design/gdd/gathering-carrying.md
+  requirement: "A resource node removed at the end of a tick shall call `bump_occupancy_version()` once per removed node, so a pending partly done search restarts on the new occupancy."
+  created: 2026-12-02
+  revised: ""
+  status: active
 - id: TR-storage-stockpiles-001
   system: storage-stockpiles
   gdd: design/gdd/storage-stockpiles.md
@@ -1354,6 +1368,13 @@ requirements:
   system: construction
   gdd: design/gdd/construction.md
   requirement: "Fake-map tests shall verify atomic placement refusal, first-work timing and multi-builder completion order with content-owned build tuning; GAP: no independent construction-slot millisecond budget is specified."
+  created: 2026-12-02
+  revised: ""
+  status: active
+- id: TR-construction-013
+  system: construction
+  gdd: design/gdd/construction.md
+  requirement: "Construction shall call `bump_occupancy_version()` once per building placement and once per building removal (one placement is one change whatever its footprint) and a refused placement shall change neither `occupancy_version` nor the world hash."
   created: 2026-12-02
   revised: ""
   status: active

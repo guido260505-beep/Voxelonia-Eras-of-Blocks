@@ -7,7 +7,7 @@
 - Mode: autonomous, standard workflow, balanced density (decisions below were picked by the recommended option and logged in `production/session-state/active.md`; the owner may reopen any of them through the matching ADR)
 - GDDs Covered: all 20 approved MVP GDDs (simulation-core, content-database, voxel-rendering-models, resources-goods, terrain-biomes-modifiers, world-map-generation, pathfinding-movement, camera-input, time-controls, save-load, selection-commands, villager-jobs, gathering-carrying, storage-stockpiles, construction, housing-population, workplaces-workers, era-progression, hud-era-panel, selection-danger-overlays). Cross-GDD verdict at the time of writing: CONCERNS, 0 blocking (`design/gdd/gdd-cross-review-2026-12-02.md`).
 - Technical Requirements Baseline: 240 requirements, all provisional (`docs/architecture/tr-baseline-provisional.md`, extracted by Codex and spot-checked by Claude). `/architecture-review` turns them into permanent TR-IDs in `tr-registry.yaml`.
-- ADRs Referenced: ADR-0001 to ADR-0018 written 2026-12-02 (status Proposed; ADR-A0N in this document = ADR-000N, same numbering for A09 to A18: ADR-0009 to ADR-0018); ADR-0009 to ADR-0018 written the same day. Accepted by the owner (2026-12-02): 0001, 0002, 0004 to 0009, 0011, 0013 to 0016, 0018. Still Proposed: 0003, 0010, 0017 (need the performance spike), 0012 (needs the rename test).
+- ADRs Referenced: ADR-0001 to ADR-0018 written 2026-12-02 (all 18 Accepted by the owner on 2026-12-02; ADR-A0N in this document = ADR-000N, same numbering for A09 to A18: ADR-0009 to ADR-0018); ADR-0009 to ADR-0018 written the same day. Accepted by the owner (2026-12-02): 0001, 0002, 0004 to 0009, 0011, 0013 to 0016, 0018, then 0003, 0010, 0012 and 0017 after the performance and save spikes. Nothing is Proposed.
 - TD-ARCHITECTURE: 2026-12-02 — skipped — lean mode
 - LP-FEASIBILITY: 2026-12-02 — skipped — lean mode
 
@@ -108,7 +108,7 @@ Every module is one folder under `src/` and one class family. "Owns" means sole 
 
 | Module | Owns | Exposes | Consumes | Engine APIs |
 |---|---|---|---|---|
-| **sim_core** (`src/sim/core/`) | The whole plain-data state (seed, tick, generator state, `next_entity_id`, factions, villagers, nodes, buildings, command queue); the tick loop; command application; the id-ordered entity tables; `mulberry32`; state hash and world hash; frame event buffer (`clear_events`); `prev_pos` copy; entity create/remove lifecycle | `submit(command)` with pre-checks, `tick()` (single tick entry), `export_state()`/`import_state()`, `hash()`/`world_hash()`, read-only state queries, `frame_events` | content (read), world (immutable map), slot callbacks from each system | none (RefCounted, typed arrays) |
+| **sim_core** (`src/sim/core/`) | The whole plain-data state (seed, tick, generator state, `next_id`, `occupancy_version`, factions, villagers with their movement records, nodes, buildings, the pending search-record table (logic belongs to pathfinding, ADR-0003 Decision 8), command queue); the tick loop; command application; the id-ordered entity tables; `mulberry32`; state hash and world hash; frame event buffer (`clear_events`); `prev_pos` copy; entity create/remove lifecycle | `submit(command)` with pre-checks, `tick()` (single tick entry), `export_state()`/`import_state()`, `hash()`/`world_hash()`, read-only state queries, `frame_events` | content (read), world (immutable map), slot callbacks from each system | none (RefCounted, typed arrays) |
 | **content** (`src/sim/content/`, data in `data/content/`) | The twelve immutable definition tables, `content_version`, load-time validation V1 to V13 and W1 to W17 | `entry(table, id)`, `table(name)`, `tuning(name)`, `era(id)`, `unlock(...)`, `has_id(table, id)`, `content_version()` | files only | `FileAccess`, `JSON` |
 | **save_load** (`src/sim/save/`) | Save slots in `user://saves/`, header and `STATE` format, validation order, `.bak` rotation, `autosave_seq` and high-water mark (outside simulation state), dirty tracking | `save(slot)`, `load(slot)`, `list_slots()`, `quick_save/quick_load`, events `save ok/failed` to HUD | sim_core export/import, content `content_version`/`has_id`, world `generator_version()` | `FileAccess`, `DirAccess`, `WorkerThreadPool`, `JSON` |
 | **time_controls** (`src/frame/time/`) | Speed (1x/2x/3x), pause reason set, micro-tick accumulator, `alpha`, presentation speed multiplier (0 while paused) | `time_pause_toggle`, `time_speed_1/2/3` actions, `alpha`, `presentation_speed`, `advance(frame_dt_usec)` | sim_core `tick()` and `clear_events` | `Node._process`, `Time.get_ticks_usec()` |
@@ -130,7 +130,7 @@ Every module is one folder under `src/` and one class family. "Owns" means sole 
 |---|---|---|---|---|
 | **commands** (`sim/commands/`) | The command catalog (`move`, `gather`, `place_building`, `build`, `assign`, `unassign`, `advance_era`) and the dispatch to effect owners | `validate(cmd)`, `apply(cmd)` hooked into sim_core step (b) | each effect owner | none |
 | **selection** (`present/selection/`) | Selection set, placement mode (ghost, rotation), double-click/box/context orders, submit-time feedback, interface scale for thresholds | selection queries to HUD and overlays; submits commands | camera_input picking, commands pre-checks, construction `can_place`, content | `Input` actions |
-| **jobs** (`sim/jobs/`) | Job record schema (`kind, target, goal, resource, phase, timer, route_goal, requested_at`), `set_job`, `end_job`, route service queue (the pending search records, saved and hashed, ADR-0003 Decision 6), activity derivation | `set_job(villager, kind, target, goal)`, `end_job(villager, reason)`, `queue_route(villager, route_goal)`, `is_idle`, `idle_count(faction)` | pathfinding `queue_route`/`serve_routes` (ADR-0015), goods | none |
+| **jobs** (`sim/jobs/`) | Job record schema (`kind, target, goal, resource, phase, timer, route_goal, requested_at`), `set_job`, `end_job`, the `jobs` slot that runs the route service and its budget `ROUTE_BUDGET_EXPANSIONS` (the search records themselves belong to pathfinding), activity derivation | `set_job(villager, kind, target, goal)`, `end_job(villager, reason)`, `queue_route(villager, route_goal)`, `is_idle`, `idle_count(faction)` | pathfinding `queue_route`/`serve_routes` (ADR-0015), goods | none |
 | **gathering** (`sim/gathering/`) | Phases of the `gather` kind; the `gathering` slot | `gather` effect | jobs, goods (`take_unit`, `deposit`), storage, terrain `gather_ticks`, world | none |
 | **storage** (`sim/storage/`) | No saved state (derived): stores, capacity, free space, deposit branch rules | `stores_of(faction)`, `capacity`, `free_space`, `stack_level(k)` | content `is_store`/`store_capacity` | none |
 | **construction** (`sim/construction/`) | Building records (id, faction, type, anchor, rotation, progress, `built`); placement validation 1 to 4(h); the `construction` slot | `can_place(f, T, c, r)`, `can_place_detail` (proposed), `place_building`, `build` effects, `building completed` event | world, terrain, goods, content, jobs, storage | none |
@@ -144,6 +144,8 @@ Every module is one folder under `src/` and one class family. "Owns" means sole 
 |---|---|---|---|---|
 | **hud** (`present/hud/`) | UI view models, message queue (real time), interface scale, focus order | HUD actions (`hud_toggle_era/build/help`, `hud_focus`) | sim queries, frame events, selection, time, save | `Control`, `Theme`, `RichTextLabel`, `InputMap` |
 | **overlays** (`present/overlays/`) | Stateless overlay passes, marker pool (`MARKERS_MAX` 32), ghost/refusal drawing | none (draw only) | draw snapshot, selection, camera, construction `can_place_detail`, events | `MultiMesh`/`ImmediateMesh` (or `CanvasItem` draw: ADR-A09), `RenderingServer` |
+| **settings** (`frame/settings.gd`, autoload, ADR-0008 Decision 6) | The settings file `user://settings.cfg` (interface scale, rebinds, presentation settings); owning system: Menus & Settings (Not Started), until then the frame driver | read-only getters; `interface_scale`, `action_bound_text` | none from `sim/` | `ConfigFile` |
+| **co-op networking** (not in M1) | none; the single `submit()` door and the deterministic hash keep it possible (ADR-A05, A06) | none yet | `sim.submit`, `hash()` | not used |
 
 ### Dependency diagram (S side drawn left, P side right)
 
@@ -186,7 +188,7 @@ Forbidden edges (enforced by a dependency test in `/test-setup`): any `sim/` fil
    6. presentation in this order: camera update → render (poses from prev_pos/curr_pos, events) →
       draw snapshot built → picking/selection → overlays → HUD
 ```
-Synchronous, single thread. The draw snapshot is created by `render` once per frame and handed read-only to camera picking, selection and overlays (same-frame, no copies across threads). `*` the `jobs` slot is the proposal in Villager Jobs Rule 2; this document adopts the six-slot order (movement, jobs, gathering, construction, workplaces, population) and records the required one-line amendment to Simulation Core Rule 3 as OQ-2.
+Synchronous, single thread. The draw snapshot is created by `render` once per frame and handed read-only to camera picking, selection and overlays (same-frame, no copies across threads). `*` the `jobs` slot comes from Villager Jobs Rule 2; the six-slot order (movement, jobs, gathering, construction, workplaces, population) is adopted and Simulation Core Rule 3 lists it (OQ-2 answered).
 
 ### 2. Command and event path
 
@@ -322,7 +324,7 @@ Audit at the time this document was first written: no ADR existed. Since then AD
 
 | Check | Result |
 |---|---|
-| ADRs found | 0 |
+| ADRs found | 0 at the first writing (18 now, all Accepted) |
 | Engine Compatibility sections | n/a |
 | Conflicts with this document | none (nothing to conflict) |
 
@@ -363,7 +365,7 @@ Group by when they are needed. Decisions below are the **recommended options pic
 
 1. **ADR-A01 Simulation/presentation split.** Decision: `sim/` is scene-free (`RefCounted`, typed arrays), `present/` holds nodes; one `frame_driver` autoload is the only bridge; a dependency test enforces it. Unblocks everything.
 2. **ADR-A02 Determinism rules.** Decision: integers only, `mulberry32` with explicit 32-bit masks, `hash32` as the GDDs define, ascending id iteration, sort before iterating any `Dictionary` that feeds state, no `randf*`/real clock in `sim/`. Packed arrays are written by whole-array assignment where a setter matters (4.7 change).
-3. **ADR-A03 Entity and state storage.** Decision to test in a spike: struct-of-arrays (`PackedInt32Array` per field, indexed by a dense slot, id→slot table) for villagers and nodes, `RefCounted` records for buildings and factions; ids monotonic. Goal: 1,000 villagers inside the tick budget. Alternative: typed `Array[VillagerRecord]`. Decide with `/perf-profile` numbers.
+3. **ADR-A03 Entity and state storage.** Decided by the 2026-12-02 spike: typed `RefCounted` record classes in id-ordered arrays (0.96 ms mean, 1.90 ms p99 at 1,000 villagers); struct-of-arrays is an optional later upgrade behind the same accessors; ids monotonic. The ADR also fixes the export order, `occupancy_version` and the pending search records.
 4. **ADR-A04 Tick scheduler and slot order.** Decision: six slots (movement, jobs, gathering, construction, workplaces, population) after command application; slot list is data in one place; new systems add slots after `population` only through an ADR amendment.
 5. **ADR-A05 Command queue and frame events.** Decision: queue and event buffer as specified in Data Flow; event names and payloads become a single schema table in the Simulation Core module.
 6. **ADR-A06 State hash and `hash32`.** Decision: FNV-1a 64-bit over the canonical integer stream for `hash()`/`world_hash()`; `hash32` per World GDD. Pins golden values in tests.
@@ -373,7 +375,7 @@ Group by when they are needed. Decisions below are the **recommended options pic
 **Core (before the relevant system is built):**
 
 9. **ADR-A15 Pathfinding implementation and budgets.** Decision: tile-array A* with a binary heap keyed `(f, h, tile_index)`; time-sliced searches served from one per-tick pool of 400 expansions with at most 4 partly done searches (Decisions 5 to 5d); the 5 ms single-search ceiling is gone and the pool fits the 4 ms whole-tick figure (see A17).
-10. **ADR-A10 Voxel rendering strategy.** Decision to prove by spike: ground as chunked `ArrayMesh` (static, built once, column-merged faces); buildings as one merged `ArrayMesh` per model instance cached by model id and rotation; units as a small number of draw calls using shared part meshes first, moving to batched/`MultiMesh` per model if the 1,000 units at 60 fps gate fails. Shared 144-colour palette material, vertex-colour AO, no textures.
+10. **ADR-A10 Voxel rendering strategy.** Decision to prove by spike: ground as chunked `ArrayMesh` (static, built once, column-merged faces); buildings as one merged `ArrayMesh` per model instance cached by model id and rotation; units as `MultiMesh` per part kind near 1,000 units (the spike showed that and a node per part both fit 16.6 ms; `MultiMesh` has the margin). Shared 144-colour palette material, vertex-colour AO, no textures.
 11. **ADR-A11 Picking and the draw snapshot.** Decision: own ray traversal over columns and filled cubes (no engine physics); the snapshot is a lightweight struct-of-arrays built by `render` per frame.
 12. **ADR-A18 Procedural model scripts.** Decision: models are GDScript shape functions over a voxel grid (art-bible rule); placeholders are provided outside tests.
 13. **ADR-A13 Input map and UI layering.** Decision: named `InputMap` actions in contexts, priority modal → HUD → camera/world; test with both mouse and keyboard focus (4.6 dual focus).
@@ -384,9 +386,9 @@ Group by when they are needed. Decisions below are the **recommended options pic
 15. **ADR-A09 Overlay and 2D/3D drawing technique.** Decision: overlays as batched passes (`MultiMesh` or a single `ImmediateMesh`-class draw per kind) so cost does not grow per selected unit; stroke widths set explicitly because 4.7 lines are thinner.
 16. **ADR-A14 HUD architecture and interface scale.** Decision: `Control` tree with view-model objects, one scale factor 100/125/150, stretch mode set explicitly (not the 4.7 default).
 17. **ADR-A16 Test strategy and fixtures.** Decision: gdUnit4 headless; fake clock; small fixture databases through the real validation path; golden world hashes; the "same hash across batching, speed and save/load" replay test for every slot; the sim-has-no-Node dependency test.
-18. **ADR-A17 Performance envelope.** Decision: one envelope per frame checked on the Recommended hardware tier (owner decision, ADR-A17 Hardware Tiers; the owner laptop is a stress check): sim ticks ≤ 4 ms mean per tick at 1,000 villagers, search budget inside that figure, presentation ≤ 16.6 ms at 60 fps with 1,000 on-screen units, save snapshot p99 50 ms; recorded with `/perf-profile`.
+18. **ADR-A17 Performance envelope.** Decision: one envelope per frame checked on the Recommended hardware tier (owner decision, ADR-A17 Hardware Tiers; the owner laptop is a stress check): sim ticks ≤ 4 ms per tick (gate: p99) at 1,000 villagers, search budget inside that figure, the frame at 16.6 ms at 60 fps with 1,000 on-screen units (presentation share 6 ms), save snapshot p99 50 ms; recorded with `/perf-profile`.
 
-Priority order for writing: A01, A02, A03, A04, A05, A06, A07, A08 (Foundation) then A15, A10, A11, A12, A13, A18, then A09, A14, A16, A17. A03 and A10 and A17 are decided only after a measurement spike during Pre-Production.
+Priority order for writing: A01, A02, A03, A04, A05, A06, A07, A08 (Foundation) then A15, A10, A11, A12, A13, A18, then A09, A14, A16, A17. A03, A10 and A17 were decided after the measurement spike of 2026-12-02.
 
 ---
 

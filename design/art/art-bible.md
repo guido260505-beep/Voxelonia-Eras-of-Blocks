@@ -508,10 +508,10 @@ detail is kept larger and calmer than unit detail, so the eye separates "land" f
 
 | Item | Value |
 |---|---|
-| Target framerate | 60 fps |
-| Reference hardware | Mid-range dedicated GPU as the target; integrated GPU as the minimum |
+| Target framerate | 60 fps on the Recommended tier; 30 fps on the Minimum tier (ADR-0017 Hardware Tiers) |
+| Reference hardware | Recommended: i5-11400 or Ryzen 5 5600, RTX 3060 or RX 6600 XT, 16 GB. Minimum: i5-7500 or Ryzen 5 1600, GTX 970 or RX 470, 8 GB. The owner laptop (i5-1235U, integrated UHD) is only a stress check below Minimum and is unsupported (ADR-0017 Hardware Tiers) |
 | Maximum units in scene | About 1000 (own and enemy together) |
-| Triangle ceiling, draw-call ceiling, memory ceiling | **NOT SET.** To be derived by profiling on the reference hardware (`/perf-profile`), never guessed. |
+| Triangle ceiling, draw-call ceiling, memory ceiling | **NOT SET.** To be derived by profiling on the Recommended and Minimum tiers (`/perf-profile`), never guessed. |
 
 `project.yaml` and `.claude/docs/technical-preferences.md` hold no `performance.*`
 values yet; recording the three rows above there needs the owner's approval.
@@ -537,7 +537,7 @@ on the development PC's integrated GPU, but that is not a measurement.
 
 1. **Draw calls per unit.** At 8–19 meshes per unit, 1000 units would mean about
    8,000–19,000 draw calls per frame. The exact limit is not known, but that is
-   almost certainly too many for 60 fps on the integrated-GPU minimum. Per-part meshes
+   almost certainly too many for 60 fps on the Recommended tier or 30 fps on the Minimum tier. Per-part meshes
    (needed to animate joints) are therefore a **prototype-only** standard; crowd
    rendering needs about one draw call per unit or shared batches per archetype
    (single skinned mesh per unit, or instanced parts). The ceiling is set by profiling.

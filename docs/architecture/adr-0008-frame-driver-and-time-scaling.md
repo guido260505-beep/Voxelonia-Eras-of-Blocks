@@ -10,7 +10,7 @@ Accepted
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending.
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02.
 
 ## Summary
 Real frames (variable) must become fixed 10 Hz simulation ticks at 1x, 2x and 3x speed without losing determinism. We decide on one `frame_driver` autoload that runs Time Controls in `_process` (never `_physics_process`), with an integer micro-tick accumulator, at most 8 ticks per frame, and a fixed per-frame order from input to HUD. (Architecture document: ADR-A08.)
@@ -23,7 +23,7 @@ Real frames (variable) must become fixed 10 Hz simulation ticks at 1x, 2x and 3x
 | **Domain** | Core |
 | **Layer** | Foundation |
 | **Knowledge Risk** | LOW (`Node._process`, `Time.get_ticks_usec()`) |
-| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `deprecated-apis.md` (use `Time.get_ticks_msec()`/`usec`, not `OS.get_ticks_msec()`) |
+| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `deprecated-apis.md` (does not list the clock calls; `Time.get_ticks_usec()` is standard API, `OS.get_ticks_msec()` is not used) |
 | **Post-Cutoff APIs Used** | None |
 | **Verification Required** | A fake-clock test of the GDD fixtures (60 frames give 10/20/30 ticks at 1x/2x/3x); behaviour when the window loses focus or the frame takes longer than 100 ms |
 
@@ -117,7 +117,7 @@ var presentation_speed: float      # 0 while paused
 | camera-input.md | Core Rule 9: camera continues while paused, real time capped by `MAX_DT` | Step 6 |
 
 ## Performance Implications
-- **CPU**: Up to 8 ticks per frame at 3x; the tick budget must allow it (ADR-A17).
+- **CPU**: At 3x and 60 fps a frame runs 0 or 1 tick (30 ticks per second); up to 8 ticks run in one frame only after a stall; the tick budget must allow that catch-up frame (8 x 4 + 8 = 40 ms, ADR-0017).
 - **Memory**: None.
 - **Load Time**: None.
 - **Network**: Lockstep-friendly.
@@ -129,6 +129,7 @@ New code only.
 
 ## Validation Criteria
 - GDD acceptance fixtures with a fake clock; hash equality across frame batching.
+- A sliced route search gives the same result under any frame batching (the pool is counted in expansions per tick, not per frame; ADR-0015).
 
 ## Related
 - ADR-0001, ADR-0004, `design/gdd/time-controls.md`

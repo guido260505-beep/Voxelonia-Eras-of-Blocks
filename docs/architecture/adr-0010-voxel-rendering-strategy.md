@@ -1,7 +1,7 @@
 # ADR-0010: Voxel rendering strategy
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-02
@@ -10,7 +10,7 @@ Proposed
 2026-12-02
 
 ## Decision Makers
-Claude (author, autonomous mode); owner approval pending. **Contains a measurement gate** (1,000 on-screen units at 60 fps).
+Claude (author, autonomous mode); accepted by the owner on 2026-12-02. Measurement gate passed (spike 2026-12-02).
 
 ## Summary
 The world is built from 0.1 m cubes (16 per tile) and the game must show about 1,000 units at 60 fps; the index flags 8 to 19 draw calls per unit as a high risk. We decide: static chunked `ArrayMesh` for the ground, one cached merged mesh per building model and rotation, units drawn as batched `MultiMesh` per model once the count nears 1,000 (the 2026-12-02 spike found both modes fit 16.6 ms on a stress machine, MultiMesh with the larger margin) and from shared part meshes below that, one shared 144-colour material set and vertex-colour ambient occlusion. (Architecture document: ADR-A10.)
@@ -32,9 +32,9 @@ The world is built from 0.1 m cubes (16 per tile) and the game must show about 1
 | Field | Value |
 |-------|-------|
 | **Depends On** | ADR-0001, ADR-0008, ADR-0018 |
-| **Enables** | ADR-0009, ADR-0011 |
+| **Enables** | ADR-0017; Voxel Rendering & Models and World ground epics |
 | **Blocks** | Voxel Rendering & Models and World ground epics |
-| **Ordering Note** | Accept after the rendering spike |
+| **Ordering Note** | Accepted 2026-12-02 after the rendering spike |
 
 ## Context
 
@@ -54,7 +54,7 @@ Voxel Rendering & Models Core Rules 5 to 10, 14 and 15 to 18 set the model, mate
 1. **Ground:** built once from `column_height` into static `ArrayMesh` chunks (initial 16 x 16 tiles; changed after profiling), faces merged per column, only visible faces emitted, water surfaces as separate surface; vertex colours from the terrain palette; one `StandardMaterial3D` with vertex colours enabled.
 2. **Buildings:** one merged `ArrayMesh` per (model id, rotation), cached and shared by `MeshInstance3D`s; construction progress reveals parts by a clip/part-visibility rule from the Rendering GDD.
 3. **Resource nodes:** `MultiMesh` per node model (many identical trees and rocks), instance colour/variation derived from entity id.
-4. **Units (decided from the spike, 2026-12-02): both modes fit 16.6 ms at 1,000 units x 8 parts; `MultiMesh` per model with per-instance transform arrays is recommended near 1,000 units** and is the mode to build first for the full-size scene. One `MeshInstance3D` per body part sharing part meshes (the GDD's per-part approach) fits as well (12.05 ms mean at 720p and 14.70 ms at 1080p, p99 16.67 ms, which equals the whole frame at 1080p, so it has no margin on the stress machine) and may be used below about 500 units where its simpler code helps. Both are animated by transforms from the walk-angle formula, and the simulation contract does not change. **Gate:** if 1,000 units with real cube-grid parts miss 60 fps on the Recommended tier, add one merged mesh per unit "pose bucket".
+4. **Units (decided from the spike, 2026-12-02): both modes fit 16.6 ms at 1,000 units x 8 parts; `MultiMesh` per part kind (as the spike measured it: one `MultiMesh` per box part kind, 8 of them) with per-instance transform arrays is recommended near 1,000 units** and is the mode to build first for the full-size scene. One `MeshInstance3D` per body part sharing part meshes (the GDD's per-part approach) fits as well (12.05 ms mean at 720p and 14.70 ms at 1080p, p99 16.67 ms, which equals the whole frame at 1080p, so it has no margin on the stress machine) and may be used below about 500 units where its simpler code helps. Both are animated by transforms from the walk-angle formula, and the simulation contract does not change. **Gate:** if 1,000 units with real cube-grid parts miss 60 fps on the Recommended tier, add one merged mesh per unit "pose bucket".
 5. **Palette and materials:** one shared 144-entry palette; a small fixed set of materials; no per-entity material instances.
 6. **Ambient occlusion:** baked into vertex colours at mesh build, scaled by `AO_BRIGHTNESS`.
 7. **No distance LOD** for models (GDD); culling by Godot's frustum culling only.
@@ -134,4 +134,4 @@ New code. The existing trial model scripts in `src/units` and `src/buildings` ar
 
 Measured at 1,000 units x 8 parts: one node per part 12.05 ms mean at 720p and 14.70 ms at 1080p (p99 16.67); MultiMesh 3.85 ms and 6.82 ms. Both fit 16.6 ms; MultiMesh is the safe choice near 1,000 units (written into Decision 4). The spike units are 8 boxes with one directional light and no cube-grid parts, vertex AO, overlays or HUD, so the numbers are lower bounds.
 
-Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). Status stays Proposed until the owner accepts.
+Evidence: `production/qa/evidence/perf-spike-m1-2026-12-02.md`. Measured on the owner laptop (Intel Core i5-1235U, integrated UHD graphics): a stress check below the Minimum tier, not a reference machine. Budgets are checked on the Recommended tier (see ADR-0017 Hardware Tiers). Accepted by the owner on 2026-12-02.
