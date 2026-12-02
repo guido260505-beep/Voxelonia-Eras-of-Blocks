@@ -55,6 +55,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 **State hash (ADR-0006)**
 - **State hash is FNV-1a 64-bit (offset basis `0xcbf29ce484222325`, prime `0x100000001b3`) over a canonical stream: each integer field as 8 bytes little-endian in export order (header, factions, nodes, buildings, villagers, queue); strings as UTF-8 bytes preceded by their length.** — source: ADR-0006
 - **The state hash is a signed 64-bit `int`; tests print it as unsigned hex. `hash32(x, y, z, seed)` is exactly as World & Map Generation defines it (32-bit masked), pinned by golden values.** — source: ADR-0006
+- **Verify in a unit test that GDScript 64-bit signed int multiplication wraps modulo 2^64 and gives the published FNV-1a test vectors; if it does not, use two 32-bit halves.** — source: ADR-0006 (Engine Compatibility)
 - **World hash is the same stream without `tick` and the command queue. `content_version` is FNV-1a 64 over the canonical ordered JSON-normalised content tables, computed at load.** — source: ADR-0006
 - **Use the same canonical writer for hashing and for save export field order; hash only fields the GDDs mark as saved and hashed.** — source: ADR-0006
 
@@ -87,7 +88,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 ### Forbidden Approaches
 
 - **Never put game logic or state on nodes (villagers and buildings as scenes with scripts)** — update order depends on the scene tree, hard to hash and save, needs a window to test — source: ADR-0001
-- **Never hold a node reference in `sim/`, and never emit a Godot `signal` as simulation truth** — source: ADR-0001, ADR-0005
+- **Never hold a node reference in `sim/`, and never emit a Godot `signal` as simulation truth** — signal order depends on connections, is not hashable and is fragile across ticks in one frame — source: ADR-0001, ADR-0005
 - **`sim/` must never reference `Node`, `SceneTree`, `Viewport`, `Input`, `Time`, `OS`, `DisplayServer`, `randf*`, `randi*`, `RandomNumberGenerator`, `PhysicsServer*`, `NavigationServer*`, `shuffle`, `pick_random`, or anything under `present/`** — source: ADR-0001, ADR-0002
 - **Never start the simulation in a GDExtension from day one** — premature; the split keeps the option open — source: ADR-0001
 - **Never use floats, `int(f)` or `floori` conversions in `sim/`** — source: ADR-0002
@@ -101,7 +102,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never hash floats, `prev_pos`, events, map arrays, speed or pause state; never hash the saved JSON text or use `HashingContext`/SHA-256 for the state hash** — fragile and slow; not needed (revisit only if co-op needs tamper detection) — source: ADR-0006
 - **Never use Godot `.tres` Resources or GDScript dictionaries in code for content tables** — worse for review and delegated edits; violates "data decides numbers" — source: ADR-0007
 - **Never mutate a loaded content table (deep-copy first); never accept unknown fields or wrong types** — source: ADR-0007
-- **Never drive ticks from `_physics_process`, and never pass the real `delta` as simulation time** — source: ADR-0008
+- **Never drive ticks from `_physics_process`, and never pass the real `delta` as simulation time** — it couples the simulation to physics settings and contradicts Time Controls Rule 5 — source: ADR-0008
 - **Never run the simulation on a thread yet** — revisit only if the budget fails — source: ADR-0008
 - **Never use a custom GDScript test runner or rely on manual playtests only** — gdUnit4 is the project standard; determinism needs automated hashes — source: ADR-0016
 
@@ -222,6 +223,7 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 | Variables and functions | snake_case | `frame_events`, `find_route` | ADR-0005, ADR-0015 |
 | Constants | UPPER_SNAKE_CASE | `TICK_SLOTS`, `MAX_TICKS_PER_FRAME` | ADR-0004, ADR-0008 |
 | Files | snake_case `.gd` | `frame_driver.gd`, `slots.gd` | ADR-0004, ADR-0008 |
+| Signals (presentation only) | not set; use snake_case | `selection_changed` | none (never a signal for simulation facts, ADR-0005) |
 | Content ids | `StringName`, snake_case | `&"movement"` | ADR-0004, ADR-0007 |
 
 ### Performance Budgets
@@ -246,7 +248,7 @@ Taken from `docs/engine-reference/godot/deprecated-apis.md`, only the entries th
 - When using 3D physics (this project does not): Jolt is the default since 4.6
 - Source: `docs/engine-reference/godot/deprecated-apis.md`
 
-Left out as not applicable (2D-only, editor-only, or subsystems this project does not use): `TileMap`, `VisibilityNotifier2D` (and `VisibilityNotifier3D`, which becomes `VisibleOnScreenNotifier3D` if 3D visibility notifications are ever added), `YSort`, `Navigation2D/3D`, FBX importer, `EditorSceneFormatImporter.IMPORT_*` constants, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` image-mask changes, `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
+Left out as not applicable (2D-only, editor-only, or subsystems this project does not use): `TileMap`, `VisibilityNotifier2D` (and `VisibilityNotifier3D`, which becomes `VisibleOnScreenNotifier3D` if 3D visibility notifications are ever added), `YSort`, `Navigation2D/3D`, FBX importer, `EditorSceneFormatImporter.IMPORT_*` constants, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` inline-image API changes (`UPDATE_WIDTH_IN_PERCENT`, `width_in_percent` and `height_in_percent`), `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
 
 ### Cross-Cutting Constraints
 - **Public APIs have doc comments; all public methods are unit-testable (dependency injection over singletons); commit messages use Conventional Commits** — source: `.claude/docs/coding-standards.md`
