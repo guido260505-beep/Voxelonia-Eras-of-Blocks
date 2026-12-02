@@ -25,7 +25,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Two source trees under `src/`: `sim/` (scene-free, classes extend `RefCounted` or nothing) and `present/` (nodes, meshes, input, HUD).** — source: ADR-0001
 - **`present/` reads `sim/` only through query and event interfaces and never writes simulation state; every command goes through `sim.submit()`.** — source: ADR-0001
 - **`frame/frame_driver.gd` is the single autoload that owns the `Sim` instance, runs Time Controls, calls `clear_events()` and `tick()`, then lets `present/` update.** — source: ADR-0001, ADR-0008
-- **A gdUnit4 dependency test scans `sim/**/*.gd` for forbidden identifiers and for `preload`/`load` paths into `present/`; a hit fails CI. A lint test also greps `sim/` for `randi|randf|RandomNumberGenerator|shuffle|pick_random|Time.|OS.` and for `/` and `%` on signed values.** — source: ADR-0001, ADR-0002, ADR-0016
+- **A gdUnit4 dependency test scans `sim/**/*.gd` for forbidden identifiers and for `preload`/`load` paths into `present/`; a hit fails CI. A lint test also greps `sim/` for `randi|randf|RandomNumberGenerator|shuffle|pick_random|Time\.|OS\.` and for `/` and `%` on signed values.** — source: ADR-0001, ADR-0002, ADR-0016
 - **Presentation derives what it shows from queries each frame; it never caches simulation data across ticks as authority.** — source: ADR-0001
 - **Anything a test needs from `present/` is injected through an interface, not found through the scene tree.** — source: ADR-0001
 - **Typed GDScript everywhere in `sim/` (`var x: int`, typed arrays); a typed override return must contain an explicit `return` (Godot 4.7).** — source: ADR-0001
@@ -54,6 +54,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 
 **State hash (ADR-0006)**
 - **State hash is FNV-1a 64-bit (offset basis `0xcbf29ce484222325`, prime `0x100000001b3`) over a canonical stream: each integer field as 8 bytes little-endian in export order (header, factions, nodes, buildings, villagers, queue); strings as UTF-8 bytes preceded by their length.** — source: ADR-0006
+- **The state hash is a signed 64-bit `int`; tests print it as unsigned hex. `hash32(x, y, z, seed)` is exactly as World & Map Generation defines it (32-bit masked), pinned by golden values.** — source: ADR-0006
 - **World hash is the same stream without `tick` and the command queue. `content_version` is FNV-1a 64 over the canonical ordered JSON-normalised content tables, computed at load.** — source: ADR-0006
 - **Use the same canonical writer for hashing and for save export field order; hash only fields the GDDs mark as saved and hashed.** — source: ADR-0006
 
@@ -93,16 +94,16 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never use the engine `RandomNumberGenerator` with a saved seed** — the algorithm may change across versions — source: ADR-0002
 - **Never use GDScript `/` or `%` on signed values in `sim/`** — they differ from the GDD definition on negatives — source: ADR-0002
 - **Never rely on Dictionary insertion order, or iterate a Dictionary directly in a slot** — source: ADR-0002
-- **Never use fixed-point objects** — source: ADR-0002
-- **Never fold route service into `movement` or run a seventh slot without amending ADR-0004; never make tick order event-driven** — source: ADR-0004
+- **Never use fixed-point objects** — not needed by any approved GDD, slower in GDScript — source: ADR-0002
+- **Never fold route service into `movement` or run a seventh slot without amending ADR-0004; never make tick order event-driven** — folding route service into movement contradicts an approved GDD; event-driven order violates determinism — source: ADR-0004
 - **Never let the UI call simulation methods directly (`build()` and similar); always `submit()`** — no replay, no AI parity — source: ADR-0005
 - **Never give a module a direct setter for state that a command owns; never read `frame_events` as authority (it is cleared each frame and not saved)** — source: ADR-0005
-- **Never hash floats, `prev_pos`, events, map arrays, speed or pause state; never hash the saved JSON text or use `HashingContext`/SHA-256 for the state hash** — source: ADR-0006
-- **Never use Godot `.tres` Resources or GDScript dictionaries in code for content tables** — source: ADR-0007
+- **Never hash floats, `prev_pos`, events, map arrays, speed or pause state; never hash the saved JSON text or use `HashingContext`/SHA-256 for the state hash** — fragile and slow; not needed (revisit only if co-op needs tamper detection) — source: ADR-0006
+- **Never use Godot `.tres` Resources or GDScript dictionaries in code for content tables** — worse for review and delegated edits; violates "data decides numbers" — source: ADR-0007
 - **Never mutate a loaded content table (deep-copy first); never accept unknown fields or wrong types** — source: ADR-0007
 - **Never drive ticks from `_physics_process`, and never pass the real `delta` as simulation time** — source: ADR-0008
 - **Never run the simulation on a thread yet** — revisit only if the budget fails — source: ADR-0008
-- **Never use a custom GDScript test runner or rely on manual playtests only** — source: ADR-0016
+- **Never use a custom GDScript test runner or rely on manual playtests only** — gdUnit4 is the project standard; determinism needs automated hashes — source: ADR-0016
 
 ### Performance Guardrails
 
@@ -151,11 +152,12 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Never use physics raycasts on collision shapes, `PhysicsServer` or `RayCast3D` for picking** — mismatched to the drawn cubes — source: ADR-0011
 - **Never use a colour-ID picking buffer** — readback stalls — source: ADR-0011
 - **Never mutate the snapshot, and never read nodes while picking** — source: ADR-0011
-- **Never call `Input.is_key_pressed` or hardcode keys in gameplay code (use action names only), and never use `event.device == 0`** — rebinding is required — source: ADR-0013
-- **Never rely on per-node `_unhandled_input` alone for priority** — source: ADR-0013
+- **Never call `Input.is_key_pressed` or hardcode keys in gameplay code (use action names only)** — rebinding is required — source: ADR-0013
+- **Never use `event.device == 0` to detect mouse or keyboard** — Godot 4.7 no longer reports device 0 for them — source: ADR-0013, engine reference
+- **Never rely on per-node `_unhandled_input` alone for priority** — priority must be explicit — source: ADR-0013
 - **Never use `NavigationServer` or `AStarGrid2D`** — tie-breaking and costs would not match the GDD — source: ADR-0015
 - **Never allocate arrays per search, and never use flow fields or hierarchical pathfinding unless measurements demand it** — source: ADR-0015
-- **Never import 3D models (glTF from AI image-to-3D) or hand-authored `.vox` files for world models** — source: ADR-0018
+- **Never import 3D models (glTF from AI image-to-3D) or hand-authored `.vox` files for world models** — project art direction; code-first approach decided by the owner — source: ADR-0018
 - **Never keep nodes in model scripts** — they must run headless — source: ADR-0018
 
 ### Performance Guardrails
@@ -244,11 +246,11 @@ Taken from `docs/engine-reference/godot/deprecated-apis.md`, only the entries th
 - When using 3D physics (this project does not): Jolt is the default since 4.6
 - Source: `docs/engine-reference/godot/deprecated-apis.md`
 
-Left out as not applicable (2D-only, editor-only, or subsystems this project does not use): `TileMap`, `VisibilityNotifier2D/3D`, `YSort`, `Navigation2D/3D`, FBX importer, `EditorSceneFormatImporter.IMPORT_*` constants, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` image-mask changes, `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
+Left out as not applicable (2D-only, editor-only, or subsystems this project does not use): `TileMap`, `VisibilityNotifier2D` (and `VisibilityNotifier3D`, which becomes `VisibleOnScreenNotifier3D` if 3D visibility notifications are ever added), `YSort`, `Navigation2D/3D`, FBX importer, `EditorSceneFormatImporter.IMPORT_*` constants, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` image-mask changes, `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
 
 ### Cross-Cutting Constraints
 - **Public APIs have doc comments; all public methods are unit-testable (dependency injection over singletons); commit messages use Conventional Commits** — source: `.claude/docs/coding-standards.md`
-- **Before any engine API use, check `docs/engine-reference/godot/`** — the model's training data covers Godot only up to about 4.3 — source: `docs/engine-reference/godot/VERSION.md`, `docs/CLAUDE.md`
+- **Before any engine API use, check `docs/engine-reference/godot/`** — the model's training data covers Godot only up to about 4.3 — source: `docs/engine-reference/godot/VERSION.md`
 - **Godot dual focus (4.6) and stretch defaults (4.7) must be tested explicitly** — source: ADR-0013, ADR-0014
 - **GDScript lambdas capture local variables by value: share state through a Dictionary, Array or object and mutate its contents.** — source: `docs/engine-reference/godot/current-best-practices.md`
 - **Filter GDScript files in searches with `rg --glob "*.gd"`; `rg --type gdscript` is an error.** — source: `docs/engine-reference/godot/current-best-practices.md`

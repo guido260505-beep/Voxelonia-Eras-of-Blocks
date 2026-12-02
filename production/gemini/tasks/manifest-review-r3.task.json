@@ -1,0 +1,12 @@
+{
+  "id": "manifest-review-r3",
+  "type": "doc-review",
+  "instruction": "Act as an independent reviewer of docs/architecture/control-manifest.md. Read .claude/skills/create-control-manifest/SKILL.md for the standard (Phase 2 to 5: rules come only from the Accepted ADRs' Decision, Alternatives Considered, Performance Implications and Engine Compatibility sections, plus project config and the engine reference). The Accepted ADRs are 0001, 0002, 0004, 0005, 0006, 0007, 0008, 0009, 0011, 0013, 0014, 0015, 0016, 0018 (check the Status section of each file under docs/architecture/); 0003, 0010, 0012, 0017 are Proposed and must NOT contribute rules. Check: (1) every mandatory pattern of each Accepted ADR is captured accurately (names, numbers, file paths, order); (2) every rejected alternative appears as a forbidden approach with the right reason and source ADR; (3) no rule is invented or changes an ADR's meaning, and each cites a correct source; (4) numbers and guardrails match the ADRs; (5) rules sit in the right layer; (6) the Forbidden APIs list is correct and applicable per docs/engine-reference/godot/deprecated-apis.md (this project is 3D, no physics, no TileMap); (7) nothing from a Proposed ADR leaked in. Blocking = a missing mandatory rule or rejected alternative, a wrong number or name, an invented rule, a rule with a wrong source, or a Proposed-ADR rule included. Everything else is advisory; do not inflate. Be concrete: quote the manifest line and the ADR text.",
+  "read": [".claude/skills/create-control-manifest/SKILL.md", "docs/architecture/control-manifest.md", "docs/architecture/", "docs/engine-reference/godot/", "project.yaml", ".claude/docs/technical-preferences.md", ".claude/docs/coding-standards.md"],
+  "deliverables": ["production/gemini/runs/manifest-review-r3/review.md"],
+  "write": ["production/gemini/runs/manifest-review-r3/scratch/"],
+  "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Advisory: M. Then sections ## Blocking, ## Advisory, ## Checked and correct, as numbered lists with quoted text.",
+  "checks": [
+    {"type": "exists", "path": "production/gemini/runs/manifest-review-r3/review.md"}
+  ]
+}
