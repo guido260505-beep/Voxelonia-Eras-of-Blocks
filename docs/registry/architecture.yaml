@@ -40,7 +40,7 @@
 #   unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-02"
 
 # ─── STATE OWNERSHIP ─────────────────────────────────────────────────────────
 # Who is the authoritative owner of each piece of shared game state.
@@ -53,7 +53,39 @@ last_updated: ""
 # interface: how other systems access this state (read-only property, method call,
 #   signal, shared resource, etc.) — this is the contract other ADRs depend on.
 
-state_ownership: []
+state_ownership:
+  - state: game_state_plain_data
+    status: active
+    owner_system: sim_core
+    adr: docs/architecture/adr-0001-simulation-presentation-split.md
+    interface: "Sim queries and Sim.submit(cmd); presentation never writes state"
+    write_access: sim-core-and-effect-owners-through-commands
+    referenced_by:
+      - docs/architecture/adr-0003-entity-and-state-storage.md
+      - docs/architecture/adr-0005-command-queue-and-frame-events.md
+    added: 2026-12-02
+    revised: ""
+  - state: frame_events
+    status: active
+    owner_system: sim_core
+    adr: docs/architecture/adr-0005-command-queue-and-frame-events.md
+    interface: "Sim.frame_events (read-only for consumers; cleared once per frame by frame_driver; not saved, not hashed)"
+    write_access: simulation-systems-append-in-tick-order
+    referenced_by:
+      - docs/architecture/adr-0004-tick-scheduler-and-slot-order.md
+      - docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
+  - state: content_tables
+    status: active
+    owner_system: content
+    adr: docs/architecture/adr-0007-content-data-format-and-loader.md
+    interface: "Content.entry/table/tuning/era/unlock/has_id/content_version (immutable after load)"
+    write_access: content-loader-only
+    referenced_by:
+      - docs/architecture/adr-0006-state-hash-and-hash32.md
+    added: 2026-12-02
+    revised: ""
 
 # Example:
 #
@@ -81,7 +113,52 @@ state_ownership: []
 #
 # pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
 
-interfaces: []
+interfaces:
+  - contract: outside_changes_to_the_world
+    status: active
+    pattern: command_queue
+    producer: selection-hud-rival-ai-network
+    consumers:
+      - sim_core
+      - effect-owner-modules
+    adr: docs/architecture/adr-0005-command-queue-and-frame-events.md
+    signal_signature: "Sim.submit(cmd: Dictionary) -> {ok: bool, reason: StringName} with cmd = {tick, faction, type, payload}"
+    referenced_by:
+      - docs/architecture/adr-0001-simulation-presentation-split.md
+    added: 2026-12-02
+    revised: ""
+  - contract: simulation_events_to_presentation
+    status: active
+    pattern: event_buffer
+    producer: simulation-slots
+    consumers:
+      - render
+      - hud
+      - overlays
+      - audio
+    adr: docs/architecture/adr-0005-command-queue-and-frame-events.md
+    signal_signature: "Sim.frame_events: Array[Dictionary] with tick, type, payload; registered in sim/core/events.gd"
+    referenced_by:
+      - docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
+  - contract: tick_slot_order
+    status: active
+    pattern: declared_constant_list
+    producer: sim_core
+    consumers:
+      - movement
+      - jobs
+      - gathering
+      - construction
+      - workplaces
+      - population
+    adr: docs/architecture/adr-0004-tick-scheduler-and-slot-order.md
+    signal_signature: "TICK_SLOTS = [movement, jobs, gathering, construction, workplaces, population] after command application"
+    referenced_by:
+      - docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
 
 # Example:
 #
@@ -110,7 +187,22 @@ interfaces: []
 # Register a budget when an ADR explicitly claims a frame time allocation.
 # The registry lets /architecture-review verify the total doesn't exceed the target.
 
-performance_budgets: []
+performance_budgets:
+  - target_fps: 60
+    total_frame_budget_ms: 16.6
+    platform: PC
+    adr: docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
+  - system: simulation_tick
+    status: active
+    budget_ms: 4.0
+    adr: docs/architecture/adr-0003-entity-and-state-storage.md
+    notes: "Provisional (Simulation Core): mean and p99 per tick at 1,000 villagers; reference hardware not yet named (OQ-3); confirmed by the spike"
+    referenced_by:
+      - docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    added: 2026-12-02
+    revised: ""
 
 # Example:
 #
@@ -141,7 +233,27 @@ performance_budgets: []
 # Register an API decision when the choice is non-obvious and other ADRs might
 # make a different choice for the same purpose without knowing this was decided.
 
-api_decisions: []
+api_decisions:
+  - purpose: simulation_random_numbers
+    status: active
+    api: "Sim.rng_next() (mulberry32, 32-bit masked, saved state)"
+    not: "randi, randf, RandomNumberGenerator, shuffle, pick_random"
+    adr: docs/architecture/adr-0002-determinism-rules.md
+    reason: "Reproducible state across machines, save/load and engine versions"
+    referenced_by:
+      - docs/architecture/adr-0001-simulation-presentation-split.md
+    added: 2026-12-02
+    revised: ""
+  - purpose: simulation_time_source
+    status: active
+    api: "TimeControls integer micro-tick accumulator fed by Time.get_ticks_usec() in frame_driver only"
+    not: "_physics_process, Time or OS inside sim/"
+    adr: docs/architecture/adr-0008-frame-driver-and-time-scaling.md
+    reason: "Ticks are fixed 10 Hz and independent of frame timing"
+    referenced_by:
+      - docs/architecture/adr-0004-tick-scheduler-and-slot-order.md
+    added: 2026-12-02
+    revised: ""
 
 # Example:
 #
@@ -167,7 +279,37 @@ api_decisions: []
 # Register a pattern when an ADR explicitly bans it AND other ADRs might
 # unknowingly use it (i.e., it's a tempting but wrong approach for this project).
 
-forbidden_patterns: []
+forbidden_patterns:
+  - pattern: scene_nodes_or_physics_in_simulation
+    status: active
+    description: "Files under godot/src/sim/ must not reference Node, SceneTree, Input, Time, OS, physics or navigation servers, or anything under present/."
+    why: "Headless determinism, tests, save and co-op (Simulation Core Rules 6 and 9)."
+    adr: docs/architecture/adr-0001-simulation-presentation-split.md
+    added: 2026-12-02
+  - pattern: floats_in_simulation_state
+    status: active
+    description: "Simulation state and anything feeding it uses integers; division and modulo of signed values go through floor_div and posmod."
+    why: "Cross-machine reproducibility (World Rule 2, Simulation Core Rule 6)."
+    adr: docs/architecture/adr-0002-determinism-rules.md
+    added: 2026-12-02
+  - pattern: unordered_iteration_in_slots
+    status: active
+    description: "Slots iterate entities in ascending id; a Dictionary that feeds state or events is walked over explicitly sorted keys."
+    why: "Order must not depend on insertion history."
+    adr: docs/architecture/adr-0002-determinism-rules.md
+    added: 2026-12-02
+  - pattern: godot_signals_for_simulation_facts
+    status: active
+    description: "Simulation facts reach presentation through Sim.frame_events, never through Godot signals."
+    why: "Signals are unordered relative to ticks and cannot be replayed or hashed."
+    adr: docs/architecture/adr-0005-command-queue-and-frame-events.md
+    added: 2026-12-02
+  - pattern: direct_world_change_outside_commands
+    status: active
+    description: "No module outside the effect owner changes world state except through a validated command; no privileged setter for any faction."
+    why: "Same road for player, AI and network (Simulation Core Rules 4 and 8)."
+    adr: docs/architecture/adr-0005-command-queue-and-frame-events.md
+    added: 2026-12-02
 
 # Example:
 #
