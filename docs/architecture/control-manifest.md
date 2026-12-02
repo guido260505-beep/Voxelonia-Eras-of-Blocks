@@ -25,7 +25,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Two source trees under `src/`: `sim/` (scene-free, classes extend `RefCounted` or nothing) and `present/` (nodes, meshes, input, HUD).** — source: ADR-0001
 - **`present/` reads `sim/` only through query and event interfaces and never writes simulation state; every command goes through `sim.submit()`.** — source: ADR-0001
 - **`frame/frame_driver.gd` is the single autoload that owns the `Sim` instance, runs Time Controls, calls `clear_events()` and `tick()`, then lets `present/` update.** — source: ADR-0001, ADR-0008
-- **A gdUnit4 dependency test scans `sim/**/*.gd` for forbidden identifiers and for `preload`/`load` paths into `present/`; a hit fails CI.** — source: ADR-0001, ADR-0016
+- **A gdUnit4 dependency test scans `sim/**/*.gd` for forbidden identifiers and for `preload`/`load` paths into `present/`; a hit fails CI. A lint test also greps `sim/` for `randi|randf|RandomNumberGenerator|shuffle|pick_random|Time.|OS.` and for `/` and `%` on signed values.** — source: ADR-0001, ADR-0002, ADR-0016
 - **Presentation derives what it shows from queries each frame; it never caches simulation data across ticks as authority.** — source: ADR-0001
 - **Anything a test needs from `present/` is injected through an interface, not found through the scene tree.** — source: ADR-0001
 - **Typed GDScript everywhere in `sim/` (`var x: int`, typed arrays); a typed override return must contain an explicit `return` (Godot 4.7).** — source: ADR-0001
@@ -40,7 +40,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Build constants (generator version) come from code, not the environment.** — source: ADR-0002
 
 **Tick scheduler (ADR-0004)**
-- **One tick: (a) `tick += 1`, (b) apply queued commands with `tick <= now` in issue order, (c) the slots in order `movement, jobs, gathering, construction, workplaces, population`, (d) tick end: remove entities marked for removal.** — source: ADR-0004
+- **One tick: (a) `tick += 1`, (b) apply queued commands with `tick <= now` in issue order, (c) the slots in order `movement, jobs, gathering, construction, workplaces, population`, (d) tick end: remove entities marked for removal; depleted nodes are removed by the core.** — source: ADR-0004
 - **The slot order is the constant array `TICK_SLOTS` in `sim/core/slots.gd`; each system registers a `run(sim)` callable for its slot and nobody calls another system's slot.** — source: ADR-0004
 - **A new slot may only be appended after `population`, or inserted by an ADR amendment listing every contested-goods and visibility rule affected.** — source: ADR-0004
 - **Frame events are appended inside slots in tick order; units are processed in ascending id inside a slot.** — source: ADR-0004
@@ -64,6 +64,7 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **Ids are `StringName` in the API; `has_id(table, id)` is the guard used by Save/Load. Presentation settings are in the separate validated file `data/presentation_settings.json` (not state, not hashed).** — source: ADR-0007
 - **Gameplay values come from data, never hardcoded.** — source: ADR-0007, `.claude/docs/coding-standards.md`
 - **`Content.load_from` accepts any directory so tests can point to a fixture folder.** — source: ADR-0007
+- **Validators must not call World or Terrain functions beyond what the GDD owner-checks name. Table array order is declaration order.** — source: ADR-0007
 
 **Frame driver (ADR-0008)**
 - **Per frame, in `_process(delta)`: read time actions, `sim.clear_events()`, compute scheduled ticks with the integer microsecond accumulator capped at `MAX_TICKS_PER_FRAME` (8), run `sim.tick()` that many times, compute `alpha` and presentation speed (0 while paused), then update in order: camera, render, draw snapshot, selection and picking, overlays, HUD.** — source: ADR-0008
@@ -76,11 +77,11 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 **Tests (ADR-0016)**
 - **Framework is gdUnit4 in `addons/gdUnit4`; command per `.claude/engines/engines.tsv` (see `project.yaml` `commands.test`).** — source: ADR-0016
 - **Test layers: unit, system (with a stub neighbour), integration or replay (hash equality), evidence (screenshots).** — source: ADR-0016
-- **Fixtures live in `tests/fixtures/` (small content databases loaded through `Content.load_from`, and fake maps); helpers in `tests/helpers/` (`make_sim`, `run_ticks`, `assert_same_hash`).** — source: ADR-0016
+- **Fixtures live in `tests/fixtures/` (small content databases loaded through `Content.load_from`, and fake maps; no inline magic numbers except boundary tests); helpers in `tests/helpers/` (`make_sim`, `run_ticks`, `assert_same_hash`).** — source: ADR-0016
 - **Golden values (`hash32`, a `mulberry32` stream, world hashes for fixed seeds); changing them requires a generator-version bump.** — source: ADR-0016
-- **Every system has a replay test: run N ticks in different frame batches, at different speeds and with a save and load in the middle; hashes must match at equal ticks.** — source: ADR-0016
+- **Every tick slot has a replay test: run N ticks in different frame batches, at different speeds and with a save and load in the middle; hashes must match at equal ticks.** — source: ADR-0016
 - **Each GDD acceptance criterion maps to a test or an evidence file; the mapping lives in the story.** — source: ADR-0016
-- **Tests must not depend on real time, files outside a `user://` temp folder, or unfixed random seeds, and each test is independent.** — source: ADR-0016
+- **Tests must not depend on real time, files outside a `user://` temp folder, or unfixed random seeds, each test is independent, and tests are named per the engine rule in `.claude/rules/test-standards.md`.** — source: ADR-0016
 
 ### Forbidden Approaches
 
@@ -135,12 +136,14 @@ Paths are relative to the repository root (`src/sim/`, `src/present/`, `src/fram
 - **A* on integer arrays (`PackedInt32Array` for `g`, parent, open flag); Manhattan heuristic; entering cost from `move_cost_pct_from`; expansion order N, W, E, S; parent replaced only on strictly lower cost.** — source: ADR-0015
 - **The open list is a binary heap with the key `(f, h, tile_index)` packed into one integer.** — source: ADR-0015
 - **A single search expands at most 16,384 tiles, then returns `unreachable`. `queue_route` requests are served in the `jobs` slot ordered by `(requested_at, villager_id)` until `ROUTE_BUDGET_EXPANSIONS` (20,000) is used; a started search always finishes.** — source: ADR-0015
+- **Multi-goal (stand-next-to) searches seed a goal set; own-tile and off-centre cases follow the GDD rules.** — source: ADR-0015
 - **Scratch arrays are allocated once and cleared by a generation counter. Identical inputs must give identical paths on any machine; replan at most once per blocked step.** — source: ADR-0015
 
 **Procedural model scripts (ADR-0018)**
 - **`present/render/models/` holds one script per model with `static func build(seed: int) -> VoxelModel`; a registry maps content id (and unit kind) to its build function. An unknown id asserts in test builds and returns the placeholder elsewhere.** — source: ADR-0018
 - **`VoxelModel` is plain data (cube grid as `PackedInt32Array` of palette indices with dimensions, occupied bounds, anchor, named parts with pivots), no engine nodes. Model scripts never touch `Mesh`, `Node` or `Material`; the renderer converts the cube list to a mesh.** — source: ADR-0018
 - **Rotation is quarter turns of the cube grid (width and depth swap for odd turns; anchor at the north-west tile). Variation is a pure function of entity id and model seed. Use palette indices, never hardcoded colours.** — source: ADR-0018
+- **Helper shape blocks (box, wall, roof, log, rock) are reused and parts are built once and shared.** — source: ADR-0018
 - **Units animate named parts with code transforms (walk-angle formula); no `AnimationPlayer` in M1.** — source: ADR-0018
 
 ### Forbidden Approaches
@@ -187,7 +190,7 @@ No Accepted ADR governs the Feature layer yet (jobs, gathering, construction, wo
 - **View models are plain objects (`TopBarVM`, `EraPanelVM`, `SelectionPanelVM`, `BuildMenuVM`, `MessageLineVM`) built from simulation queries and frame events once per frame; widgets only bind to them; view models are unit-tested headless.** — source: ADR-0014
 - **`interface_scale` is an integer percent in {100, 125, 150} saved in `user://settings.cfg`; theme font size 16, 20 or 24 px; hit targets at least 32 px at 100 percent and scaled; the same value scales `CLICK_RADIUS_PX`, `DRAG_PX` and overlay minimums.** — source: ADR-0014
 - **Set `display/window/stretch/mode` and `aspect` explicitly in project settings and document them (not inherited from the Godot 4.7 new-project defaults).** — source: ADR-0014, engine reference
-- **Messages: a bounded real-time queue (3 visible, 4 s information, 6 s warning, folding), continuing during pause; every visible event or reason must exist in the message catalog (a test checks it).** — source: ADR-0014
+- **Messages: a bounded real-time queue (3 visible, 4 s information, 6 s warning, folding within 5 s), continuing during pause; every visible event or reason must exist in the message catalog (a test checks it).** — source: ADR-0014
 - **Panels are at most one third of the width; narrow screens stack. `advance_era`, `unassign`, build placement entry and `select_idle` go through the same functions as keyboard actions.** — source: ADR-0014
 - **Do not rebuild widgets when a view model is unchanged.** — source: ADR-0014
 
@@ -241,10 +244,12 @@ Taken from `docs/engine-reference/godot/deprecated-apis.md`, only the entries th
 - When using 3D physics (this project does not): Jolt is the default since 4.6
 - Source: `docs/engine-reference/godot/deprecated-apis.md`
 
-Left out as not applicable (3D-only or 2D-only or editor-only): `TileMap`, `VisibilityNotifier2D/3D`, `YSort`, `Navigation2D/3D`, FBX importer, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` image-mask changes, `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
+Left out as not applicable (2D-only, editor-only, or subsystems this project does not use): `TileMap`, `VisibilityNotifier2D/3D`, `YSort`, `Navigation2D/3D`, FBX importer, `EditorSceneFormatImporter.IMPORT_*` constants, `Skeleton3D.bone_pose_updated`, `AnimationPlayer` properties, `RichTextLabel` image-mask changes, `AudioEffectSpectrumAnalyzer.tap_back_pos`, shader default-texture parameters, Compositor chains. Re-check them if the project starts using those features.
 
 ### Cross-Cutting Constraints
-- **Every rule traces to an ADR, a technical preference or an engine reference file** — source: `.claude/docs/coding-standards.md`
 - **Public APIs have doc comments; all public methods are unit-testable (dependency injection over singletons); commit messages use Conventional Commits** — source: `.claude/docs/coding-standards.md`
-- **Before any engine API use, check `docs/engine-reference/godot/`** — the model's knowledge ends near Godot 4.3 — source: `docs/CLAUDE.md`
+- **Before any engine API use, check `docs/engine-reference/godot/`** — the model's training data covers Godot only up to about 4.3 — source: `docs/engine-reference/godot/VERSION.md`, `docs/CLAUDE.md`
 - **Godot dual focus (4.6) and stretch defaults (4.7) must be tested explicitly** — source: ADR-0013, ADR-0014
+- **GDScript lambdas capture local variables by value: share state through a Dictionary, Array or object and mutate its contents.** — source: `docs/engine-reference/godot/current-best-practices.md`
+- **Filter GDScript files in searches with `rg --glob "*.gd"`; `rg --type gdscript` is an error.** — source: `docs/engine-reference/godot/current-best-practices.md`
+- **On a fresh clone run `godot --headless --path . --import` before the gdUnit4 suite, or the run exits 1 having run nothing.** — source: `docs/engine-reference/godot/current-best-practices.md`
