@@ -1,0 +1,13 @@
+{
+  "id": "arch-tr-baseline",
+  "type": "deep-audit",
+  "model": "codex:gpt-6.1-sol:low",
+  "instruction": "Build the TECHNICAL REQUIREMENTS BASELINE for the architecture document of Voxelonia (Godot 4.7.2, GDScript). Read the 20 approved GDDs in design/gdd/ (every file except game-concept.md, systems-index.md and gdd-cross-review-2026-12-02.md; read the sections Detailed Rules, Formulas, Dependencies, Tuning Knobs, Acceptance Criteria; use the Overview only when needed). For EACH of the 20 systems extract 8 to 14 technical requirements that shape ARCHITECTURE (not game balance numbers): data structures and state the system owns, what persists in a save, tick slot and ordering, determinism rules (seeded randomness, integer positions, id-ordered iteration), performance budgets (ms per tick, per frame, entity counts), cross-system calls and events (names and signatures as written), engine capabilities needed (rendering, input, UI, threading), data-driven content files and validation, test seams. Write one flat markdown table: | Req ID | GDD | Section/rule | Requirement (one sentence, quote exact names) | Domain |. Req ID format TR-<system-slug>-NNN with system slugs equal to the GDD file names without .md (simulation-core, content-database, voxel-rendering-models, resources-goods, terrain-biomes-modifiers, world-map-generation, pathfinding-movement, camera-input, time-controls, save-load, selection-commands, villager-jobs, gathering-carrying, storage-stockpiles, construction, housing-population, workplaces-workers, era-progression, hud-era-panel, selection-danger-overlays), numbered from 001 per system, all marked (provisional). Domain is one of: Core, Rendering, Input, UI, Physics, Navigation, Animation, Audio, Save/Load, Data, Networking. Also add after the table two short sections: (A) Cross-system contracts: a list of the 25 most important function or event contracts between systems exactly as the GDDs name them (caller, callee, name and signature, tick slot), and (B) the tick slot order of Simulation Core Core Rule 3 and which system runs in which slot. Quote names exactly; do not invent anything; if something is missing write GAP: <what>. Do not edit any file except the deliverable.",
+  "read": ["design/gdd/", "design/registry/entities.yaml"],
+  "write": ["production/gemini/runs/arch-tr-baseline/scratch/"],
+  "deliverables": ["production/gemini/runs/arch-tr-baseline/baseline.md"],
+  "output_format": "Markdown file: a header line 'Extracted from 20 GDDs | N requirements | all provisional', the table, then sections (A) and (B).",
+  "checks": [
+    {"type": "exists", "path": "production/gemini/runs/arch-tr-baseline/baseline.md"}
+  ]
+}
