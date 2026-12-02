@@ -27,7 +27,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 | Selection and danger overlays | Overlay | Shape-coded rings, brackets and marks drawn over the world |
 | Time controls | Input | Pause and 1x, 2x, 3x speed with hotkeys and buttons |
 | Panel over world | Modal / Navigation | A click or wheel over a panel never reaches the camera or picking |
-| Resource readout | Data display | Number plus icon, with a sign or arrow for changes |
+| Resource readout | Data display | Icon, name, `stock / capacity`, a fill bar and a full mark (shape) |
 | Refusal message | Feedback | Short reason in the message line or next to the cursor; stays long enough to read |
 | Tooltip | Feedback | Extra detail on hover or keyboard focus |
 | Build menu entry | Data display / Input | One row per unlocked building with cost and shortfall |
@@ -52,7 +52,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 ### Click select and box select
 **Category**: Input
 **Used In**: World view
-**Description**: Left click selects the nearest own unit inside a click tolerance; a left drag past `drag_px` draws a box and selects the units inside; double click selects every own unit of the same kind that is visible on screen (inside the window and not hidden by ground; Selection & Commands Core Rule 6). Direct hits are resolved by class priority before the click tolerance applies (Rules 3 and 4).
+**Description**: Left click selects the nearest own unit inside a click tolerance; a left drag past `drag_px_scaled` (`DRAG_PX` x interface scale, base 6 px) draws a box and selects the units inside; double click selects every own unit of the same kind that is visible on screen (inside the window and not hidden by ground; Selection & Commands Core Rule 6). Direct hits are resolved by class priority before the click tolerance applies (Rules 3 and 4).
 **Specification**:
 - Keyboard route: `select_next` / `select_prev` (Tab / Shift+Tab) cycle own units in id order (Rule 7).
 - Selected units show a ring (shape cue, not colour only).
@@ -104,7 +104,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 ### Time controls
 **Category**: Input
 **Used In**: HUD and keyboard
-**Description**: Pause and 1x, 2x, 3x speed; the pause reason (player, menu, focus, alert) is shown in a short word (Time Controls; HUD & Era Panel).
+**Description**: Pause and 1x, 2x, 3x speed; when paused for a reason other than the player, the reason is shown in one short word (`menu`, `focus` or `alert`, in the priority order menu > focus > alert; Time Controls; HUD & Era Panel Core Rule 4(d)). A pause by the player shows only the paused state.
 **Specification**: Space (`time_pause_toggle`) toggles pause; 1, 2, 3 (`time_speed_1..3`) select speed; all remappable. The HUD buttons are always visible and call the same actions. A modal may forward time actions (the pause menu does; a modal with a text field does not, and text-field priority always wins), otherwise the buttons are dimmed and inactive while the modal is open (Time Controls Core Rule 4).
 **Accessibility**: buttons are keyboard-focusable; the active state is marked by a shape and a word, not colour alone.
 **When to Use**: Any time the player wants to stop, slow or speed up the village.
@@ -113,7 +113,7 @@ Input priority (Camera & Input Core Rule 13): text field or modal first, then HU
 ### Panel over world
 **Category**: Modal / Navigation
 **Used In**: Every HUD panel and menu
-**Description**: Clicks and wheel over a panel are consumed by the panel. Modals take all keys and mouse and pause the game (Camera & Input Rule 13).
+**Description**: Clicks and wheel over a panel are consumed by the panel. Modals take all keys and mouse and pause the game (Camera & Input Rule 13); the only exception is the forwarding of time actions by a modal such as the pause menu (see Time controls).
 **Specification**: Focus order is logical. Escape closes the topmost modal; it closes a toggleable HUD panel only while the `HUD` input context has focus (`hud_focus`, F6); otherwise it follows the world precedence of Selection & Commands (box, placement, selection, pause menu). Godot's dual focus behaviour (introduced in 4.6, applies to 4.7.2) must be checked per screen.
 **Accessibility**: every panel is reachable by Tab inside the HUD context; opening a panel by key moves focus into it.
 **When to Use**: Every HUD panel and every menu that sits above the world.
@@ -151,8 +151,8 @@ Controls used in Milestone 1 are specified in full here; controls needed only by
 | Progress bar | Resource fill, requirement percent, build progress | Fill follows its value over 150 to 250 ms, clamped at 100 %; always with the numbers | Numbers carry the meaning | Full |
 | Toast (message) | Message line | See Refusal message | See Refusal message | Full |
 | Tooltip | Truncated text, shortened numbers | See Tooltip below | See Tooltip below | Full |
-| Modal and dialog | Pause menu, confirmations (Vertical Slice) | Takes all input, pauses with the reason `menu`; Esc closes; the default button is the safe one | Focus is trapped inside; focus returns to the opener on close | Stub |
-| Scroll | Long lists | Wheel and keyboard; scroll position kept per list | Focus follows the scroll | Stub |
+| Modal and dialog | Pause menu, confirmations (Vertical Slice) | Takes all input, pauses with the reason `menu`; Esc closes; the default button is the safe one. Exception: a modal may forward time actions (see Time controls) | Focus is trapped inside; focus returns to the opener on close | Stub |
+| Scroll | Long lists (the build menu scrolls, HUD GDD Edge Cases) | Wheel and keyboard; scroll position kept per list; the wheel over a panel never reaches the camera | Focus follows the scroll | Full |
 | Slider, dropdown, input field, tab bar, grid | Settings, save names (Vertical Slice) | Defined with Menus & Settings | Keyboard operable, labelled, 16 px text minimum | Deferred |
 
 ## Game-Specific HUD Patterns
@@ -161,7 +161,7 @@ Controls used in Milestone 1 are specified in full here; controls needed only by
 **Category**: Feedback
 **Used In**: HUD counters, truncated messages, build entries, later terrain modifiers
 **Description**: A small text box with extra detail about the element under the pointer or holding keyboard focus.
-**Specification**: Appears after a short pointer delay (provisional 0.5 s) or at once on keyboard focus; stays while the element is hovered or focused; at most 2 lines; text scales with the interface scale (up to 24 px at 150 %) and the box stays inside the screen; Esc or leaving the element hides it.
+**Specification**: Appears after a short pointer delay (provisional 0.5 s) or at once on keyboard focus; stays while the element is hovered or focused; at most 2 lines; text scales with the interface scale (up to 24 px at 150 %) and the box stays inside the screen; Leaving the element hides it; Esc hides the tooltip first and does nothing else on that press (a second Esc follows the Panel over world rule).
 **Accessibility**: the same information is reachable by keyboard focus, never hover only; at least 4.5:1 contrast.
 **When to Use**: Full names, exact values behind shortened numbers, the full text of a message truncated at 90 characters.
 **When NOT to Use**: Never for information the player needs to act (put it in the panel or message line).

@@ -156,7 +156,7 @@ If space runs out at 150 % scale on a narrow screen, CAN HIDE elements yield fir
 
 | Event | Where | Form | Duration |
 |---|---|---|---|
-| Order accepted | World marker (overlays) | Marker on target | Short; not in the message line |
+| Order accepted | World marker (overlays) | Marker on target | `ORDER_MARKER_S` = 1.5 s; not in the message line |
 | Order refused | Cursor marker plus message line | Marker with shape backup; sentence with the reason | 1 s marker, 6 s message |
 | Storage full | Counter full mark plus message | Shape mark and warning sentence | Message 6 s, folded |
 | No housing or food for a birth | Message | Warning sentence | 6 s |
@@ -210,7 +210,7 @@ From the GDD: `MESSAGES_VISIBLE` (3, range 1 to 5), `INFO_SECONDS` 4 and `WARN_S
 
 | Question | Owner | Resolution |
 |---|---|---|
-| Which side for the era panel and the build menu (right and left, or both right)? | Owner | Open; shown as right and left above |
+| Which side for the era panel and the build menu? The HUD GDD suggests both opening on the right; this spec shows right and left | Owner | Open; owner decides |
 | Is the idle button a separate control or part of the top bar group? | Owner | Shown in the top bar; confirm in review |
 | An alert log to reopen recent messages (accessibility reading-time rule) | Claude with the GDD | Not in the HUD GDD; propose a small log or the Help panel |
 | Tooltip behaviour with keyboard focus and at 150 % | Claude | Define in the pattern library |
