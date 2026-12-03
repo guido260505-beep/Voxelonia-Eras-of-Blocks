@@ -6,5 +6,5 @@ Engine: Godot 4.7.2
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
 | Simulation Core | Foundation | simulation-core | simulation-core.md | 12 stories | Ready |
-| Content Database | Foundation | content-database | content-database.md | Not yet created | Ready |
+| Content Database | Foundation | content-database | content-database.md | 13 stories | Ready |
 | Voxel Rendering & Models | Foundation | voxel-rendering-models | voxel-rendering-models.md | 12 stories | Ready |

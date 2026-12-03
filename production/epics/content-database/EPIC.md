@@ -4,19 +4,20 @@
 > **GDD**: design/gdd/content-database.md
 > **Architecture Module**: content (`src/sim/content/`, data in `data/content/`)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories content-database`
+> **Stories**: 13 stories, see the Stories table
 
 ## Overview
 
-Content Database holds the game numbers and definitions as immutable data (resources, nodes, buildings, eras, villager tuning, land and generation data), loaded once and validated atomically. No other system hardcodes a number. This epic builds the loader, the validation rules, the query API and `content_version`. Note: the GDD is still marked "re-review pending" with 6 open hardening items (owner decision); resolve or accept them before the first story is written.
+Content Database holds the game numbers and definitions as immutable data (resources, nodes, buildings, eras, villager tuning, land and generation data), loaded once and validated atomically. No other system hardcodes a number. This epic builds the loader, the validation rules, the query API and `content_version`.
 
 ## Governing ADRs
 
 | ADR | Decision Summary | Engine Risk |
 |-----|------------------|-------------|
 | ADR-0007 | Content data format, loader and validation V1 to V13, W1 to W17 | LOW |
-| ADR-0006 | `content_version` is part of the hash inputs | MEDIUM |
+| ADR-0006 | `content_version` is FNV-1a 64 over the canonical ordered content tables, computed at load (Decision 4); it is not part of the state hash | MEDIUM |
 | ADR-0012 | Save compatibility uses `content_version` and `has_id` | MEDIUM |
+| ADR-0017 | Content query cost is at most 5% of the tick p99 (story 013) | MEDIUM |
 | ADR-0016 | Fixture databases injected for tests | MEDIUM |
 
 All listed ADRs are Accepted.
@@ -39,6 +40,26 @@ All listed ADRs are Accepted.
 | TR-content-database-012 | Automated checks shall validate the complete Milestone 1 fixture and query immutability, while tuning changes remain data changes checked against owner constraints. | ADR-0016 ✅ |
 
 Requirements covered by Accepted ADRs: 11 / 12. Partial rows are listed above; they are not gaps, but their story must settle what the ADRs leave open.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | The loader: Loaded and Rejected states, file errors, load once | Logic | Ready | ADR-0007, ADR-0016 |
+| 002 | Table schemas, id format, ranges and references | Logic | Ready | ADR-0007 |
+| 003 | The query API: declaration order, id guard, immutability | Logic | Ready | ADR-0007 |
+| 004 | Era requirements: the rule, no-requirement eras and the last era | Logic | Ready | ADR-0007 |
+| 005 | The Milestone 1 data files and the link to a new game | Integration | Ready | ADR-0007, ADR-0016 |
+| 006 | Derived figures: speed in tiles per second, seconds from ticks, totals to leave the Stone Age | Logic | Ready | ADR-0007, ADR-0016 |
+| 007 | Land and map tables: owner values and table queries | Logic | Ready | ADR-0007 |
+| 008 | Terrain load checks V1 to V13 | Logic | Ready | ADR-0007 |
+| 009 | Computed W1: minimum node counts recomputed from the data | Logic | Ready | ADR-0007, ADR-0016 |
+| 010 | World load checks W2 to W17, additions (a) to (m) and the defect fixtures | Logic | Ready | ADR-0007 |
+| 011 | The content version: deterministic, covers every table, no generator version | Logic | Ready | ADR-0006, ADR-0007 |
+| 012 | Save compatibility: same version, changed content, missing id | Logic | Ready | ADR-0007, ADR-0012 |
+| 013 | Content queries cost at most 5 percent of the tick | Integration | Ready | ADR-0006, ADR-0016, ADR-0017 |
+
+All 33 acceptance criteria of the GDD are covered, each in exactly one story.
 
 ## Definition of Done
 

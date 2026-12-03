@@ -1,0 +1,31 @@
+{
+  "id": "stories-content-review-r1",
+  "type": "doc-review",
+  "instruction": "Review the 13 story files production/epics/content-database/story-*.md (plus EPIC.md and production/epics/index.md) as an independent reviewer. Standard: .claude/skills/story-readiness/SKILL.md and .claude/docs/templates/story.md (lean mode, standard workflow, story_granularity balanced = 2 to 4 acceptance criteria per story). Check against design/gdd/content-database.md (Acceptance Criteria table, numbered 1 to 33, and its Core Rules and Formulas), docs/architecture/tr-registry.yaml (TR-content-database-*), docs/architecture/requirements-traceability.md, the ADRs named in each story (docs/architecture/adr-0006, 0007, 0012, 0016, 0017; adr-0001, 0002, 0003 for the sim/ rules) and docs/architecture/control-manifest.md (Manifest Version 2026-12-02). Sibling epics already written: production/epics/simulation-core/ and production/epics/voxel-rendering-models/. Verify: (1) every AC text equals the GDD row with the same number and all 33 ACs are covered exactly once; (2) each story TR-ID exists and the ADR named is the one that governs the story (TR-006 is graded Partial and its story must settle what ADR-0007 leaves open); (3) the dependency chain has no cycle and no story needs, to pass its own acceptance criteria, something a later story builds (check every AC of every story against the stories it depends on, including the cross-epic references to simulation-core story files: do those files exist and say what is claimed); (4) stories are implementable and testable as written, test paths follow .claude/rules/test-standards.md (gdUnit4: [system]_[feature]_test.gd); (5) no invented requirement and every statement in the Implementation Notes is true against the GDD and the ADRs (numbers included, e.g. the data-file names, ADR-0007 interface, ADR-0006 hash writer, ADR-0012 load path); (6) 2 to 4 ACs per story; (7) the sim/ lint rule (no floats, no `/` or `%` on signed values in sim/) is respected by what story 006 and 011 ask for; (8) the performance wording of story 013 matches ADR-0017 (p99, Recommended tier, ceilings NOT SET). Blocking = wrong or missing AC, wrong TR or ADR, a dependency cycle or forward dependency, an untestable story, a claim false against the sources. Everything else is recommended: do not inflate. Be concrete: file, quoted text, what is wrong and why. Do not edit any repository file.",
+  "read": [
+    "production/epics/content-database/",
+    "production/epics/simulation-core/",
+    "production/epics/index.md",
+    "design/gdd/content-database.md",
+    "docs/architecture/tr-registry.yaml",
+    "docs/architecture/requirements-traceability.md",
+    "docs/architecture/",
+    "docs/architecture/control-manifest.md",
+    ".claude/skills/story-readiness/SKILL.md",
+    ".claude/docs/templates/story.md",
+    ".claude/rules/test-standards.md"
+  ],
+  "deliverables": [
+    "production/gemini/runs/stories-content-review-r1/review.md"
+  ],
+  "write": [
+    "production/gemini/runs/stories-content-review-r1/scratch/"
+  ],
+  "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+  "checks": [
+    {
+      "type": "exists",
+      "path": "production/gemini/runs/stories-content-review-r1/review.md"
+    }
+  ]
+}
