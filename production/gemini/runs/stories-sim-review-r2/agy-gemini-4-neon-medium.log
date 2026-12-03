@@ -1,0 +1,7 @@
+Revisione completata e salvata in [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-sim-review-r2/review.md).
+
+- **File scritto:** [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-sim-review-r2/review.md) (nessun altro file modificato).
+- **Esito:** `NEEDS REVISION` — **Blocking: 1**, **Recommended: 5**.
+- **Unico punto bloccante:** in [story-012-tick-cost-profiling.md](file:///C:/Dev/voxelonia/production/epics/simulation-core/story-012-tick-cost-profiling.md#L36), la seconda voce (`AC-ADR`) cita come fonte `ADR-0017 Simulation Core row and TR-simulation-core-012`, ma il tetto di `50 ms p99` per export e hash si trova nella riga `Save snapshot (export + hash)` di `ADR-0017` e in `TR-save-load-012` (non in `TR-simulation-core-012`, che riguarda solo il tick da 4 ms).
+- **Verifiche OK:** tutti i 33 AC del GDD corrispondono parola per parola, gli 8 AC esclusi sono assegnati correttamente in [EPIC.md](file:///C:/Dev/voxelonia/production/epics/simulation-core/EPIC.md), non ci sono cicli né dipendenze in avanti, e `AC 7` (story 005) e `AC 41` (story 003) sono testabili con le dipendenze dichiarate. Nessun dubbio rimasto aperto.
+

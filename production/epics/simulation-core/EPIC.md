@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulation-core.md
 > **Architecture Module**: sim_core (`src/sim/core/`)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories simulation-core`
+> **Stories**: 12 stories, see the Stories table
 
 ## Overview
 
@@ -20,8 +20,9 @@ Simulation Core is the deterministic engine that advances the game world in fixe
 | ADR-0004 | Fixed tick scheduler and central slot order, game start order | LOW |
 | ADR-0005 | Command queue and per-frame event buffer | LOW |
 | ADR-0006 | State hash and hash32 (golden hashes depend on it) | MEDIUM |
+| ADR-0012 | Load path: staged validation refuses damaged saves (story 010) | MEDIUM |
 | ADR-0016 | Test strategy and fixtures (headless, hash comparison) | MEDIUM |
-| ADR-0017 | Performance envelope: 4 ms mean tick, hardware tiers | MEDIUM |
+| ADR-0017 | Performance envelope: 4 ms p99 tick, hardware tiers | MEDIUM |
 
 All listed ADRs are Accepted.
 
@@ -45,6 +46,25 @@ All listed ADRs are Accepted.
 | TR-simulation-core-014 | At tick end, removing a resource node or a building shall raise `occupancy_version` by 1 per removal, and a tick that removes nothing that changes occupancy shall leave it unchanged; the value is part of the state hash. | ADR-0003,ADR-0006 ✅ |
 
 Requirements covered by Accepted ADRs: 12 / 14. Partial rows are listed above; they are not gaps, but their story must settle what the ADRs leave open.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | State records and entity lifecycle | Logic | Ready | ADR-0003 |
+| 002 | Deterministic helpers: mulberry32, tile, position and time formulas | Logic | Ready | ADR-0002 |
+| 003 | State hash, world hash and occupancy version in the hash | Logic | Ready | ADR-0006 |
+| 004 | Previous position and drawing interpolation formula | Logic | Ready | ADR-0003 |
+| 005 | State export, import and per-tile map separation | Logic | Ready | ADR-0003 |
+| 006 | Tick scheduler, slot order and game lifecycle | Logic | Ready | ADR-0004 |
+| 007 | Command queue, submit pre-check, rejection and the event buffer | Logic | Ready | ADR-0005 |
+| 008 | Faction ownership checks and player/rival parity | Logic | Ready | ADR-0005 |
+| 009 | Frame event buffer lifecycle and schema enforcement | Logic | Ready | ADR-0005 |
+| 010 | Import validation: unknown version, bad ids and damaged values | Logic | Ready | ADR-0012 |
+| 011 | Replay determinism test suite | Integration | Ready | ADR-0016 |
+| 012 | Tick cost and hash export profiling at 1,000 villagers | Integration | Ready | ADR-0017 |
+
+Acceptance criteria not covered here, with their owner: AC 19 (Time Controls epic); AC 26, 34, 36, 39 (Pathfinding & Movement); AC 37 (World & Map Generation and Save/Load); AC 38 (Pathfinding & Movement with Terrain); AC 40 (Save/Load).
 
 ## Definition of Done
 

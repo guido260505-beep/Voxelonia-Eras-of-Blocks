@@ -1,0 +1,7 @@
+Ho completato la revisione indipendente delle 12 story di Simulation Core (`story-001`..`story-012`), di [EPIC.md](file:///C:/Dev/voxelonia/production/epics/simulation-core/EPIC.md) e di [index.md](file:///C:/Dev/voxelonia/production/epics/index.md).
+
+- **File scritto:** [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-sim-review-r1/review.md) (nessun altro file modificato).
+- **Esito:** `NEEDS REVISION` — **Blocking: 8**, **Recommended: 9**, **Checked and correct: 9**.
+- **Punti bloccanti principali:** dipendenze in avanti tra le story (in particolare su `hash.gd`, `events.gd`, `export.gd`, `interpolation.gd` e `tick()`), ADR/TR errati in `story-009` (`ADR-0003` e `TR-simulation-core-001` invece di `ADR-0012` / `TR-simulation-core-006`), `src/sim/core/interpolation.gd` in `story-010` che usa float dentro `sim/` contro `ADR-0002`, il budget del tick indicato come `4 ms mean` invece di `4 ms p99` in 7 file, e 3 problemi in `story-012` (1 solo AC sotto il minimo di 2 per `balanced`, percorso test senza `_test.gd` e fuori da `tests/integration/`, riferimento hardware `Ryzen 5 3600 + RTX 2060 Super` non presente nelle fonti e regola di fallimento del test in conflitto con `ADR-0016`/`ADR-0017`).
+- **Incertezze:** non ho eseguito lo script bash `.claude/scripts/story-facts.sh` né `.claude/scripts/adr-status.sh` (non erano nella lista di lettura di `PROMPT.md`); tutti i controlli su AC, TR-ID, ADR, manifest e dipendenze sono stati verificati direttamente sui file autorizzati.
+
