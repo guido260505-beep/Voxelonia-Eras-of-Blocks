@@ -1,0 +1,31 @@
+Voxelonia: Eras of Blocks
+Copyright (c) 2026 guido260505-beep (https://github.com/guido260505-beep). All rights reserved.
+
+This repository is published so that people can READ it: to see the game and how it is being
+made. It is "source-available", NOT open source.
+
+You MAY:
+  - view and read the files in this repository on GitHub;
+  - fork it on GitHub only as far as the GitHub Terms of Service require for viewing;
+  - quote short excerpts when writing about or reviewing the project, with credit and a link.
+
+You may NOT, without prior written permission from the copyright holder:
+  - copy, modify, merge, publish, distribute, sublicense or sell the code, the design
+    documents, the art, the models or any other content of this repository, in whole or in part;
+  - use any of it, or work derived from it, in another game, product or service;
+  - use the name "Voxelonia" or "Voxelonia: Eras of Blocks" for another project.
+
+No licence or right is granted by implication, estoppel or otherwise, except as stated above.
+
+THIRD-PARTY PARTS
+The following parts are NOT covered by this notice and stay under their own licences
+(see the LICENSE file in each folder):
+  - addons/gdUnit4/      MIT License, Copyright (c) 2023 Mike Schulze
+  - addons/godot_mcp/    MIT License, Copyright (c) 2026 Johnny D
+  - docs/studio/ and the Claude Code Game Studios template files in .claude/
+                         MIT License, Copyright (c) 2026 Donchitos
+  - riferimento-web/ dependencies are installed from npm under their own licences.
+
+THE CONTENT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+For permissions, open an issue or contact the owner through GitHub.

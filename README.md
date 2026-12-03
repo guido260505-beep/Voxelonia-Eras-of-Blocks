@@ -62,6 +62,12 @@ entirely with **[Claude Code](https://claude.com/claude-code)**, used as a whole
 | `tools/` | Pipeline and delegation scripts |
 | `prototypes/`, `riferimento-web/` | Throwaway prototypes and the old web version |
 
+## License
+
+**All rights reserved.** This repository is public so the project can be read and followed,
+but it is not open source: you may not reuse the code, design or art in other projects.
+Third-party addons and the studio template keep their own MIT licences. See [`LICENSE`](LICENSE).
+
 ## Running it
 
 Open `project.godot` in Godot 4.7.2. The playable build is not ready yet: the code so far is
