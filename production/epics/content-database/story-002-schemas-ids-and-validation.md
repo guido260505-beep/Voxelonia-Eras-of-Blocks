@@ -70,7 +70,24 @@ Declare the schema of the twelve tables as data (Core Rule 2: required fields, t
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/content_database/content_database_schema_validation_test.gd`; `tests/fixtures/content/ (one broken copy per defect)`
+
+**What to test**:
+- AC 8: one fixture per defect listed in the criterion (duplicate id, missing field, broken references, negative cost, zero where 1 is the minimum, unknown field, wrong types, id `Hut`, 27.5, 2,147,483,648, missing start setup, empty tables, era rule defects, missing climate, terrain rules or map record); each is Rejected and the message names table, entry and problem
+- AC 9: the limit fixtures (speed 1 and 255, 2,147,483,647, 1 build tick, zero-unit cost key, and so on) are accepted; speed 0 and speed 256 are Rejected
+- AC 32: Chief's Hut capacity 150 per kind and Stockpile 100, other buildings absent or 0; missing, fractional, negative, wrong-type or over-ceiling capacity is refused
+- Each validator function has its own failing fixture (ADR-0007)
+
+**Edge cases to cover**:
+- -2,147,483,648 (refused as well as +2,147,483,648)
+- several defects in one file: all diagnostics are returned together
+- file order of the tables must not matter
+- an unknown id inside a goods list
+
+**Estimated test count**: ~14 unit tests
+
 
 ---
 

@@ -70,7 +70,25 @@ Create the loader entry point `Content.load_from(dir_path: String) -> Result` an
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/content_database/content_database_loader_test.gd`; `tests/fixtures/content/ (fixture folder with a tiny valid set of twelve files)`
+
+**What to test**:
+- AC 11: a missing file and a file with a syntax error are each Rejected and the message names the file
+- AC 10: a Rejected database refuses game creation with the validation message, and any query in a test build reports a programming error
+- AC 21: after editing the data file on disk, queries still return the loaded values
+- The checked integer cast: accepts whole numbers, refuses 12.5 and values outside the field domain
+
+**Edge cases to cover**:
+- all twelve files missing
+- an empty file
+- a file that is valid JSON but not an object
+- a second load call (the states Loaded and Rejected are final)
+- the temp-folder helper must clean up after itself (no leftovers in `user://`)
+
+**Estimated test count**: ~8 unit tests
+
 
 ---
 

@@ -68,7 +68,24 @@ Implement `tick()`: tick += 1, apply due commands in issue order, run the slots 
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_tick_test.gd`
+
+**What to test**:
+- AC 3: a command due at tick 5 is applied before any system runs; the systems run in the declared order (each registered test system records its call)
+- AC 5: a paused game at tick 20: the counter stays 20, a queued command is applied on tick 21, not before
+- AC 22: a new game starts Paused at tick 0; a loaded save leaves the game Paused at the saved tick
+- AC 27: creating a new game while another is Running or Paused at tick 300 gives Paused at tick 0 with the new seed's state and the old state gone
+
+**Edge cases to cover**:
+- two commands due at the same tick (order of arrival)
+- a system that creates an entity during the tick
+- stepping one tick while paused
+- creating a game twice in a row
+
+**Estimated test count**: ~8 unit tests
+
 
 ---
 

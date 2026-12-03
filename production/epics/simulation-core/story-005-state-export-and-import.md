@@ -67,7 +67,24 @@
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_export_test.gd`
+
+**What to test**:
+- AC 1: the written-out state of a new game holds exactly the fields of the criterion (seed, tick, generator state, next id, factions, villagers with current positions only, nodes, buildings, queue, pending route-search records, occupancy version)
+- AC 7: write out then read back gives an equal state with the same hash; each one-field variant gives a different hash
+- AC 30: after loading a save made at tick 500, previous position equals current position for every moving entity, and drawing at any alpha gives the current position
+- AC 35: the written state contains no terrain, biome, band, height or other per-tile array
+
+**Edge cases to cover**:
+- saving at tick 0
+- an entity that is mid-move
+- empty queue and empty search records
+- a variant that changes only the order of two rows
+
+**Estimated test count**: ~8 unit tests
+
 
 ---
 

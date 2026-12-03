@@ -66,7 +66,22 @@ Derive `prev_pos` by copying `curr_pos` before movement in `sim/` (it is not sto
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_interpolation_test.gd`
+
+**What to test**:
+- AC 10: a villager moving from 1,408 to 1,536 in one tick has previous 1,408 and current 1,536
+- AC 14: previous 1,408 and current 1,536 at alpha 0, 0.25 and 0.999 gives 1,408, 1,440 and a value below 1,536; a new entity is drawn at its current position at any alpha
+
+**Edge cases to cover**:
+- alpha exactly 0 and just below 1
+- an entity that did not move (previous equals current)
+- a newly created entity in the same frame
+- the float math must live in `present/`, never in `sim/` (lint)
+
+**Estimated test count**: ~5 unit tests
+
 
 ---
 

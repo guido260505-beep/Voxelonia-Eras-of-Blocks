@@ -67,7 +67,23 @@ Create the typed record classes for factions, nodes, buildings, villagers and th
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_state_test.gd`
+
+**What to test**:
+- AC 18: an entity created during tick 10 is not updated in tick 10; its first update is tick 11
+- AC 24: an entity removed during tick 10 is still present while the systems run and gone when the tick ends
+- AC 24: a later new entity gets an id greater than every earlier id, including ids of removed entities
+
+**Edge cases to cover**:
+- create and remove in the same tick
+- removing the entity with the highest id, then creating another (the id must still rise)
+- creating many entities in one tick (order of ids)
+- removing an id that does not exist (must be refused, never silently ignored)
+
+**Estimated test count**: ~6 unit tests
+
 
 ---
 

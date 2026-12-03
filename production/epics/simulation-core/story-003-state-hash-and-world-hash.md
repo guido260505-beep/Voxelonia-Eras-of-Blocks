@@ -67,7 +67,24 @@ Hash the canonical stream with FNV-1a 64-bit (each integer as 8 bytes little-end
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_hash_test.gd`
+
+**What to test**:
+- AC 9: 1,000 read-only queries change neither the state hash nor the generator state
+- AC 41: removing a node or a building at the end of a tick raises `occupancy_version` by 1 per removal (2 removals = +2) and the version is part of the state hash
+- Golden values: the FNV-1a 64-bit test vectors and the signed offset basis -3750763034362895579 of ADR-0006 (64-bit multiplication must wrap)
+- The world hash is the state hash without the tick and the queue
+
+**Edge cases to cover**:
+- empty tables (counts are written, so an empty table still changes the stream)
+- two states that differ in exactly one field must hash differently
+- row boundaries: moving one row from one table to another must change the hash
+- no floats and no previous positions in the hash
+
+**Estimated test count**: ~8 unit tests
+
 
 ---
 

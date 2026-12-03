@@ -66,7 +66,23 @@ Build the shared palette as plain data: 144 colours, index `b * 8 + s` for base 
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/voxel_rendering_models/voxel_rendering_models_palette_test.gd`
+
+**What to test**:
+- AC 27: 144 colours, index `b x 8 + s` valid for b 0 to 17 and s 0 to 7 (the last is 143), base 16 shade 4 is `#6A3E6E`, base 17 shade 4 is `#24485A`, colours of bases 0 to 15 and their indices unchanged, the eight shade factors unchanged
+- AC 13: side and corner cubes (0,0,0), (1,0,0), (1,0,1), (1,1,0) give brightness 1.0, 0.89, 0.76, 0.6
+- AC 21: an unknown faction colour is bone-coloured and a test build reports a programming error
+
+**Edge cases to cover**:
+- index 143 and index 144 (just outside)
+- shade 0 and shade 7
+- both side cubes filled (darkest case)
+- base 18 (does not exist)
+
+**Estimated test count**: ~7 unit tests
+
 
 ---
 

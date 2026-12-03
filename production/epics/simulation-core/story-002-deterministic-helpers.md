@@ -70,7 +70,25 @@ Implement `mulberry32`/`next_int` with every operation masked to 32 bits, the sh
 
 ## QA Test Cases
 
-*N/A - no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From the sprint 001 QA plan (`production/qa/qa-plan-sprint-001-2026-12-03.md`):*
+
+**Test file path**: `tests/unit/simulation_core/simulation_core_helpers_test.gd`; `tests/unit/simulation_core/simulation_core_dependency_test.gd`; `tests/fixtures/rng_web_prototype_outputs.json (fixture data, not a test)`
+
+**What to test**:
+- AC 11: tile 0, tile 127, position 255 and position 256 convert to centre 128, centre 32,640, tile 0 and tile 1; the invalid inputs of the criterion (negative position, position 32,768) are refused
+- AC 12: tick 0 and tick 36,000 convert to 0 s and 3,600 s
+- AC 13: seed 1 and `next_int(6)` three times gives 1, 1, 4, raw outputs 814,657,751, 1,364,887,502, 3,363,306,467, state 191,034,285 after the first call; `next_int(1)` always returns 0
+- AC 31: `next_int(0)` and `next_int(-1)` report a programming error (assertion) in a test build
+- Lint test of the story: a scan of `sim/` that fails on forbidden identifiers (random, clock, float division on signed values; manifest rule of ADR-0001 and ADR-0002)
+
+**Edge cases to cover**:
+- negative numbers in floor division and modulo (rounding toward minus infinity)
+- the last valid tile and the first invalid position
+- seed 0 and a very large seed
+- a deliberately forbidden identifier planted in a temporary file must make the lint test fail
+
+**Estimated test count**: ~10 unit tests
+
 
 ---
 

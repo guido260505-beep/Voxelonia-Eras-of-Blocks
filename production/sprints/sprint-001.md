@@ -70,7 +70,7 @@ Planned total: Must 4 days, plus Should 4 days = 8 days (the whole available cap
 
 - [ ] All Must Have tasks completed
 - [ ] All tasks pass acceptance criteria
-- [ ] QA plan exists (`production/qa/qa-plan-sprint-001-[date].md`, from `/qa-plan sprint`)
+- [ ] QA plan exists (`production/qa/qa-plan-sprint-001-2026-12-03.md`, from `/qa-plan sprint`)
 - [ ] All Logic/Integration stories have passing unit/integration tests
 - [ ] Smoke check passed (`/smoke-check sprint`)
 - [ ] QA sign-off report: APPROVED or APPROVED WITH CONDITIONS (`/team-qa sprint`)
@@ -78,6 +78,6 @@ Planned total: Must 4 days, plus Should 4 days = 8 days (the whole available cap
 - [ ] Design documents updated for any deviations
 - [ ] Code reviewed, committed and pushed to `origin/main` after each APPROVED story
 
-> QA plan: run `/qa-plan sprint` before implementation begins.
+> QA plan: `production/qa/qa-plan-sprint-001-2026-12-03.md`
 
 Producer review: PR-SPRINT skipped — Lean mode.
