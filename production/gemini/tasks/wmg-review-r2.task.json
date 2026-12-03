@@ -1,0 +1,26 @@
+{
+  "id": "wmg-review-r2",
+  "type": "doc-review",
+  "instruction": "Review design/gdd/world-map-generation.md as an independent reviewer. This is review ROUND 2. It was rewritten from a fixed 128x128 map into an infinite chunked world and then extended with two later owner decisions of 2026-12-03: a two-layer terrain (a step-limited walkable base layer up to 71 cubes plus a mountain layer up to 1,000 cubes with cliffs defined by slope and gorges as passes) and an edit overlay for terrain edits (Core Rule 20); the owner decisions are in production/design-change-plan-2026-12-03.md (D1, D5, D6, step 0 scope) and the agreed technical base is design/gdd/reviews/world-map-generation-chunked-revision-brief.md. The old text is in git history; the document deliberately does NOT edit sibling GDDs and lists their needed changes in its Open Questions: a sibling GDD that still describes the old fixed map is NOT a blocking finding if the conflict is listed there. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Recompute every number, worked example and golden value you can with small Python scripts inside the scratch folder (hash32 and vnoise with negative coordinates, the tent/lift/highland examples and AC 40, the mountain-layer examples and AC 46, the vnoise step bound D(P) of AC 48, the pad clearance m, HALO, the spiral counts, the temperature example). Check every proof: window exactness of the step limiter, F1/F2/F3 for rivers and fords, items i to xiii, the window chain of Core Rule 5 (93 tiles), and whether each guarantee claimed for the start area is really ensured by a check or a proof. Check that every acceptance criterion is testable and bounded to about 1,000 tiles of the start. Blocking = a wrong number or example, a contradiction inside the document, a false claim about a sibling document, a rule that cannot be implemented or tested, an invariant that is not guaranteed, or a conflict with a sibling GDD that is not listed in Open Questions. Everything else is recommended: do not inflate. Be concrete: section, quoted text, what is wrong and why. Do NOT edit any GDD. The round-1 review is in production/gemini/runs/wmg-review-r1/review.md: check that each of its blocking items is now fixed, and say so per item.",
+  "read": [
+    "design/gdd/world-map-generation.md",
+    ".claude/skills/design-review/SKILL.md",
+    "design/gdd/",
+    "design/registry/entities.yaml",
+    "production/design-change-plan-2026-12-03.md",
+    "production/gemini/runs/wmg-review-r1/review.md"
+  ],
+  "deliverables": [
+    "production/gemini/runs/wmg-review-r2/review.md"
+  ],
+  "write": [
+    "production/gemini/runs/wmg-review-r2/scratch/"
+  ],
+  "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists.",
+  "checks": [
+    {
+      "type": "exists",
+      "path": "production/gemini/runs/wmg-review-r2/review.md"
+    }
+  ]
+}

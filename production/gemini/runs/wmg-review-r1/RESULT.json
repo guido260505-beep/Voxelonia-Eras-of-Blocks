@@ -1,0 +1,25 @@
+{
+  "id": "wmg-review-r1",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 0,
+      "seconds": 484,
+      "quota_error": false,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "gemini-4-neon-medium",
+  "changed_files": [
+    "production/gemini/runs/wmg-review-r1/review.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/wmg-review-r1/review.md: True"
+    }
+  ]
+}
