@@ -58,7 +58,7 @@ Planned total: Must 4 days, plus Should 4 days = 8 days (the whole available cap
 |------|------------|--------|------------|
 | Velocity unknown: S/M/L sizes are untested | High | Medium | Measure real days in this sprint and rescale the next one; keep Nice to Have as the first thing dropped |
 | CDB-2 (size L, 3 days) overruns | Medium | Medium | It is Should Have; CDB-1 and the Simulation Core stories do not depend on it |
-| Route-search throughput and save hash cost are open risks with no spike in the backlog (gate-check CONCERNS, 2026-12-02) | Medium | High | Not in this sprint on purpose: the save hash is measured by simulation-core story 012 later; a route-search spike story is to be written with `/create-stories` or a prototype before the Pathfinding epic |
+| Route-search throughput and save hash cost (gate-check CONCERNS) | Low (save hash) / Medium (route search) | Medium | Spiked on 2026-12-03 (`production/qa/evidence/spike-search-and-hash-2026-12-03.md`): save hash 16 ms p99 vs 50 ms, risk retired for now; route search is fine up to about 100 villagers but saturates at 1,000 with trips of 12+ tiles. A decision on the A* heuristic belongs with the Pathfinding epic; repeat both spikes on the desktop |
 | No QA plan yet | High | Medium | Run `/qa-plan sprint` before implementation begins |
 | Plan usage limit (80 percent) interrupts work | Medium | Low | Work sequentially, finish and push one story at a time (CLAUDE.md step 7), resume later |
 
