@@ -1,39 +1,68 @@
 # Voxelonia: Eras of Blocks
 
-Voxel strategy-management game with a vast map, multiple tribes, slow progression through the eras,
-automation and animated combat. Goal: release on Steam.
+A calm voxel strategy game for PC (Steam, Windows first). You guide a small tribe from the
+Stone Age to the Modern Age on one large 3D world with mountains, rivers and biomes.
 
-> Claude Code Game Studios (CCGS) workflow docs: see [`docs/studio/`](docs/studio/README.md).
+**The hook: Factorio meets Minecraft, but every good is physical.** At first villagers carry
+each log and stone by hand. Then carts take over, then water wheels, belts and assembly lines.
+Automation grows out of your own early hand-carried logistics, so it is never just a
+multiplier in a menu, and the village still feels inhabited by people.
 
-## Running locally
+## How it is being made
 
-Requirements: Node.js 22+.
+The owner of this project is **not a professional developer**. The game is being built almost
+entirely with **[Claude Code](https://claude.com/claude-code)**, used as a whole game studio:
 
-```powershell
-npm install
-npm run dev
-```
+- **Studio workflow.** The repo runs the *Claude Code Game Studios* template
+  ([`docs/studio/`](docs/studio/README.md)): specialised agents, skills for each phase
+  (concept, design, architecture, epics, stories, sprints) and gates between phases.
+- **Design first.** Every system has a game design document in [`design/gdd/`](design/gdd/)
+  with rules, formulas, edge cases, tuning knobs and testable acceptance criteria.
+- **Architecture decisions** are recorded as ADRs in [`docs/architecture/`](docs/architecture/).
+- **Review loop.** A document or feature is finished only when its review says *APPROVED* with
+  zero blocking items. Reviews are also run by an independent model (Gemini, through
+  [`tools/delegate.py`](tools/)), which sees only the files, never the author's reasoning.
+- **Delegation.** Claude (Opus) talks with the owner and makes the design calls; narrow,
+  repetitive tasks with written briefs go to cheaper models (Sonnet subagents, Gemini).
+- **Procedural art.** Terrain, buildings and units are built in code from voxel shapes
+  (see [`design/art/art-bible.md`](design/art/art-bible.md)).
+- **Full trail.** Design reviews are kept in `design/gdd/reviews/` and `docs/architecture/`,
+  and the commit history documents the journey from the first web prototype to the Godot version.
 
-The game runs at http://localhost:3000; the lab (terrain, light, animated voxel units,
-test battle) at http://localhost:3000/lab.html.
+## Current status
 
-## Commands
+**Pre-Production** (December 2026).
 
-| Command | What it does |
+| Area | State |
 |---|---|
-| `npm run dev` | Development server with automatic reload |
-| `npm run build` | Production build into `dist/` |
-| `npm run lint` | TypeScript type check |
+| Game concept, art bible | Done |
+| System GDDs (simulation, world, terrain, pathfinding, villagers, construction, eras, save/load, HUD…) | ~20 written and reviewed |
+| Architecture (ADRs 0001–0018, control manifest) | Reviewed |
+| Epics, stories, first sprint plan | Ready |
+| Infinite chunked world with ~100 m mountains | Design revision in progress |
+| Playable Godot build | Next step (sprint 001) |
 
-## Structure
+## Tech
 
-- `src/game/` — simulation, map generation, pathfinding, Three.js rendering
-- `src/components/` — React interface
-- `src/assets/` — images (portraits, concepts, textures)
-- `docs/` — art direction, Google Flow prompt library, game design
+- **Engine:** Godot 4.7.2, GDScript
+- **Tests:** gdUnit4 (`tests/`)
+- **Deterministic simulation** (fixed tick, integer math, seeded hashing), so saves are
+  reproducible and co-op stays possible later.
+- `riferimento-web/` holds the first prototype (Vite + three.js + React), kept as a reference only.
 
-## Workflow
+## Repository map
 
-- Code is edited only here (Claude Code + git), no longer in AI Studio.
-- Images are generated with Google Flow following `docs/art-direction.md`;
-  the chosen files go in `src/assets/` and the prompts used in `docs/flow-prompts.md`.
+| Folder | Contents |
+|---|---|
+| `design/` | Game concept, GDDs, art bible, UX specs |
+| `docs/` | Architecture (ADRs), engine reference, studio docs, art direction |
+| `production/` | Epics, stories, sprints, decision logs, delegation setup |
+| `src/` | Godot game code |
+| `tests/` | Automated tests |
+| `tools/` | Pipeline and delegation scripts |
+| `prototypes/`, `riferimento-web/` | Throwaway prototypes and the old web version |
+
+## Running it
+
+Open `project.godot` in Godot 4.7.2. The playable build is not ready yet: the code so far is
+foundations and technical trials.
