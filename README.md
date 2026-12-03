@@ -11,7 +11,18 @@ multiplier in a menu, and the village still feels inhabited by people.
 ## How it is being made
 
 The owner of this project is **not a professional developer**. The game is being built almost
-entirely with **[Claude Code](https://claude.com/claude-code)**, used as a whole game studio:
+entirely with **[Claude Code](https://claude.com/claude-code)**, used as a whole game studio.
+
+**Who does what:**
+
+- **The owner is the game director.** They decide the vision and the design: which features
+  the game has, how they should feel, what the world looks like (for example: "mountains about
+  100 m tall like Minecraft, with cliffs and passes"), and they approve every major choice.
+- **Claude does the technical work.** It turns those decisions into detailed design documents,
+  formulas, architecture, code and tests, explains each step in plain language, and asks the
+  owner whenever a choice changes the game.
+
+How the studio works:
 
 - **Studio workflow.** The repo runs the *Claude Code Game Studios* template
   ([`docs/studio/`](docs/studio/README.md)): specialised agents, skills for each phase
@@ -22,7 +33,7 @@ entirely with **[Claude Code](https://claude.com/claude-code)**, used as a whole
 - **Review loop.** A document or feature is finished only when its review says *APPROVED* with
   zero blocking items. Reviews are also run by an independent model (Gemini, through
   [`tools/delegate.py`](tools/)), which sees only the files, never the author's reasoning.
-- **Delegation.** Claude (Opus) talks with the owner and makes the design calls; narrow,
+- **Delegation.** Claude (Opus) works directly with the owner on the main thread; narrow,
   repetitive tasks with written briefs go to cheaper models (Sonnet subagents, Gemini).
 - **Procedural art.** Terrain, buildings and units are built in code from voxel shapes
   (see [`design/art/art-bible.md`](design/art/art-bible.md)).
