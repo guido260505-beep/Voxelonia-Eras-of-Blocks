@@ -1,7 +1,8 @@
 # ADR-0016: Test strategy and fixtures
 
 ## Status
-Accepted
+
+Proposed — Needs Revision (2026-12-03): the World & Map Generation revision (infinite chunked world, tall mountains, edit overlay) makes parts of this ADR stale; see docs/architecture/change-impact-2026-12-03-world-map-generation.md. Rewrite in design-change plan step 4b, then `/architecture-decision accept`. Previously Accepted 2026-12-02.
 
 ## Date
 2026-12-02

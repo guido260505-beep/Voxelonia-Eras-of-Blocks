@@ -30,9 +30,10 @@ Status column as each step finishes. Every GDD revision goes through the review 
 |------|------|--------|
 | 0 | Owner scope answer: does Milestone 1 ship the infinite world, or a chunked design with a bounded tested radius? | done 2026-12-03: infinite chunked world from M1, but performance and save tests in M1 cover a bounded radius around the start (about 1,000 tiles); far-distance hardening later |
 | 1 | Revise World & Map Generation (chunk-local generation as pure function of seed + chunk coords; rivers with fords; presets; bridges hook) + review loop | done 2026-12-03: GDD rewritten (infinite chunked world, two-layer terrain with ~100 m mountains, cliffs and passes, edit overlay for earthworks/tunnels); APPROVED in review round 6 by Sonnet and external (codex) reviewers; advisories applied |
-| 2 | `/propagate-design-change design/gdd/world-map-generation.md` -> ADR-0003, 0006, 0012, 0015 | pending |
+| 2 | `/propagate-design-change design/gdd/world-map-generation.md` -> ADR-0003, 0006, 0012, 0015 | done 2026-12-03: impact report docs/architecture/change-impact-2026-12-03-world-map-generation.md; 9 ADRs Needs Review (0003, 0004, 0006, 0007, 0010, 0012, 0015, 0016, 0017), 0002 and 0011 still valid; traceability Superseded Requirements filled; ADR rewrites moved to step 4b (owner) |
 | 3 | Simulation Core + Pathfinding (8 directions, hierarchical search, redo spike) + review loops | pending |
 | 4 | Save/Load + Terrain + Content Database + review loops | pending |
+| 4b | Rewrite the 9 stale ADRs from the impact report after steps 3 and 4 (owner rule: update in place when coherent, else new ADR and mark old Superseded; an edited ADR goes back to Proposed and through `/architecture-decision accept`); then `/propagate-design-change` again for the GDDs of steps 3 and 4 | pending |
 | 5 | Construction (demolish/move, bridges), Housing (manual births), Camera, Voxel Rendering, Villager Jobs, HUD, Selection + review loops | pending |
 | 6 | `/architecture-review`; update stories; `/sprint-plan update` | pending |
 
