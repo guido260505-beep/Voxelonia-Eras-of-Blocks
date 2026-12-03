@@ -7,4 +7,4 @@ Engine: Godot 4.7.2
 |------|-------|--------|-----|---------|--------|
 | Simulation Core | Foundation | simulation-core | simulation-core.md | 12 stories | Ready |
 | Content Database | Foundation | content-database | content-database.md | Not yet created | Ready |
-| Voxel Rendering & Models | Foundation | voxel-rendering-models | voxel-rendering-models.md | Not yet created | Ready |
+| Voxel Rendering & Models | Foundation | voxel-rendering-models | voxel-rendering-models.md | 12 stories | Ready |

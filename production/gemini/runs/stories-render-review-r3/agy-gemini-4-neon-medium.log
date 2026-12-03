@@ -1,0 +1,7 @@
+Ho completato la revisione indipendente delle 12 storie di `voxel-rendering-models` (più `EPIC.md` e `production/epics/index.md`) e ho scritto il risultato in [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-render-review-r3/review.md).
+
+- **File scritti:** `production/gemini/runs/stories-render-review-r3/review.md` (nessun altro file modificato).
+- **Esito e conteggi:** `Verdict: NEEDS REVISION` — **Blocking: 1**, **Recommended: 3**.
+  - L'unico problema bloccante è in [story-002-settings-file-and-drawn-position.md](file:///C:/Dev/voxelonia/production/epics/voxel-rendering-models/story-002-settings-file-and-drawn-position.md#L18): il riassunto di `ADR-0007` dice che `data/presentation_settings.json` va letto tramite un cast controllato a interi (`checked integer cast`), ma i 5 parametri di presentazione del GDD (`STEP_LENGTH`, `WALK_SPEED_MIN`, `BLEND_RATE`, `AO_BRIGHTNESS`, `TURN_RATE`) sono numeri decimali (`float`), quindi una lettura solo a interi rifiuterebbe qualsiasi file valido.
+- **Note di incertezza:** non ho letto i file in `production/epics/simulation-core/` (fuori dalla lista di lettura consentita dal prompt), quindi non ho potuto verificare l'esistenza su disco dei percorsi completi dei due riferimenti abbreviati in `story-009`.
+

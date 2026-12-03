@@ -1,0 +1,6 @@
+Wrote [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-render-review-r1/review.md).
+
+- **Verdict**: `NEEDS REVISION`
+- **Counts**: Blocking: 6, Recommended: 6
+- **Notes / uncertainties**: Could not read `production/epics/simulation-core/` (outside the allowed read list), so I did not inspect the contents of `simulation-core` stories 004, 005, 006, 009 and 011—only verified against [index.md](file:///C:/Dev/voxelonia/production/epics/index.md) that Simulation Core already has 12 `Ready` stories. No repository files other than `review.md` were modified.
+

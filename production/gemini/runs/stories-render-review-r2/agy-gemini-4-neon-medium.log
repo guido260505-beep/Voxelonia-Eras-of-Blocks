@@ -1,0 +1,7 @@
+Ho completato la revisione indipendente (round 2) delle 12 storie dell'epica `voxel-rendering-models`, di `EPIC.md` e di `production/epics/index.md`.
+
+- **File scritto:** [review.md](file:///C:/Dev/voxelonia/production/gemini/runs/stories-render-review-r2/review.md) (nessun altro file modificato).
+- **Esito:** `NEEDS REVISION` — **Blocking: 1**, **Recommended: 4**.
+- **Punto bloccante:** in [story-008-unit-facing-and-walk-cycle.md](file:///C:/Dev/voxelonia/production/epics/voxel-rendering-models/story-008-unit-facing-and-walk-cycle.md) (e nella riga 008 della tabella in [EPIC.md](file:///C:/Dev/voxelonia/production/epics/voxel-rendering-models/EPIC.md)), manca l'ADR `ADR-0008` che governa `TR-voxel-rendering-models-008` (e le Implementation Notes attribuiscono la regola `"paused speed 0"` all'unico ADR citato, `ADR-0018`, che invece non ne parla).
+- **Incertezze:** nessuna; non ho letto `production/epics/simulation-core/` né `production/gemini/runs/stories-render-review-r1/` per rispettare i limiti di lettura del prompt.
+
