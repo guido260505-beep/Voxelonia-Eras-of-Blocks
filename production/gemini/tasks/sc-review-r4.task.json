@@ -1,0 +1,31 @@
+{
+  "id": "sc-review-r4",
+  "type": "doc-review",
+  "instruction": "Independent review, ROUND 4, of two GDDs. Rounds 1 and 2 are in production/gemini/runs/sc-review-r1/review.md (10 blocking) production/gemini/runs/sc-review-r2/review.md (3 blocking) and production/gemini/runs/sc-review-r3/review.md (APPROVED, 2 recommended, now applied; a second reviewer found in round 3 that SC AC 40 cited WMG Core Rule 12 instead of 15, now fixed); a second reviewer also asked in round 2 that diagonal side tiles be enterable (walkable and generated) and that chunk_generated(chunk) be defined in SC: check each is fixed and say so per item, then review again as below. (A) design/gdd/simulation-core.md was revised to follow the approved World & Map Generation revision (infinite chunked world, signed coordinates up to +/-1,000,000 tiles, create_world, generated-chunk set and generation queue as state, edit overlay as state) and three owner decisions of 2026-12-03 in production/design-change-plan-2026-12-03.md: D9 only explorers open new chunks (Exploration system calls queue_chunk; ordinary villagers stop at the fog), D10 units walk at any angle (8-neighbour route straightened into straight segments, integer math), D11 idle villagers return near their home settlement (Villager Jobs owns it). Review the whole document. (B) design/gdd/world-map-generation.md was APPROVED in round 6 (production/gemini/runs/wmg-review-r6/review.md) and then edited only for D9 (see `git diff HEAD -- design/gdd/world-map-generation.md`): review those edits and check they are consistent with the rest of that document and with simulation-core.md. Read .claude/skills/design-review/SKILL.md for the standard (lean mode, standard workflow). Recompute every number and worked example you can with small Python scripts in the scratch folder (tile_centre/tile_of with negative values and the world bounds, the 81-chunk start area for a start tile on the 64-tile grid, the CHUNKS_PER_TICK queue examples, AC 11, AC 42, AC 43, AC 44 of WMG). Sibling GDDs (Pathfinding & Movement, Villager Jobs, etc.) are not yet revised: a conflict with them is NOT blocking if it is listed in Open Questions or Dependencies as pending (design-change plan steps 3 to 5). Blocking = a wrong number or example, a contradiction inside a document or between these two documents, a false claim about a sibling document, a rule that cannot be implemented or tested, a determinism hole, or an unlisted sibling conflict. Everything else is recommended: do not inflate. Be concrete: document, section, quoted text, what is wrong and why. Do NOT edit any GDD.",
+  "read": [
+    "design/gdd/simulation-core.md",
+    "design/gdd/world-map-generation.md",
+    ".claude/skills/design-review/SKILL.md",
+    "design/gdd/",
+    "design/registry/entities.yaml",
+    "production/design-change-plan-2026-12-03.md",
+    "production/gemini/runs/wmg-review-r6/review.md",
+    "design/gdd/systems-index.md",
+    "production/gemini/runs/sc-review-r1/review.md",
+    "production/gemini/runs/sc-review-r2/review.md",
+    "production/gemini/runs/sc-review-r3/review.md"
+  ],
+  "deliverables": [
+    "production/gemini/runs/sc-review-r4/review.md"
+  ],
+  "write": [
+    "production/gemini/runs/sc-review-r4/scratch/"
+  ],
+  "output_format": "First line: Verdict: APPROVED or NEEDS REVISION. Second line: Blocking: N   Recommended: M. Then sections ## Blocking, ## Recommended, ## Checked and correct, as numbered lists; prefix each item with [SC] or [WMG].",
+  "checks": [
+    {
+      "type": "exists",
+      "path": "production/gemini/runs/sc-review-r4/review.md"
+    }
+  ]
+}

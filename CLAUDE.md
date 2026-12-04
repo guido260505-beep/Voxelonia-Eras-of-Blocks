@@ -70,12 +70,12 @@ this loop, in the CCGS flow, before the next feature starts:
    recomputation before acting on it (`production/gemini/` rules).
 5. Cap: if one review loop passes 5 rounds without APPROVED, stop and tell the owner what keeps failing.
 6. Record each round (verdict and counts) in `production/session-state/active.md`.
-7. **Publish — decided 2026-12-03:** when the review is APPROVED (or the skill has no review gate in the
-   current review mode) and the automatic checks pass (the Godot suite when code or tests changed, the secret
-   scan always), commit the feature (one commit per feature, trailer as usual) and **push it to `origin`** right
-   away. No further order from the owner is needed for this push. Never push while a verdict is NEEDS REVISION,
-   NOT ASSESSED or MAJOR REVISION NEEDED, while a check fails, or with `--force`; force pushes and other
-   branches still need the owner's word.
+7. **Commit, never push — decided 2026-12-04 (replaces the push rule of 2026-12-03):** when the review is
+   APPROVED (or the skill has no review gate in the current review mode) and the automatic checks pass (the
+   Godot suite when code or tests changed, the secret scan always), commit the feature locally (one commit per
+   feature, trailer as usual). **Do not push to `origin`.** The public GitHub repository is a frozen sample of
+   the project shared with Anthropic (last push 2026-12-04); the game must not become public. Any push, to any
+   remote, needs a new explicit decision of the owner.
 
 ## Keeping the PC awake
 PowerToys Awake is switched on while Claude works and released at the end (`tools/awake.ps1`, hooks in

@@ -1,0 +1,39 @@
+{
+  "id": "sc-review-r6",
+  "type": "doc-review",
+  "attempts": [
+    {
+      "model": "gemini-4-neon-medium",
+      "exit": 3,
+      "seconds": 12,
+      "quota_error": true,
+      "ok": false
+    },
+    {
+      "model": "gemini-4-carbon-high",
+      "exit": 3,
+      "seconds": 12,
+      "quota_error": true,
+      "ok": false
+    },
+    {
+      "model": "codex:gpt-6.1-sol:low",
+      "exit": 0,
+      "seconds": 358,
+      "quota_error": true,
+      "ok": true
+    }
+  ],
+  "status": "OK",
+  "model_used": "codex:gpt-6.1-sol:low",
+  "changed_files": [
+    "production/gemini/runs/sc-review-r6/review.md"
+  ],
+  "unexpected_changes": [],
+  "checks": [
+    {
+      "ok": true,
+      "message": "exists production/gemini/runs/sc-review-r6/review.md: True"
+    }
+  ]
+}

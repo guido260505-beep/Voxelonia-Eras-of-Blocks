@@ -8,6 +8,10 @@ each log and stone by hand. Then carts take over, then water wheels, belts and a
 Automation grows out of your own early hand-carried logistics, so it is never just a
 multiplier in a menu, and the village still feels inhabited by people.
 
+> **Repository status (2026-12-04): frozen sample.** This public repository is kept as an example of
+> how the project is being made with Claude Code (shared with Anthropic). It is no longer updated:
+> development continues privately, so that the finished game itself does not become public.
+
 ## How it is being made
 
 The owner of this project is **not a professional developer**. The game is being built almost
